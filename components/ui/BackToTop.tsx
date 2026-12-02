@@ -1,0 +1,64 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { getLenis, scrollToProgress } from '@/lib/scroll';
+import { useStore } from '@/lib/store';
+
+/** Journey progress / page scroll (in viewport heights) after which the button shows. */
+const SHOW_AFTER_PROGRESS = 0.04;
+const SHOW_AFTER_VH = 0.6;
+
+/**
+ * Back to top, bottom right (client request). On the home journey it flies the journey back to its start — the
+ * scenes play in reverse — and is the way out of the services carousel, where scrolling turns the ring instead of
+ * the page. On other pages (service pages, the static site) it scrolls the page to the top.
+ */
+export default function BackToTop() {
+  const pathname = usePathname();
+  const webgl = useStore((s) => s.webgl);
+  const started = useStore((s) => s.started);
+  const journey = pathname === '/' && webgl !== false;
+  const [show, setShow] = useState(false);
+
+  useEffect(() => {
+    if (journey) {
+      const check = () => setShow(useStore.getState().progress > SHOW_AFTER_PROGRESS);
+      check();
+      return useStore.subscribe(check);
+    }
+    const check = () => setShow(window.scrollY > window.innerHeight * SHOW_AFTER_VH);
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    return () => window.removeEventListener('scroll', check);
+  }, [journey, pathname]);
+
+  const toTop = () => {
+    if (journey) {
+      const p = useStore.getState().progress;
+      scrollToProgress(0, { duration: 1.4 + p * 3.5 });
+      return;
+    }
+    const lenis = getLenis();
+    if (lenis && !useStore.getState().reducedMotion) lenis.scrollTo(0, { duration: 1.2, force: true });
+    else window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  const visible = show && started;
+  return (
+    <button
+      type="button"
+      onClick={toTop}
+      aria-label="Back to top"
+      tabIndex={visible ? 0 : -1}
+      aria-hidden={!visible}
+      className={`group fixed right-[clamp(1rem,5vw,5rem)] bottom-[clamp(1.25rem,5vh,3rem)] z-40 grid size-11 place-items-center rounded-full border border-line bg-void/60 text-ink/85 backdrop-blur-sm transition duration-500 hover:border-amber hover:text-amber ${
+        visible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'
+      }`}
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5">
+        <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
+  );
+}

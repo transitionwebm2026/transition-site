@@ -1,0 +1,146 @@
+import { create } from 'zustand';
+import { RING, phaseAt, type PhaseId } from './timeline';
+
+const wrap = (i: number) => ((i % RING.count) + RING.count) % RING.count;
+
+/** 0 = no WebGL (static fallback), 1 = low, 2 = mid, 3 = high. */
+export type Tier = 0 | 1 | 2 | 3;
+
+export type Perf = {
+  fps: number;
+  calls: number;
+  triangles: number;
+  geometries: number;
+  textures: number;
+  /** Camera snapshot for the HUD: position, fov and viewport aspect. */
+  cam: [number, number, number, number, number];
+};
+
+type State = {
+  /* Scroll — written by the scroll system, read in useFrame via getState(). Never subscribe to `progress` in UI. */
+  progress: number;
+  phase: PhaseId;
+  /**
+   * The ring turns on its own, endlessly (not with the page scroll): `ringTurn` counts steps (any integer, so a
+   * turn past the last service carries on to the first the short way round); `ringIndex` is the service in front.
+   */
+  ringTurn: number;
+  ringIndex: number;
+  /**
+   * Incremented to ask every damped value (camera, assembly…) to jump to its target this frame
+   * (screenshots, deep links). Consumers remember the last id they handled.
+   */
+  snapId: number;
+
+  /* Route */
+  /** 'journey' = the home scroll journey; 'service' = a service page (camera parked at that hologram). */
+  mode: 'journey' | 'service';
+  serviceIndex: number;
+  /** Hologram under the pointer (−1 = none). */
+  hovered: number;
+
+  /* Sound (UI state; the engine in lib/audio follows it) */
+  soundOn: boolean;
+
+  /* Loading */
+  loadProgress: number;
+  assetsLoaded: boolean;
+  /** Preloader finished and the intro drift may start. */
+  started: boolean;
+  startedAt: number;
+
+  /* Device */
+  /** null until checked on the client; false → static fallback pages (no canvas). */
+  webgl: boolean | null;
+  /** Reduced motion: the 3D layer is faded to black while the camera jumps between stations. */
+  sceneFade: boolean;
+  tier: Tier;
+  detectedTier: Tier;
+  gpu: string;
+  dpr: number;
+  reducedMotion: boolean;
+  isTouch: boolean;
+
+  /* Debug */
+  debug: boolean;
+  shotMode: boolean;
+  perf: Perf;
+  /** Layers switched off for profiling via `?off=warp,flash,inner,post`. */
+  off: ReadonlySet<string>;
+};
+
+type Actions = {
+  setProgress: (p: number) => void;
+  /** Turn the ring by ±n services. */
+  turnRing: (n: number) => void;
+  /** Bring service `index` to the front, the short way round. */
+  ringTo: (index: number) => void;
+  setTier: (tier: Tier) => void;
+  stepTier: (dir: 1 | -1) => void;
+};
+
+export const DPR_BY_TIER: Record<Tier, number> = { 0: 1, 1: 1, 2: 1.5, 3: 2 };
+
+export const useStore = create<State & Actions>()((set, get) => ({
+  progress: 0,
+  phase: 'space',
+  ringTurn: 0,
+  ringIndex: 0,
+  snapId: 0,
+
+  mode: 'journey',
+  serviceIndex: 0,
+  hovered: -1,
+
+  soundOn: false,
+
+  loadProgress: 0,
+  assetsLoaded: false,
+  started: false,
+  startedAt: 0,
+
+  webgl: null,
+  sceneFade: false,
+  tier: 2,
+  detectedTier: 2,
+  gpu: '',
+  dpr: 1.5,
+  reducedMotion: false,
+  isTouch: false,
+
+  debug: false,
+  shotMode: false,
+  perf: { fps: 0, calls: 0, triangles: 0, geometries: 0, textures: 0, cam: [0, 0, 0, 0, 0] },
+  off: new Set(),
+
+  setProgress: (p) => {
+    const phase = phaseAt(p);
+    if (phase !== get().phase) set({ progress: p, phase });
+    else set({ progress: p });
+  },
+
+  turnRing: (n) => {
+    const ringTurn = get().ringTurn + n;
+    set({ ringTurn, ringIndex: wrap(ringTurn) });
+  },
+
+  ringTo: (index) => {
+    const { ringTurn } = get();
+    // Shortest way round: −2…+2 steps from the current turn.
+    let d = wrap(index) - wrap(ringTurn);
+    if (d > RING.count / 2) d -= RING.count;
+    if (d < -RING.count / 2) d += RING.count;
+    set({ ringTurn: ringTurn + d, ringIndex: wrap(index) });
+  },
+
+  setTier: (tier) => {
+    const deviceDpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
+    set({ tier, dpr: Math.min(DPR_BY_TIER[tier], deviceDpr) });
+  },
+
+  stepTier: (dir) => {
+    const { tier, detectedTier, setTier } = get();
+    const next = Math.max(1, Math.min(detectedTier, tier + dir)) as Tier;
+    if (next !== tier) setTier(next);
+  },
+}));

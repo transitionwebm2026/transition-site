@@ -1,0 +1,65 @@
+import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, type Texture } from 'three';
+import { suspend } from 'suspend-react';
+import { SERVICES, type Service } from '@/lib/content';
+
+const W = 1024;
+const H = 256;
+
+function cssFont(variable: string, fallback: string) {
+  const v = getComputedStyle(document.documentElement).getPropertyValue(variable).trim();
+  return v || fallback;
+}
+
+/**
+ * Title panels drawn with the site's own fonts (expanded Archivo + JetBrains Mono) into canvas textures,
+ * so the hologram typography matches the HTML. White on transparent; the shader tints it.
+ */
+async function buildTitleTextures(services: readonly Service[]): Promise<Texture[]> {
+  const display = cssFont('--font-archivo', 'sans-serif');
+  const mono = cssFont('--font-jetbrains', 'monospace');
+  await Promise.all([document.fonts.load(`700 96px ${display}`), document.fonts.load(`500 30px ${mono}`)]);
+
+  return services.map((s, i) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+
+    // Index line: "— 01 / 05 —"
+    ctx.font = `500 30px ${mono}`;
+    ctx.letterSpacing = '10px';
+    ctx.globalAlpha = 0.75;
+    ctx.fillText(`${String(i + 1).padStart(2, '0')} / ${String(services.length).padStart(2, '0')}`, W / 2, 62);
+
+    // Title, fitted to the width.
+    ctx.globalAlpha = 1;
+    ctx.fontStretch = 'expanded';
+    ctx.letterSpacing = '4px';
+    let size = 104;
+    const title = s.title.toUpperCase();
+    do {
+      ctx.font = `700 ${size}px ${display}`;
+      size -= 4;
+    } while (ctx.measureText(title).width > W * 0.92 && size > 40);
+    ctx.fillText(title, W / 2, 190);
+
+    // Hairline under the title.
+    ctx.globalAlpha = 0.5;
+    ctx.fillRect(W / 2 - 60, 222, 120, 2);
+
+    const t = new CanvasTexture(canvas);
+    t.generateMipmaps = true;
+    t.minFilter = LinearMipmapLinearFilter;
+    t.magFilter = LinearFilter;
+    t.anisotropy = 4;
+    return t;
+  });
+}
+
+/** Suspends until fonts are ready and the textures are drawn (counts toward the preloader via Suspense). */
+export function useTitleTextures(): Texture[] {
+  return suspend(() => buildTitleTextures(SERVICES), ['ring-titles', SERVICES.length]);
+}

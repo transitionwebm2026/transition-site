@@ -1,0 +1,209 @@
+@import 'tailwindcss';
+
+/* UI tokens — mirror of lib/palette.ts (UI subset). */
+@theme {
+  --color-void: #07060d;
+  --color-ink: #f4ece1;
+  --color-amber: #ffb45c;
+  --color-muted: #9a93a8;
+  --color-line: #231e38;
+
+  --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-power3-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@theme inline {
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: var(--color-void);
+}
+
+/* Expanded Archivo for display headings (echoes the wide lettering of the logo). */
+.display-wide {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-variation-settings: 'wdth' 125;
+  letter-spacing: -0.015em;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--color-amber);
+  color: var(--color-void);
+}
+
+/*
+ * Hero word "Exposure" (components/home/exposure.ts): each letter is an ivory core plus three light copies added
+ * together (amber + rose + cool blue ≈ white where they overlap). Hidden until the reveal; JS owns every value.
+ */
+.exposure {
+  display: block;
+  white-space: nowrap;
+}
+
+.exposure-letter {
+  position: relative;
+  display: inline-block;
+}
+
+.exposure-core {
+  display: block;
+  opacity: 0;
+}
+
+.exposure-ghost {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  mix-blend-mode: plus-lighter;
+}
+
+.exposure-ghost--a {
+  color: #ffb45c;
+}
+
+.exposure-ghost--b {
+  color: #e8799c;
+}
+
+.exposure-ghost--c {
+  color: #7d9bff;
+}
+
+/* Composited only while moving. */
+.exposure-letter.is-live .exposure-ghost {
+  will-change: transform, opacity, filter;
+}
+
+/* Reduced motion: the plain word. */
+.exposure[data-static] .exposure-core {
+  opacity: 1;
+}
+
+.exposure[data-static] .exposure-ghost {
+  display: none;
+}
+
+/* Preloader exit: the iris that opens on the site (components/ui/Preloader.tsx). */
+.iris-blades {
+  stroke: rgb(244 236 225 / 0.14);
+}
+
+.iris-rim {
+  stroke: var(--color-amber);
+}
+
+/* Hero scroll cue: a light travelling down a hairline. */
+.scroll-cue {
+  animation: scroll-cue 2.4s var(--ease-power3-in-out) infinite;
+}
+
+@keyframes scroll-cue {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(200%);
+  }
+}
+
+/* Small text swap (active service description). */
+.rise-in {
+  animation: rise-in 0.7s var(--ease-expo-out) both;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Sound indicator: four bars, flat when off, dancing when on. */
+.sound-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.sound-bars i {
+  display: block;
+  width: 2px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: height 0.3s var(--ease-expo-out);
+}
+
+.sound-bars.is-on i {
+  animation: sound-bar 1.1s ease-in-out infinite;
+}
+
+.sound-bars.is-on i:nth-child(2) {
+  animation-delay: -0.4s;
+}
+
+.sound-bars.is-on i:nth-child(3) {
+  animation-delay: -0.75s;
+}
+
+.sound-bars.is-on i:nth-child(4) {
+  animation-delay: -0.2s;
+}
+
+@keyframes sound-bar {
+  0%,
+  100% {
+    height: 3px;
+  }
+  50% {
+    height: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue {
+    animation: none;
+  }
+  .rise-in {
+    animation-duration: 0.01ms;
+  }
+  /* Static "on" shape instead of the dance. */
+  .sound-bars.is-on i {
+    animation: none;
+    height: 7px;
+  }
+  .sound-bars.is-on i:nth-child(even) {
+    height: 11px;
+  }
+}
+
+:focus-visible {
+  outline: 1px solid var(--color-amber);
+  outline-offset: 4px;
+}

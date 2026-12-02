@@ -1,0 +1,16 @@
+/**
+ * Heavy one-off builds must survive Suspense retries. While any component in the scene's Suspense boundary
+ * suspends (a JSON, an image, fonts), React discards the memos of everything not yet committed and re-runs them on
+ * the retry — so a 200 ms build could run several times during load. Results are cached by key instead.
+ * Call `releaseBuild` where the result is disposed.
+ */
+const cache = new Map<string, unknown>();
+
+export function cachedBuild<T>(key: string, build: () => T): T {
+  if (!cache.has(key)) cache.set(key, build());
+  return cache.get(key) as T;
+}
+
+export function releaseBuild(key: string) {
+  cache.delete(key);
+}

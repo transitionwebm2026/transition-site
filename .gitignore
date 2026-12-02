@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+.shots/
+public/gpu-benchmarks/
+.DS_Store
+npm-debug.log*
+# Local AI-tooling settings (machine-specific paths)
+.claude/

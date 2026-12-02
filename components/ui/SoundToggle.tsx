@@ -1,0 +1,33 @@
+'use client';
+
+import { setSound } from '@/lib/audio/control';
+import { useStore } from '@/lib/store';
+
+/** Sound on/off, in both headers. Hidden on the static (no-WebGL) site, which has no sound. */
+export default function SoundToggle() {
+  const on = useStore((s) => s.soundOn);
+  const webgl = useStore((s) => s.webgl);
+  if (webgl === false) return null;
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      aria-label="Sound"
+      // Must run inside the click: browsers only start audio from a user gesture.
+      onClick={() => setSound(!on)}
+      className={`group -m-2 flex items-center gap-2.5 p-2 font-mono text-[11px] tracking-[0.35em] uppercase transition-colors ${
+        on ? 'text-amber' : 'text-ink/60 hover:text-ink'
+      }`}
+    >
+      <span aria-hidden="true" className={`sound-bars ${on ? 'is-on' : ''}`}>
+        <i />
+        <i />
+        <i />
+        <i />
+      </span>
+      <span aria-hidden="true" className="max-md:hidden">
+        Sound
+      </span>
+    </button>
+  );
+}
