@@ -18,9 +18,7 @@ const page = await browser.newPage({ viewport: { width, height: 900 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 await page.goto(`${url}/?debug&tier=2`, { waitUntil: 'load' });
-const off = page.locator('[data-enter="off"]');
-await off.waitFor({ state: 'visible', timeout: 60_000 });
-await off.click();
+await page.waitForSelector('[data-intro]', { state: 'detached', timeout: 60_000 });
 await page.waitForFunction(() => window.__transition?.ready(), null, { timeout: 10_000 });
 await page.waitForTimeout(1500);
 const st = () =>

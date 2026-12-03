@@ -1,6 +1,7 @@
 import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, type Texture } from 'three';
 import { suspend } from 'suspend-react';
-import { SERVICES, type Service } from '@/lib/content';
+import { getContent, type Service } from '@/lib/content';
+import { currentLocale, type Locale } from '@/lib/i18n';
 
 const W = 1024;
 const H = 256;
@@ -14,10 +15,12 @@ function cssFont(variable: string, fallback: string) {
  * Title panels drawn with the site's own fonts (expanded Archivo + JetBrains Mono) into canvas textures,
  * so the hologram typography matches the HTML. White on transparent; the shader tints it.
  */
-async function buildTitleTextures(services: readonly Service[]): Promise<Texture[]> {
+async function buildTitleTextures(services: readonly Service[], locale: Locale): Promise<Texture[]> {
+  const arabic = locale === 'ar';
   const display = cssFont('--font-archivo', 'sans-serif');
   const mono = cssFont('--font-jetbrains', 'monospace');
-  await Promise.all([document.fonts.load(`700 96px ${display}`), document.fonts.load(`500 30px ${mono}`)]);
+  const sample = services.map((s) => s.title).join(' ');
+  await Promise.all([document.fonts.load(`700 96px ${display}`, sample), document.fonts.load(`500 30px ${mono}`, '0123456789 /')]);
 
   return services.map((s, i) => {
     const canvas = document.createElement('canvas');
@@ -29,6 +32,7 @@ async function buildTitleTextures(services: readonly Service[]): Promise<Texture
     ctx.textBaseline = 'alphabetic';
 
     // Index line: "— 01 / 05 —"
+    ctx.direction = 'ltr';
     ctx.font = `500 30px ${mono}`;
     ctx.letterSpacing = '10px';
     ctx.globalAlpha = 0.75;
@@ -36,8 +40,9 @@ async function buildTitleTextures(services: readonly Service[]): Promise<Texture
 
     // Title, fitted to the width.
     ctx.globalAlpha = 1;
-    ctx.fontStretch = 'expanded';
-    ctx.letterSpacing = '4px';
+    ctx.direction = arabic ? 'rtl' : 'ltr';
+    if (!arabic) ctx.fontStretch = 'expanded';
+    ctx.letterSpacing = arabic ? '0px' : '4px';
     let size = 104;
     const title = s.title.toUpperCase();
     do {
@@ -61,5 +66,6 @@ async function buildTitleTextures(services: readonly Service[]): Promise<Texture
 
 /** Suspends until fonts are ready and the textures are drawn (counts toward the preloader via Suspense). */
 export function useTitleTextures(): Texture[] {
-  return suspend(() => buildTitleTextures(SERVICES), ['ring-titles', SERVICES.length]);
+  const locale = currentLocale();
+  return suspend(() => buildTitleTextures(getContent(locale).services, locale), ['ring-titles', locale]);
 }

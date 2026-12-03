@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { getLenis, scrollToProgress } from '@/lib/scroll';
 import { useStore } from '@/lib/store';
+import { homePath } from '@/lib/i18n';
+import { useLocale } from '@/lib/useLocale';
 
 /** Journey progress / page scroll (in viewport heights) after which the button shows. */
 const SHOW_AFTER_PROGRESS = 0.04;
@@ -16,9 +18,10 @@ const SHOW_AFTER_VH = 0.6;
  */
 export default function BackToTop() {
   const pathname = usePathname();
+  const { locale, t } = useLocale();
   const webgl = useStore((s) => s.webgl);
   const started = useStore((s) => s.started);
-  const journey = pathname === '/' && webgl !== false;
+  const journey = pathname === homePath(locale) && webgl !== false;
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -49,7 +52,7 @@ export default function BackToTop() {
     <button
       type="button"
       onClick={toTop}
-      aria-label="Back to top"
+      aria-label={t.backToTop}
       tabIndex={visible ? 0 : -1}
       aria-hidden={!visible}
       className={`group fixed right-[clamp(1rem,5vw,5rem)] bottom-[clamp(1.25rem,5vh,3rem)] z-40 grid size-11 place-items-center rounded-full border border-line bg-void/60 text-ink/85 backdrop-blur-sm transition duration-500 hover:border-amber hover:text-amber ${

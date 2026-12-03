@@ -37,6 +37,7 @@ export function createLogoParticlesMaterial(): LogoParticlesMaterial {
       uPixelRatio: { value: 1 },
       uScale: { value: ASSEMBLY.particleScale },
       uFree: { value: ASSEMBLY.freeDust },
+      uTurbulence: { value: ASSEMBLY.turbulence },
       uOpacity: { value: 1 },
       // Warm ivory dust (not amber sparks).
       uColorFlight: { value: new Color(PALETTE.ink).lerp(new Color(PALETTE.amber), 0.35).multiplyScalar(0.75) },

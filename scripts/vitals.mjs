@@ -48,10 +48,6 @@ for (const pr of profiles) {
   });
 
   await page.goto(url, { waitUntil: 'load', timeout: 120_000 });
-  // The preloader ends on the sound gate: "preloader ready" is when it shows; then enter without sound.
-  const gate = page.locator('[data-enter="off"]');
-  await gate.waitFor({ state: 'visible', timeout: 60_000 }).catch(() => {});
-  if (await gate.isVisible()) await gate.click();
   await page
     .waitForFunction(() => performance.getEntriesByName('scene-started').length > 0, null, { timeout: 60_000 })
     .catch(() => {});
@@ -67,7 +63,6 @@ for (const pr of profiles) {
       chunk: mark('scene-chunk'),
       canvas: mark('canvas-created'),
       ready: mark('scene-ready'),
-      gate: mark('scene-gate'),
       started: mark('scene-started'),
       jsKB: sum(js, 'encodedBodySize'),
       jsFiles: js.length,

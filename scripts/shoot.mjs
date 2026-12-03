@@ -54,12 +54,8 @@ for (const width of widths) {
       const hud = document.querySelector('pre');
       if (hud?.parentElement) hud.parentElement.style.display = 'none';
     }).catch(() => {});
-    // The preloader ends on the sound gate: frames are timed from the visitor's click (without sound).
-    const gate = page.locator('[data-enter="off"]');
-    await gate.waitFor({ state: 'visible', timeout: 60_000 });
-    await page.waitForTimeout(900);
-    await page.screenshot({ path: join(out, `w${width}-intro-gate.png`) });
-    await gate.click();
+    // Frames are timed from the moment the shutter starts to open.
+    await page.waitForFunction(() => performance.getEntriesByName('scene-started').length > 0, null, { timeout: 60_000 });
     const t0 = Date.now();
     for (const ms of (args.intro === 'true' ? '250,700,1300,2200,4000' : args.intro).split(',').map(Number)) {
       await page.waitForTimeout(Math.max(0, ms - (Date.now() - t0)));

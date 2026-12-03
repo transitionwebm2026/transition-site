@@ -1,6 +1,14 @@
 /**
  * Site copy. Everything marked PLACEHOLDER is temporary until the client sends the real content.
  */
+import { APPROACH_AR, COMPANY_AR, SERVICES_AR } from './contentAr';
+import type { Locale } from './i18n';
+
+/** PLACEHOLDER numbers, international format: replace with the real ones. */
+export const CONTACT = {
+  phone: '+201000000000',
+  whatsapp: '+201000000000',
+} as const;
 
 export const COMPANY = {
   name: 'Transition',
@@ -22,52 +30,47 @@ export type Service = {
   deliverables: readonly string[];
 };
 
-/** PLACEHOLDER services: everything below is to be replaced by the client's list. */
+/** The client's five services, in their order. PLACEHOLDER: the descriptions, intros and deliverables. */
 export const SERVICES: readonly Service[] = [
   {
-    slug: 'brand-strategy',
-    title: 'Brand Strategy',
-    description: 'Positioning, identity and a story your audience remembers.',
-    symbol: 'prism',
-    intro:
-      'We find the one thing your brand can own, then build the identity, voice and story that make it impossible to ignore.',
-    deliverables: ['Positioning & messaging', 'Visual identity systems', 'Brand voice & guidelines', 'Launch & rebrand roll-outs'],
-  },
-  {
     slug: 'social-media',
-    title: 'Social Media',
-    description: 'Always-on content and community across every platform.',
+    title: 'Social Media Management',
+    description: 'Pages planned, filled and looked after on every platform.',
     symbol: 'orbit',
-    intro:
-      'Consistent, native content for every platform your audience lives on, with a community team that keeps the conversation going.',
+    intro: 'We run your pages end to end: the plan, the content, the community and the numbers behind them.',
     deliverables: ['Platform strategy & calendars', 'Content creation', 'Community management', 'Monthly reporting'],
   },
   {
-    slug: 'production',
-    title: 'Content Production',
+    slug: 'media-production',
+    title: 'Media Production',
     description: 'Photo, video and motion made in-house, built for the feed.',
     symbol: 'lens',
-    intro:
-      'From concept to final cut in one studio: photography, video and motion designed for the way people actually watch.',
+    intro: 'From concept to final cut in one studio: photography, video and motion designed for the way people actually watch.',
     deliverables: ['Campaign shoots', 'Short-form video & reels', 'Motion graphics', 'Product photography'],
   },
   {
-    slug: 'performance',
-    title: 'Performance Ads',
-    description: 'Paid campaigns tuned daily for reach, leads and sales.',
-    symbol: 'pulse',
-    intro:
-      'Paid media planned around your numbers. We test, measure and reallocate every day so the budget goes where it performs.',
-    deliverables: ['Meta, TikTok & Google Ads', 'Funnel & audience strategy', 'Creative testing', 'Dashboards & attribution'],
+    slug: 'branding',
+    title: 'Branding',
+    description: 'Positioning, identity and a story your audience remembers.',
+    symbol: 'prism',
+    intro: 'We find the one thing your brand can own, then build the identity, voice and story that make it impossible to ignore.',
+    deliverables: ['Positioning & messaging', 'Visual identity systems', 'Brand voice & guidelines', 'Launch & rebrand roll-outs'],
   },
   {
-    slug: 'digital',
-    title: 'Web & Digital',
-    description: 'Websites and digital experiences that turn attention into action.',
+    slug: 'web-development',
+    title: 'Web Development',
+    description: 'Websites that turn attention into action.',
     symbol: 'grid',
-    intro:
-      'Fast, memorable websites and digital products that carry the brand all the way to the conversion.',
+    intro: 'Fast, memorable websites and digital products that carry the brand all the way to the conversion.',
     deliverables: ['Websites & landing pages', 'UX & interface design', 'E-commerce', 'Interactive & 3D experiences'],
+  },
+  {
+    slug: 'systems',
+    title: 'Systems',
+    description: 'Software that runs the work behind your business.',
+    symbol: 'pulse',
+    intro: 'Custom systems that organise your bookings, clients, teams and reports in one place.',
+    deliverables: ['Management systems', 'Booking & CRM', 'Dashboards & reports', 'Integrations & automation'],
   },
 ];
 
@@ -77,3 +80,20 @@ export const APPROACH = [
   { title: 'Shape', text: 'One clear idea, designed and tested across every touchpoint it has to live on.' },
   { title: 'Launch & learn', text: 'We ship, measure and refine. Every result feeds the next round.' },
 ] as const;
+
+type Content = {
+  company: { name: string; descriptor: string; tagline: string };
+  services: readonly Service[];
+  approach: readonly { title: string; text: string }[];
+};
+
+const CONTENT: Record<Locale, Content> = {
+  en: { company: COMPANY, services: SERVICES, approach: APPROACH },
+  ar: {
+    company: { name: COMPANY.name, ...COMPANY_AR },
+    services: SERVICES.map((s, i) => ({ ...s, ...SERVICES_AR[i] })),
+    approach: APPROACH_AR,
+  },
+};
+
+export const getContent = (locale: Locale) => CONTENT[locale];

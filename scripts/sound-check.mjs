@@ -1,6 +1,6 @@
-// Sound QA (it can't listen, so it measures): the preloader gate, that each cue fires at its moment along the
+// Sound QA (it can't listen, so it measures): that sound stays off until asked, that each cue fires at its moment along the
 // journey, that there is signal on the output where there should be (RMS on the master), the header toggle,
-// "Enter without sound", and reduced motion (no gate, silent).
+// and reduced motion (silent).
 // Usage: node scripts/sound-check.mjs [--url http://localhost:3000]
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
@@ -37,7 +37,7 @@ const peak = (page, ms) =>
     ms,
   );
 
-// 1. Gate → with sound → journey cues.
+// 1. Shutter opens → sound toggle on → journey cues.
 {
   const errors = [];
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -45,23 +45,13 @@ const peak = (page, ms) =>
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await page.goto(`${url}/?debug&tier=3`, { waitUntil: 'load' });
-  const on = page.locator('[data-enter="on"]');
-  await on.waitFor({ state: 'visible', timeout: 60_000 });
-  await page.waitForTimeout(1200);
+  await page.waitForSelector('[data-intro]', { state: 'detached', timeout: 60_000 });
   await hideHud(page);
-  await page.screenshot({ path: join(out, 'w1440-gate.png') });
-  const focused = await page.evaluate(() => document.activeElement?.getAttribute('data-enter'));
-  check('gate shows, "with sound" focused', focused === 'on', `focused=${focused}`);
-  const scrollY0 = await page.evaluate(() => scrollY);
-  await page.mouse.wheel(0, 1200);
-  await page.waitForTimeout(400);
-  check('scroll locked while the gate waits', (await page.evaluate(() => scrollY)) === scrollY0);
-
-  await on.click();
+  await page.getByRole('button', { name: 'Sound' }).click();
   await page.waitForFunction(() => window.__transition?.ready(), null, { timeout: 10_000 });
   await page.waitForTimeout(1800);
   const state = await page.evaluate(() => window.__sound?.state());
-  check('audio running after "Enter with sound"', state === 'running', `state=${state}`);
+  check('audio running after the toggle', state === 'running', `state=${state}`);
   const events = () => page.evaluate(() => window.__sound.events.map((e) => e.name));
   // Beds sit low (≈ −26 dBFS RMS); peaks can be momentarily higher.
   const bed = (name, rms) => check(`${name} in range`, rms > 0.01 && rms < 0.12, `peak rms=${rms.toFixed(4)}`);
@@ -188,20 +178,14 @@ const peak = (page, ms) =>
   await ctx.close();
 }
 
-// 2. "Enter without sound": no audio engine at all, toggle off.
+// 2. A first visit is silent: no audio engine at all, toggle off.
 {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   await page.goto(`${url}/?debug`, { waitUntil: 'load' });
-  const off = page.locator('[data-enter="off"]');
-  await off.waitFor({ state: 'visible', timeout: 60_000 });
-  await page.waitForTimeout(1200);
+  await page.waitForSelector('[data-intro]', { state: 'detached', timeout: 60_000 });
   await hideHud(page);
-  await page.screenshot({ path: join(out, 'w390-gate.png') });
-  await off.tap();
-  await page.waitForFunction(() => window.__transition?.ready(), null, { timeout: 10_000 });
-  await page.waitForTimeout(1500);
-  check('"without sound" → no audio context', (await page.evaluate(() => window.__sound === undefined)) === true);
+  check('first visit → no audio context', (await page.evaluate(() => window.__sound === undefined)) === true);
   check(
     'toggle shows off',
     (await page.getByRole('button', { name: 'Sound' }).getAttribute('aria-pressed')) === 'false',
@@ -210,7 +194,7 @@ const peak = (page, ms) =>
   await ctx.close();
 }
 
-// 3. Reduced motion: no gate, enters silently.
+// 3. Reduced motion: enters silently.
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
@@ -219,9 +203,7 @@ const peak = (page, ms) =>
     .waitForFunction(() => window.__transition?.ready(), null, { timeout: 60_000 })
     .then(() => true)
     .catch(() => false);
-  // The gate is always laid out (hidden, to avoid a layout shift) — count only visible buttons.
-  const gate = await page.locator('[data-enter]:visible').count();
-  check('reduced motion: enters without a gate', started && gate === 0, `gate buttons=${gate}`);
+  check('reduced motion: enters', started);
   await ctx.close();
 }
 

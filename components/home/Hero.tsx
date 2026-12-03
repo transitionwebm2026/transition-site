@@ -6,25 +6,24 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin';
 import { useGSAP } from '@gsap/react';
-import { COMPANY } from '@/lib/content';
+import { useLocale } from '@/lib/useLocale';
 import { useStore } from '@/lib/store';
 import { createExposure, type Exposure } from './exposure';
+import HeroTitle from './HeroTitle';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin, useGSAP);
 
-const LETTERS = Array.from(COMPANY.name);
-/** The three light copies of every letter (colours in globals.css). */
-const GHOSTS = ['a', 'b', 'c'] as const;
-/** Seconds from the visitor's "Enter" click to the first letter: the preloader's iris is opening over the word. */
+/** Seconds from the shutter starting to open to the first letter: the iris is opening over the word. */
 const REVEAL_DELAY = 0.75;
 /** Scroll distance (fraction of the hero's height) over which the hero hands over to the scene. */
 const EXIT = '+=38%';
 
 /**
- * Scene 1 overlay: real HTML text over the canvas. The word comes into focus letter by letter as the preloader's
+ * Scene 1 overlay: real HTML text over the canvas. The word comes into focus letter by letter as the intro's
  * iris opens on it (see ./exposure.ts), the descriptor decodes, the tagline sharpens; scrolling dissolves it.
  */
 export default function Hero() {
+  const { locale, t, company } = useLocale();
   const root = useRef<HTMLElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const word = useRef<HTMLSpanElement>(null);
@@ -58,16 +57,19 @@ export default function Hero() {
         const tl = gsap.timeline({ delay: REVEAL_DELAY });
         exposure?.reveal(tl, 0);
         // The descriptor decodes like a signal locking on (its real text stays available to screen readers).
-        tl.to(
-          descriptor.current,
-          {
-            duration: 1.5,
-            ease: 'none',
-            scrambleText: { text: COMPANY.descriptor, chars: 'ABCDEFGHIKLMNOPRSTUVWXYZ0123456789', revealDelay: 0.45, speed: 0.55 },
-          },
-          0.55,
-        )
-          .from('[data-hero-fade]', { autoAlpha: 0, duration: 0.6, ease: 'power2.out' }, 0.55)
+        // Latin only: scrambling would break the joined Arabic script.
+        if (locale === 'en') {
+          tl.to(
+            descriptor.current,
+            {
+              duration: 1.5,
+              ease: 'none',
+              scrambleText: { text: company.descriptor, chars: 'ABCDEFGHIKLMNOPRSTUVWXYZ0123456789', revealDelay: 0.45, speed: 0.55 },
+            },
+            0.55,
+          );
+        }
+        tl.from('[data-hero-fade]', { autoAlpha: 0, duration: 0.6, ease: 'power2.out' }, 0.55)
           // The tagline sharpens word by word, like the lens settling after the title.
           .from(
             words.words,
@@ -127,52 +129,41 @@ export default function Hero() {
     <section ref={root} aria-labelledby="hero-title" className="absolute inset-x-0 top-0 h-svh">
       <div
         data-hero-content
-        className="relative isolate flex h-full flex-col justify-end px-[clamp(1rem,5vw,5rem)] pb-[clamp(2.5rem,9vh,6.5rem)]"
+        className="relative isolate flex h-full flex-col justify-end px-[clamp(1rem,5vw,5rem)] pb-[clamp(10.5rem,23vh,12.5rem)]"
       >
         {/* Contrast scrim behind the text (-z-10 inside this isolated stacking context); fades out first. */}
         <div
           data-hero-scrim
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_55%_at_10%_95%,rgba(7,6,13,0.8),rgba(7,6,13,0.3)_55%,transparent_78%)]"
+          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_55%_at_10%_95%,rgba(7,6,13,0.8),rgba(7,6,13,0.3)_55%,transparent_78%)] rtl:-scale-x-100"
         />
         <div data-hero-out>
           <p data-hero-fade className="font-mono text-[11px] tracking-[0.35em] text-muted uppercase">
-            <span className="sr-only">{COMPANY.descriptor}</span>
+            <span className="sr-only">{company.descriptor}</span>
             <span ref={descriptor} aria-hidden="true">
-              {COMPANY.descriptor}
+              {company.descriptor}
             </span>
           </p>
         </div>
         <h1
           id="hero-title"
           ref={title}
-          className="display-wide mt-4 text-[clamp(2.25rem,10.8vw,12rem)] leading-[0.86] font-bold uppercase"
+          className="mt-5"
         >
-          <span className="sr-only">{COMPANY.name}</span>
-          <span ref={word} aria-hidden="true" className="exposure">
-            {LETTERS.map((ch, i) => (
-              <span key={i} data-letter className="exposure-letter">
-                <span data-core className="exposure-core">
-                  {ch}
-                </span>
-                {GHOSTS.map((g) => (
-                  <span key={g} data-ghost className={`exposure-ghost exposure-ghost--${g}`}>
-                    {ch}
-                  </span>
-                ))}
-              </span>
-            ))}
-          </span>
+          <span className="sr-only">{company.name}</span>
+          <HeroTitle ref={word} />
         </h1>
         <div data-hero-out className="mt-7 flex flex-wrap items-end justify-between gap-8">
           <p ref={tagline} className="max-w-[30ch] text-[clamp(1.05rem,1.55vw,1.4rem)] leading-snug text-ink/85">
-            {COMPANY.tagline}
+            {company.tagline}
           </p>
-          <div data-hero-cue className="flex items-center gap-4" aria-hidden="true">
-            <span className="font-mono text-[11px] tracking-[0.35em] text-muted uppercase">Scroll to enter</span>
-            <span className="relative block h-12 w-px overflow-hidden bg-line">
-              <span className="scroll-cue absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-transparent to-amber" />
-            </span>
+        </div>
+        <div data-hero-out aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-[clamp(1.25rem,5vh,3rem)]">
+          <div data-hero-cue className="flex flex-col items-center gap-2">
+            <span className="font-mono text-[11px] tracking-[0.3em] whitespace-nowrap text-ink/85 uppercase">{t.scrollDown}</span>
+            <svg viewBox="0 0 24 24" className="scroll-arrow size-5 text-amber">
+              <path d="M12 4v15M6 13.5l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </div>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { SERVICES } from './content';
+import { currentLocale, servicePath, type Locale } from './i18n';
 import { useStore } from './store';
 
 type Router = { push: (href: string) => void };
@@ -21,7 +22,8 @@ export function registerRouter(r: Router | null) {
   router = r;
 }
 
-export const serviceHref = (slug: string) => `/services/${slug}`;
+export const serviceHref = (slug: string, locale: Locale) => servicePath(locale, slug);
+export const categoryHref = (slug: string, category: string, locale: Locale) => `${servicePath(locale, slug)}/${category}`;
 
 /**
  * Fly into a hologram and open its service page: the camera starts moving to the service shot (store.mode),
@@ -30,7 +32,7 @@ export const serviceHref = (slug: string) => `/services/${slug}`;
 export function goToService(slug: string) {
   const index = SERVICES.findIndex((s) => s.slug === slug);
   if (index < 0 || busy || !router) return;
-  const href = serviceHref(slug);
+  const href = serviceHref(slug, currentLocale());
   const nav = router;
   const s = useStore.getState();
   if (s.reducedMotion || s.tier === 0) {

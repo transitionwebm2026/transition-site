@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { SERVICES } from '@/lib/content';
+import { useLocale } from '@/lib/useLocale';
 import { useStore } from '@/lib/store';
 import { RING } from '@/lib/timeline';
 import { goToService, serviceHref } from '@/lib/transition';
@@ -20,6 +20,7 @@ const turn = (n: number) => useStore.getState().turnRing(n);
  * (focus only — rotating on mouse hover would scroll the page under the pointer).
  */
 export default function RingOverlay() {
+  const { locale, t, services } = useLocale();
   const index = useStore((s) => s.ringIndex);
   const [active, setActive] = useState(false);
 
@@ -32,7 +33,7 @@ export default function RingOverlay() {
     [],
   );
 
-  const service = SERVICES[index];
+  const service = services[index];
   const explore = (slug: string) => (e: React.MouseEvent) => {
     e.preventDefault();
     goToService(slug);
@@ -41,7 +42,7 @@ export default function RingOverlay() {
   const fade = `transition-opacity duration-700 ${active ? 'opacity-100' : 'opacity-0'}`;
 
   return (
-    <section aria-label="Services" className="pointer-events-none fixed inset-0 z-20">
+    <section aria-label={t.services} className="pointer-events-none fixed inset-0 z-20">
       {/*
         Scrims: the lunar ground is bright, so the copy and the service list get soft dark falloffs behind them
         (low on the frame and toward the right edge, clear of the hologram and the Earth).
@@ -55,10 +56,12 @@ export default function RingOverlay() {
       <div
         inert={!active}
         aria-hidden={!active}
-        className={`${fade} ${active ? 'pointer-events-auto' : ''} absolute bottom-[clamp(5.5rem,13vh,7.5rem)] left-[clamp(1rem,5vw,5rem)] max-w-[26rem] pr-4 md:bottom-[clamp(2.5rem,9vh,6rem)]`}
+        className={`${fade} ${active ? 'pointer-events-auto' : ''} absolute bottom-[calc(clamp(5.5rem,13vh,7.5rem)+4rem)] left-[clamp(1rem,5vw,5rem)] max-w-[26rem] pr-4 md:bottom-[calc(clamp(1.25rem,5vh,3rem)+7.5rem)]`}
       >
         <p className="font-mono text-[11px] tracking-[0.35em] text-amber uppercase">
-          {pad(index + 1)} <span className="text-muted">/ {pad(SERVICES.length)}</span>
+          <bdi dir="ltr">
+            {pad(index + 1)} <span className="text-muted">/ {pad(services.length)}</span>
+          </bdi>
         </p>
         <p key={service.slug} className="rise-in mt-3 text-[clamp(1rem,1.3vw,1.15rem)] leading-relaxed text-ink/85">
           {service.description}
@@ -68,26 +71,27 @@ export default function RingOverlay() {
           <button
             type="button"
             onClick={() => turn(-1)}
-            aria-label="Previous service"
+            aria-label={t.prevService}
             className="grid size-10 place-items-center rounded-full border border-line text-ink/80 transition hover:border-amber hover:text-amber"
           >
-            <span aria-hidden="true">←</span>
+            <span aria-hidden="true" className="rtl:-scale-x-100">←</span>
           </button>
           <button
             type="button"
             onClick={() => turn(1)}
-            aria-label="Next service"
+            aria-label={t.nextService}
             className="grid size-10 place-items-center rounded-full border border-line text-ink/80 transition hover:border-amber hover:text-amber"
           >
-            <span aria-hidden="true">→</span>
+            <span aria-hidden="true" className="rtl:-scale-x-100">→</span>
           </button>
           <Link
-            href={serviceHref(service.slug)}
+            href={serviceHref(service.slug, locale)}
             onClick={explore(service.slug)}
-            className="group ml-3 flex items-center gap-3 font-mono text-[11px] tracking-[0.3em] uppercase"
+            className="group ms-3 flex items-center gap-3 font-mono text-[11px] tracking-[0.3em] uppercase"
           >
             <span>
-              Explore<span className="sr-only"> {service.title}</span>
+              {t.explore}
+              <span className="sr-only"> {service.title}</span>
             </span>
             <span className="h-px w-8 bg-amber transition-all duration-300 group-hover:w-14" aria-hidden="true" />
           </Link>
@@ -100,14 +104,14 @@ export default function RingOverlay() {
         visually hidden outside the ring, and focusing an item takes the journey there.
       */}
       <nav
-        aria-label="All services"
-        className={`${fade} focus-within:opacity-100 ${active ? 'pointer-events-auto' : ''} absolute max-md:inset-x-0 max-md:bottom-[clamp(1.25rem,5vh,3rem)] max-md:left-[clamp(1rem,5vw,5rem)] md:top-1/2 md:right-[clamp(1rem,5vw,5rem)] md:-translate-y-1/2`}
+        aria-label={t.allServices}
+        className={`${fade} focus-within:opacity-100 ${active ? 'pointer-events-auto' : ''} absolute max-md:inset-x-0 max-md:bottom-[calc(clamp(1.25rem,5vh,3rem)+0.9rem)] max-md:left-[7.5rem] md:top-1/2 md:right-[clamp(1rem,5vw,5rem)] md:-translate-y-1/2`}
       >
-        <ol className="flex gap-4 md:flex-col md:items-end md:gap-3">
-          {SERVICES.map((s, i) => (
+        <ol className="flex gap-4 md:flex-col md:items-end md:gap-3 md:rtl:items-start">
+          {services.map((s, i) => (
             <li key={s.slug}>
               <Link
-                href={serviceHref(s.slug)}
+                href={serviceHref(s.slug, locale)}
                 onClick={explore(s.slug)}
                 onFocus={() => rotateTo(i)}
                 aria-current={i === index ? 'true' : undefined}

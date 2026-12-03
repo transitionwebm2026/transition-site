@@ -55,17 +55,30 @@ p {
  * together (amber + rose + cool blue ≈ white where they overlap). Hidden until the reveal; JS owns every value.
  */
 .exposure {
+  --word: min(90vw, 74rem);
+  position: relative;
   display: block;
-  white-space: nowrap;
+  width: var(--word);
+  aspect-ratio: 1572.5 / 212.6;
+  /* The effect measures its distances in this unit. */
+  font-size: calc(var(--word) * 0.135);
 }
 
 .exposure-letter {
-  position: relative;
-  display: inline-block;
+  position: absolute;
+  top: 0;
+  height: 100%;
+}
+
+.exposure-core,
+.exposure-core svg,
+.exposure-ghost svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .exposure-core {
-  display: block;
   opacity: 0;
 }
 
@@ -104,27 +117,620 @@ p {
   display: none;
 }
 
-/* Preloader exit: the iris that opens on the site (components/ui/Preloader.tsx). */
+/* The way in: the iris that opens on the site (components/ui/Intro.tsx). */
 .iris-blades {
   stroke: rgb(244 236 225 / 0.14);
+}
+
+.iris-seams {
+  stroke: rgb(244 236 225 / 0.32);
 }
 
 .iris-rim {
   stroke: var(--color-amber);
 }
 
-/* Hero scroll cue: a light travelling down a hairline. */
-.scroll-cue {
-  animation: scroll-cue 2.4s var(--ease-power3-in-out) infinite;
+/* Runs on the compositor, so the shutter keeps turning while the main thread builds the scene. */
+.iris-spin {
+  animation: iris-spin 3.5s linear infinite;
 }
 
-@keyframes scroll-cue {
+@keyframes iris-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Hero "scroll down" arrow. */
+.scroll-arrow {
+  animation: scroll-arrow 1.6s ease-in-out infinite;
+}
+
+@keyframes scroll-arrow {
+  0%,
+  100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+/* Arabic: its own typeface everywhere, and no letter spacing (it would break the joined script). */
+html[lang='ar'] {
+  --font-archivo: 'Alexandria Variable';
+  --font-manrope: 'Alexandria Variable';
+  --font-jetbrains: 'Alexandria Variable';
+}
+
+[lang='ar'],
+html[lang='ar'] * {
+  letter-spacing: 0 !important;
+}
+
+/* Contact "satellites" (components/ui/ContactButtons.tsx): adrift, their wings unfolding on hover. */
+.satellite {
+  display: block;
+  color: var(--color-ink);
+  animation: satellite-drift 5s ease-in-out infinite;
+  transition:
+    color 0.3s,
+    filter 0.3s;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--glow) 45%, transparent));
+}
+
+.satellite--late {
+  animation-delay: -2.4s;
+}
+
+.satellite:hover,
+.satellite:focus-visible {
+  color: var(--glow);
+  filter: drop-shadow(0 0 10px var(--glow));
+}
+
+.satellite-body {
+  fill: rgb(7 6 13 / 0.82);
+  stroke: var(--glow);
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+
+.satellite-wing {
+  fill: color-mix(in srgb, var(--glow) 14%, rgb(7 6 13 / 0.7));
+  stroke: color-mix(in srgb, var(--glow) 70%, transparent);
+  stroke-width: 0.8;
+}
+
+.satellite-strut {
+  stroke: var(--glow);
+  stroke-width: 1.2;
+}
+
+.satellite-wings {
+  transform-origin: 44px 24px;
+  transform: scaleX(0.94);
+  transition: transform 0.5s var(--ease-expo-out);
+}
+
+.satellite:hover .satellite-wings,
+.satellite:focus-visible .satellite-wings {
+  transform: scaleX(1.08);
+}
+
+.satellite-beacon {
+  fill: var(--glow);
+  animation: satellite-beacon 1.8s ease-in-out infinite;
+}
+
+@keyframes satellite-drift {
+  0%,
+  100% {
+    transform: translateY(-2px) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(2px) rotate(3deg);
+  }
+}
+
+@keyframes satellite-beacon {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+/*
+ * The two category portals (components/service/SpaceCards.tsx): a chamfered hull holding its own little solar
+ * system. The body tilts toward the pointer; the planet, orbits and label float at their own depths above it.
+ */
+.space-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.75rem, 4vw, 3rem);
+  width: min(100%, 44rem);
+  margin-top: clamp(1.5rem, 5vh, 3rem);
+  perspective: 1100px;
+}
+
+.space-cards li {
+  transform-style: preserve-3d;
+}
+
+.space-card {
+  --glow: var(--color-amber);
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 0%;
+  display: block;
+  aspect-ratio: 3 / 4.3;
+  max-height: 52svh;
+  width: 100%;
+  perspective: 900px;
+  container-type: inline-size;
+}
+
+.space-card--medical {
+  --glow: #5fe3e0;
+}
+
+.space-card__body {
+  position: relative;
+  display: block;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: card-drift 7s ease-in-out infinite;
+}
+
+.space-cards li:nth-child(2) .space-card__body {
+  animation-delay: -3.5s;
+}
+
+@keyframes card-drift {
+  0%,
+  100% {
+    translate: 0 -5px;
+  }
+  50% {
+    translate: 0 5px;
+  }
+}
+
+.space-card__body,
+.space-card__hull {
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.35s var(--ease-expo-out);
+}
+
+.space-card__hull {
+  position: absolute;
+  inset: 0;
+  transform: none;
+  overflow: hidden;
+  /* Chamfered corners; the 1px rim is the gradient showing round the inner panel. */
+  clip-path: polygon(14% 0, 100% 0, 100% 88%, 86% 100%, 0 100%, 0 12%);
+  background: linear-gradient(160deg, var(--glow), color-mix(in srgb, var(--glow) 12%, transparent) 45%, var(--glow));
+}
+
+.space-card__sky {
+  position: absolute;
+  inset: 1px;
+  clip-path: inherit;
+  background:
+    radial-gradient(1px 1px at 20% 18%, #fff 60%, transparent),
+    radial-gradient(1px 1px at 72% 12%, #fff 60%, transparent),
+    radial-gradient(1.5px 1.5px at 86% 46%, #fff 60%, transparent),
+    radial-gradient(1px 1px at 12% 62%, #fff 60%, transparent),
+    radial-gradient(1px 1px at 60% 82%, #fff 60%, transparent),
+    radial-gradient(1.5px 1.5px at 34% 90%, #fff 60%, transparent),
+    radial-gradient(ellipse 90% 55% at 50% 38%, color-mix(in srgb, var(--glow) 24%, transparent), transparent),
+    linear-gradient(180deg, #0d0b1a, #07060d);
+}
+
+.space-card__glare {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--mx) var(--my), rgb(255 255 255 / 0.16), transparent 45%);
+}
+
+.space-card__system {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(45px);
+}
+
+.space-card__planet,
+.space-card__orbit,
+.space-card__emblem {
+  position: absolute;
+  top: 0;
+  /* Physical: the system is centred the same way in Arabic. */
+  left: 0;
+  display: block;
+}
+
+.space-card__planet {
+  width: 42cqw;
+  height: 42cqw;
+  margin: -21cqw 0 0 -21cqw;
+  border-radius: 50%;
+  background:
+    repeating-linear-gradient(165deg, transparent 0 9%, rgb(255 255 255 / 0.07) 9% 14%),
+    radial-gradient(circle at 32% 28%, #fff, var(--glow) 28%, color-mix(in srgb, var(--glow) 25%, #07060d) 68%, #07060d);
+  box-shadow: 0 0 9cqw color-mix(in srgb, var(--glow) 45%, transparent);
+}
+
+.space-card__orbit {
+  width: 68cqw;
+  height: 68cqw;
+  margin: -34cqw 0 0 -34cqw;
+  border: 1px solid color-mix(in srgb, var(--glow) 70%, transparent);
+  border-radius: 50%;
+  transform-style: preserve-3d;
+  animation: orbit 7s linear infinite;
+}
+
+.space-card__orbit i {
+  position: absolute;
+  top: -1.8cqw;
+  left: 50%;
+  width: 3.6cqw;
+  height: 3.6cqw;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 10px var(--glow);
+}
+
+.space-card__orbit--outer {
+  width: 86cqw;
+  height: 86cqw;
+  margin: -43cqw 0 0 -43cqw;
+  border-style: dashed;
+  opacity: 0.55;
+  animation: orbit-outer 13s linear infinite reverse;
+}
+
+@keyframes orbit {
   from {
-    transform: translateY(-100%);
+    transform: rotateX(72deg) rotateY(-14deg) rotate(0deg);
   }
   to {
-    transform: translateY(200%);
+    transform: rotateX(72deg) rotateY(-14deg) rotate(360deg);
   }
+}
+
+@keyframes orbit-outer {
+  from {
+    transform: rotateX(70deg) rotateY(22deg) rotate(0deg);
+  }
+  to {
+    transform: rotateX(70deg) rotateY(22deg) rotate(360deg);
+  }
+}
+
+.space-card__emblem {
+  width: 15cqw;
+  height: 15cqw;
+  margin: -7.5cqw 0 0 -7.5cqw;
+  color: #fff;
+  filter: drop-shadow(0 0 8px rgb(7 6 13 / 0.8));
+  transform: translateZ(60px);
+}
+
+.space-card__label {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 9%;
+  padding-inline: 0.5rem;
+  transform: translateZ(65px);
+}
+
+.space-card__beam {
+  display: block;
+  width: 1.5rem;
+  height: 1px;
+  background: var(--glow);
+  transition: width 0.4s var(--ease-expo-out);
+}
+
+.space-card:hover .space-card__beam,
+.space-card:focus-visible .space-card__beam {
+  width: 3rem;
+}
+
+/* Social profiles and "coming soon": a pane of holographic glass. */
+.holo-panel {
+  border: 1px solid color-mix(in srgb, var(--color-amber) 28%, transparent);
+  background: linear-gradient(160deg, rgb(255 180 92 / 0.08), rgb(13 11 26 / 0.86) 35%, rgb(7 6 13 / 0.9));
+  clip-path: polygon(1.5rem 0, 100% 0, 100% calc(100% - 1.5rem), calc(100% - 1.5rem) 100%, 0 100%, 0 1.5rem);
+  backdrop-filter: blur(8px);
+}
+
+.holo-avatar {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #fff3e0, var(--color-amber) 35%, #3a2114 75%);
+  color: var(--color-void);
+  font-weight: 700;
+  box-shadow: 0 0 22px rgb(255 180 92 / 0.45);
+}
+
+.holo-tile {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  background: linear-gradient(135deg, rgb(255 180 92 / 0.22), rgb(125 155 255 / 0.12) 55%, transparent);
+}
+
+/* Video library (components/service/VideoReel.tsx). */
+.reel-slot {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  transform-style: preserve-3d;
+  pointer-events: none;
+  container-type: size;
+}
+
+.reel-screen {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-amber) 30%, transparent);
+  border-radius: 1rem;
+  background: #0d0b1a;
+  transition:
+    box-shadow 0.6s,
+    border-color 0.6s;
+}
+
+.reel-screen.is-active {
+  pointer-events: auto;
+  border-color: var(--color-amber);
+  box-shadow:
+    0 0 50px rgb(255 180 92 / 0.28),
+    0 30px 80px rgb(0 0 0 / 0.6);
+}
+
+.reel-screen--wide {
+  aspect-ratio: 16 / 9;
+  width: min(100cqw - 2rem, (100cqh - 2rem) * 16 / 9, 62rem);
+}
+
+.reel-screen--tall {
+  aspect-ratio: 9 / 16;
+  width: min(100cqw - 2rem, (100cqh - 2rem) * 9 / 16, 24rem);
+}
+
+/* The reduced-motion list has no sized slot to measure against. */
+li > .reel-screen--wide {
+  width: 100%;
+}
+
+li > .reel-screen--tall {
+  width: min(100%, 20rem);
+}
+
+.reel-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  background:
+    radial-gradient(ellipse 80% 60% at 30% 20%, hsl(var(--hue) 70% 55% / 0.45), transparent),
+    radial-gradient(ellipse 70% 60% at 80% 90%, hsl(calc(var(--hue) + 70) 70% 50% / 0.35), transparent),
+    #0d0b1a;
+}
+
+.reel-mute {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  background: rgb(7 6 13 / 0.7);
+  font-size: 0.75rem;
+}
+
+/*
+ * Branding (components/service/BrandShowcase.tsx): the logo as a stack of glass plates in 3D, which drop into one
+ * another. JS only moves them (transform, and the --glass amount).
+ */
+.stack-stage {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  perspective: 1600px;
+}
+
+.stack {
+  position: relative;
+  /* Sized so the exploded view still fits the stage. */
+  width: min(68cqw, 62cqh, 34rem);
+  transform-style: preserve-3d;
+}
+
+.stack-plate {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.stack-plate::before {
+  content: '';
+  position: absolute;
+  inset: -4%;
+  border: 1px solid var(--glow);
+  border-radius: 6%;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--glow) 16%, transparent), transparent 55%);
+  opacity: var(--glass, 0);
+}
+
+.stack-plate img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* While a layer is still floating, its own colour lights it. */
+.stack-plate:not(.is-docked) img {
+  filter: drop-shadow(0 0 5px var(--glow)) drop-shadow(0 0 14px var(--glow));
+}
+
+/* The moment it lands. */
+.stack-plate.is-docked::after {
+  content: '';
+  position: absolute;
+  inset: -4%;
+  border: 2px solid var(--glow);
+  border-radius: 6%;
+  opacity: 0;
+  animation: dock 0.8s var(--ease-expo-out);
+}
+
+@keyframes dock {
+  from {
+    opacity: 1;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+}
+
+.stack.is-complete {
+  filter: drop-shadow(0 0 22px rgb(255 180 92 / 0.45));
+}
+
+.swatch {
+  width: clamp(3.5rem, 16vw, 6.5rem);
+  aspect-ratio: 1;
+  border: 1px solid rgb(244 236 225 / 0.25);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.55), transparent 32%),
+    radial-gradient(circle at 70% 75%, rgb(0 0 0 / 0.5), transparent 60%),
+    var(--swatch);
+  box-shadow: 0 0 28px color-mix(in srgb, var(--swatch) 55%, transparent);
+}
+
+.mockup {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  background: radial-gradient(ellipse at 50% 30%, #1b1642, #07060d 75%);
+  perspective: 800px;
+}
+
+.mockup > * {
+  box-shadow: 0 24px 40px rgb(0 0 0 / 0.55);
+  transition: transform 0.7s var(--ease-expo-out);
+}
+
+.mockup:hover > * {
+  transform: none;
+}
+
+/* Websites (components/service/SiteShowcase.tsx): a phone or a browser window holding the page. */
+.device {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #14111f;
+  border: 1px solid rgb(244 236 225 / 0.22);
+  box-shadow:
+    0 0 60px rgb(255 180 92 / 0.18),
+    0 30px 70px rgb(0 0 0 / 0.65);
+}
+
+.device--phone {
+  width: min(100cqw, 100cqh * 0.48, 25rem);
+  aspect-ratio: 0.48;
+  padding: 2.1rem 0.55rem 0.55rem;
+  border-radius: 2.6rem;
+}
+
+.device--phone::before {
+  content: '';
+  position: absolute;
+  top: 0.5rem;
+  left: 50%;
+  z-index: 1;
+  width: 30%;
+  height: 1.15rem;
+  border-radius: 999px;
+  background: #000;
+  transform: translateX(-50%);
+}
+
+.device--phone .device-screen {
+  border-radius: 0.9rem 0.9rem 2.1rem 2.1rem;
+}
+
+.device--desktop {
+  width: min(100cqw, (100cqh - 2rem) * 1.6);
+  border-radius: 0.8rem;
+  padding: 0 0.35rem 0.35rem;
+}
+
+.device--desktop .device-screen {
+  aspect-ratio: 16 / 10;
+  flex: none;
+  border-radius: 0.4rem;
+}
+
+.device-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 1.65rem;
+  padding: 0 0.5rem;
+}
+
+.device-bar i {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: rgb(244 236 225 / 0.25);
+}
+
+.device-screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 2.1rem;
+  background: #fff;
+}
+
+/* The page, laid out at a real device width and scaled to the screen. */
+.device-page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  border: 0;
+}
+
+.device-thumb {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  height: 15rem;
+  pointer-events: none;
 }
 
 /* Small text swap (active service description). */
@@ -187,7 +793,12 @@ p {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scroll-cue {
+  .scroll-arrow,
+  .iris-spin,
+  .space-card__body,
+  .space-card__orbit,
+  .satellite,
+  .satellite-beacon {
     animation: none;
   }
   .rise-in {

@@ -4,11 +4,13 @@ import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { useStore } from '@/lib/store';
 import { PHASES } from '@/lib/timeline';
+import { useLocale } from '@/lib/useLocale';
 
 const SHOW_AFTER = 0.035;
 
 /** Fixed bottom-right chapter label ("02 / 04 — Icons assemble the logo"). Takes over from the hero's scroll cue. */
 export default function ChapterIndicator() {
+  const { t } = useLocale();
   const phase = useStore((s) => s.phase);
   const [visible, setVisible] = useState(false);
   const label = useRef<HTMLSpanElement>(null);
@@ -33,7 +35,6 @@ export default function ChapterIndicator() {
   }, [phase]);
 
   const index = PHASES.findIndex((p) => p.id === phase);
-  const current = PHASES[index];
 
   return (
     <div
@@ -44,14 +45,14 @@ export default function ChapterIndicator() {
         visible ? 'opacity-100' : 'opacity-0'
       } ${phase === 'ring' ? 'max-md:opacity-0' : ''}`}
     >
-      <span className="text-amber tabular-nums">
+      <span dir="ltr" className="text-amber tabular-nums">
         {String(index + 1).padStart(2, '0')}
         <span className="text-muted"> / {String(PHASES.length).padStart(2, '0')}</span>
       </span>
-      <span className="h-px w-8 bg-line" />
-      <span className="overflow-hidden">
+      <span className="h-px w-8 bg-line max-md:hidden" />
+      <span className="overflow-hidden max-md:hidden">
         <span ref={label} className="block text-ink/80">
-          {current.label}
+          {t.phases[phase]}
         </span>
       </span>
     </div>

@@ -55,11 +55,8 @@ const fps = (ms) =>
 const live = () => page.evaluate(() => document.querySelectorAll('.exposure-letter.is-live').length);
 
 await page.goto(`${url}/?debug&tier=${tier}&slowmo=${slowmo}${off}`, { waitUntil: 'load' });
-const gate = page.locator('[data-enter="off"]');
-await gate.waitFor({ state: 'visible', timeout: 90_000 });
-await page.waitForTimeout(800 * slowmo);
-await gate.click();
-// Into the convergence: the word starts 0.75 s (timeline) after the click.
+await page.waitForFunction(() => performance.getEntriesByName('scene-started').length > 0, null, { timeout: 90_000 });
+// Into the convergence: the word starts 0.75 s (timeline) after the shutter opens.
 await page.waitForTimeout(1000 * slowmo);
 const liveDuring = await live();
 const during = await fps(Math.min(3000, 1200 * slowmo));
@@ -77,7 +74,7 @@ const end = await page.evaluate(() => {
     coresOpaque: cores.every((o) => o > 0.99),
     ghostsMax: Math.max(...ghosts),
     descriptor: desc,
-    preloader: !!document.querySelector('[data-enter]'),
+    preloader: !!document.querySelector('[data-intro]'),
     tier: window.__transition?.state().tier,
   };
 });

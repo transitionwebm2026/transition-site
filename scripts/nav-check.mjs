@@ -19,9 +19,7 @@ async function visit(path) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`${url}${path}${path.includes('?') ? '&' : '?'}debug`, { waitUntil: 'load' });
-  const off = page.locator('[data-enter="off"]');
-  await off.waitFor({ state: 'visible', timeout: 60_000 });
-  await off.click();
+  await page.waitForSelector('[data-intro]', { state: 'detached', timeout: 60_000 });
   await page.waitForTimeout(2500);
   return { page, errors };
 }
@@ -64,7 +62,7 @@ async function nudge(page) {
   await page.waitForTimeout(4500);
   await page.locator('nav[aria-label="All services"] a').nth(1).click();
   await page.waitForTimeout(3500);
-  check('ring list → service page', (await state(page)).path === '/services/social-media');
+  check('ring list → service page', (await state(page)).path === '/services/media-production');
   await page.getByRole('link', { name: /^All services$/ }).click();
   const ms = await arrived(page);
   const back = await state(page);
@@ -77,20 +75,20 @@ async function nudge(page) {
 
 // 3. Service page opened directly → "Back to the ring".
 {
-  const { page, errors } = await visit('/services/production');
+  const { page, errors } = await visit('/services/media-production');
   await page.getByRole('link', { name: /Back to the ring/ }).click();
   const ms = await arrived(page);
   const back = await state(page);
-  check('direct service → "Back to the ring" → its hologram', back.path === '/' && back.ring === 2, `${JSON.stringify(back)} in ${ms} ms`);
+  check('direct service → "Back to the ring" → its hologram', back.path === '/' && back.ring === 1, `${JSON.stringify(back)} in ${ms} ms`);
   const after = await nudge(page);
-  check('…and a scroll turns the ring (page stays there)', after.p >= 0.549 && after.ring === 3, JSON.stringify(after));
+  check('…and a scroll turns the ring (page stays there)', after.p >= 0.549 && after.ring === 2, JSON.stringify(after));
   check('no page errors (direct service → ring)', errors.length === 0, errors.join(' | '));
   await page.close();
 }
 
 // 4. Service page opened directly → logo → home at the start.
 {
-  const { page, errors } = await visit('/services/production');
+  const { page, errors } = await visit('/services/media-production');
   await page.getByRole('link', { name: /home/ }).click();
   const ms = await arrived(page);
   const s = await state(page);

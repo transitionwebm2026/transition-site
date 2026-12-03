@@ -11,6 +11,7 @@
     "postinstall": "node scripts/copy-gpu-benchmarks.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/alexandria": "^5.3.0",
     "@fontsource-variable/archivo": "^5.3.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@fontsource-variable/manrope": "^5.3.0",

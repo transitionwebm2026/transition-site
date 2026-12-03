@@ -3,16 +3,18 @@
 import { useRef } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { COMPANY } from '@/lib/content';
+import { useLocale } from '@/lib/useLocale';
 import { RING } from '@/lib/timeline';
 import { scrollToProgress } from '@/lib/scroll';
 import { useStore } from '@/lib/store';
 import SoundToggle from '@/components/ui/SoundToggle';
+import LangSwitch from '@/components/ui/LangSwitch';
 
 gsap.registerPlugin(useGSAP);
 
 /** Minimal fixed header: the mark (home) and a jump to the services ring. */
 export default function Header() {
+  const { t, company } = useLocale();
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -42,20 +44,21 @@ export default function Header() {
         type="button"
         onClick={() => scrollToProgress(0, { duration: 2.2 })}
         className="-m-2 p-2"
-        aria-label={`${COMPANY.name} — back to start`}
+        aria-label={`${company.name} — ${t.backToStart}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/mark-1024.png" alt="" width={1024} height={614} className="h-6 w-auto md:h-7" />
       </button>
-      <nav aria-label="Primary" className="flex items-center gap-[clamp(1.25rem,3vw,2.5rem)]">
+      <nav aria-label={t.primaryNav} className="flex items-center gap-[clamp(1.25rem,3vw,2.5rem)]">
         <SoundToggle />
+        <LangSwitch />
         <button
           type="button"
           onClick={() => scrollToProgress(RING.start, { duration: 3 })}
           className="group -m-2 flex items-center gap-3 p-2 font-mono text-[11px] tracking-[0.35em] uppercase"
         >
           <span className="h-px w-6 bg-ink/40 transition-all duration-300 group-hover:w-10 group-hover:bg-amber" />
-          Services
+          {t.services}
         </button>
       </nav>
     </header>

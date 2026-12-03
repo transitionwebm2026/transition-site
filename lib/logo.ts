@@ -10,7 +10,7 @@ import type { Tier } from './store';
  * gathers into the mark, then the original logo (3D) materialises over it and replaces it.
  */
 export const ASSEMBLY = {
-  particles: { count: { 0: 4000, 1: 5000, 2: 10000, 3: 16000 } as Record<Tier, number>, max: 16000 },
+  particles: { count: { 0: 4000, 1: 14000, 2: 30000, 3: 48000 } as Record<Tier, number>, max: 48000 },
   /** Random delays: dust starts gathering almost as soon as it blows out. */
   particleDelay: { min: 0, max: 0.35 },
   particleDur: 0.5,
@@ -19,7 +19,9 @@ export const ASSEMBLY = {
   /** How far dust blows out of its icon (world units): far enough, from every icon, to fill the screen. */
   burst: { distance: [3, 15] as const, skew: 1.3 },
   /** Share of the dust that never joins the mark: it blows on toward the camera and fills the screen, thinning out as the logo forms. */
-  freeDust: 0.5,
+  freeDust: 0.6,
+  /** How hard airborne grains shake (world units) before they settle on the mark: the noise before the logo. */
+  turbulence: 0.75,
   /** Bezier control offsets: a gentle swirl on the way in. */
   curve: { x: 2.5, y: 3, z: [-5, 6] as const },
 } as const;

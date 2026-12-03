@@ -170,5 +170,5 @@ export const METEORS = {
    * own ink, are thrown out from its heart (up to ~1.4 × `blast` × icon size, fast then dragging) and fade over
    * `life` (in e). Grains keep the icon's colour.
    */
-  debris: { count: 180, blast: 3.2, life: 0.55, crumble: [0.02, 0.42] as const },
+  debris: { count: 300, blast: 3.2, life: 0.55, crumble: [0.02, 0.42] as const },
 };

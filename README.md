@@ -63,7 +63,7 @@ camera through four chapters, and every frame is rendered live in the browser.
   the same hologram, without reloading the scene.
 - **Fully procedural.** The sky, the Moon's terrain and craters, the Earth, the holograms and the 3D logo are generated
   or baked on the device. The site ships no 3D models and no scene textures.
-- **Cinematic entrance.** A preloader with a sound gate, a 7-blade camera-iris exit, and a hero word whose letters
+- **Cinematic entrance.** A turning 7-blade camera shutter that opens straight onto the site, and a hero word whose letters
   converge from scattered beams of light into focus.
 - **Generative sound.** A score synthesised live with the Web Audio API and cued to the journey. Opt-in, and it
   adds about 5 KB to the bundle.
@@ -157,7 +157,7 @@ flowchart LR
 - **The 3D chunk loads lazily, in parallel with hydration.** The server-rendered hero is the LCP element, so the
   first paint never waits for WebGL.
 - **Shaders are compiled ahead of use.** Bake programs compile in parallel up front (`BakeWarmup`), and every
-  remaining program compiles in the background with `compileAsync` while the sound gate is showing. This removes
+  remaining program compiles in the background with `compileAsync` right after the scene is up. This removes
   shader-compile hitches mid-dive.
 - **Expensive work is baked once.** The sky nebula is baked into a cube map, clouds into textures, and the Earth on
   the GPU. Heavy CPU builds (terrain, logo geometry) are cached by key so Suspense retries don't redo them.
@@ -183,7 +183,7 @@ flowchart LR
 │   ├── home/               # Scroll track, hero, wordmark, ring overlay, snapping
 │   ├── service/            # Service page template
 │   ├── static/             # No-WebGL fallback pages
-│   ├── ui/                 # Preloader (sound gate and iris), sound toggle, back to top
+│   ├── ui/                 # Intro shutter, sound and language toggles, WhatsApp and call buttons
 │   └── scroll/ system/ debug/
 ├── lib/                    # Timeline, content, per-scene tuning, store
 │   └── audio/              # Generative score and Web Audio engine
@@ -197,7 +197,7 @@ flowchart LR
 
 ### Editing content
 
-All copy lives in **[`lib/content.ts`](lib/content.ts)**: the company tagline, the five services (title, slug,
+All copy lives in **[`lib/content.ts`](lib/content.ts)**: the company tagline, the five services (title, slug, Arabic copy is in `lib/contentAr.ts`, UI labels for both languages in `lib/i18n.ts`, and the WhatsApp and phone numbers are `CONTACT` in `lib/content.ts`. English is served at `/`, Arabic at `/ar`.
 description, intro, deliverables, and which procedural 3D symbol each hologram shows), and the shared "How we work"
 steps. Service pages are generated from that list at `/services/[slug]`.
 
@@ -223,7 +223,7 @@ Numbers live in data files, not inside components:
 | [`lib/logo.ts`](lib/logo.ts) · [`lib/dive.ts`](lib/dive.ts) · [`lib/ring.ts`](lib/ring.ts) | Logo assembly, dive and hologram ring |
 | [`lib/moon.ts`](lib/moon.ts) | Sun position and strength, terrain, craters, Earth placement |
 | [`components/home/exposure.ts`](components/home/exposure.ts) | `EXPOSURE`: the hero word's light-convergence reveal |
-| [`components/ui/Preloader.tsx`](components/ui/Preloader.tsx) | `IRIS`: blade count, rotation and duration of the entrance iris |
+| [`components/ui/Intro.tsx`](components/ui/Intro.tsx) | `IRIS`: blade count, rotation and duration of the entrance shutter; `MAX_WAIT`: the longest it stays closed |
 | [`lib/audio/score.ts`](lib/audio/score.ts) | Sound cues and levels along the journey |
 
 ## Accessibility and resilience
@@ -233,7 +233,7 @@ Numbers live in data files, not inside components:
 | `prefers-reduced-motion` | No camera flights, warp or flashes. The camera holds at fixed stations and crossfades between them, programmatic scrolls are instant, and holograms don't glitch or flicker. |
 | No WebGL2 | A static home page (logo, tagline, services as cards) and static service pages |
 | Keyboard and screen readers | The service list is always reachable. Focusing an item takes the journey to that hologram, and previous/next buttons turn the ring. |
-| Sound | Opt-in at the preloader ("Enter with sound" or "Enter without sound"). The choice is remembered, and a toggle stays in the header. Sound pauses when the tab is hidden and starts off with reduced motion. |
+| Sound | Off on a first visit; the header toggle turns it on. The choice is remembered and resumes on the first tap or key of the next visit. Sound pauses when the tab is hidden. |
 | Low-end devices | Tiers 1 to 3 scale particle counts, terrain resolution, bake sizes and post-processing. The tier drops automatically if the frame rate does. |
 
 ## Performance
@@ -263,7 +263,7 @@ The project includes a Playwright-based QA suite that drives a real browser thro
 | `?debug` | HUD with progress, phase, FPS, draw calls, camera and tier |
 | `?tier=1\|2\|3` | Force a quality tier and disable automatic tier changes |
 | `?off=warp,flash,inner,post,icons,exposure` | Switch individual layers off |
-| `?shot` | Skip the preloader for deterministic frames |
+| `?shot` | Skip the entrance shutter for deterministic frames |
 | `?profile` | Make GPU bakes synchronous so each load step can be timed |
 | `?slowmo=6` | With `?debug` or `?shot`, run every GSAP animation six times slower |
 
@@ -277,10 +277,10 @@ The project includes a Playwright-based QA suite that drives a real browser thro
 | `node scripts/hitch-check.mjs [--tier 2]` | Worst frame times on a first visit, which catch shader-compile hitches |
 | `node scripts/intro-check.mjs [--width 390] [--slowmo 5]` | The entrance: FPS while the hero word converges, and its final state |
 | `node scripts/flow.mjs [--ring 2] [--reduced]` | Hover, click, service page, then back to the same hologram |
-| `node scripts/nav-check.mjs` | Every navigation path through the sound gate, failing on any page error |
+| `node scripts/nav-check.mjs` | Every navigation path, failing on any page error |
 | `node scripts/ring-check.mjs` | Ring carousel with wheel and arrow keys, plus back to top |
 | `node scripts/snap-check.mjs` | Ring snapping and the no-rest zone inside the flash |
-| `node scripts/sound-check.mjs [--url]` | Sound gate, each cue at its moment, output levels, the toggle and the reduced-motion path |
+| `node scripts/sound-check.mjs [--url]` | Silent first visit, each cue at its moment, output levels, the toggle and the reduced-motion path |
 
 ## Deployment
 
@@ -312,3 +312,13 @@ Copyright © 2026 Transition Advertising Agency. All rights reserved.
 
 This repository and its contents (source code, brand assets and design) are proprietary and confidential. Copying,
 distributing or using any part of it without written permission is prohibited.
+
+## Service pages
+
+Each service (`/services/<slug>`) opens on two 3D cards, `medical` and `others`, each with its own page (`/services/<slug>/<category>`). All of the content is in `lib/work.ts`; what is there now is sample content.
+
+- **Social Media Management:** the managed profiles.
+- **Media Production:** the scroll-driven video library (files go in `public/videos/`).
+- **Branding:** the logo as a stack of glass layers that scroll assembles, then colours, typography and applications. A brand needs its layers as SVG or transparent PNG files on one shared artboard. The sample is our own logo, split by `node scripts/brand-layers.mjs`.
+- **Web Development:** the sites we built, shown in a phone (medical) or a browser window (others), with a toggle in the full-screen viewer. A site is framed live; one that refuses framing (`embed: false`) is shown as scrollable screenshots. Capture them with `node scripts/site-shots.mjs <name> <url>` (re-run when the site changes).
+- **Systems:** a "coming soon" note until its content is decided.
