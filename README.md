@@ -69,6 +69,8 @@ camera through four chapters, and every frame is rendered live in the browser.
   adds about 5 KB to the bundle.
 - **Adaptive quality.** GPU tiering (detect-gpu with self-hosted benchmarks) plus runtime frame-rate monitoring
   scales the scene from flagship desktops down to entry-level phones.
+- **Static pages without a GPU.** Devices that would draw WebGL on the CPU (and data-saver visitors) get the same
+  first screen and pages with a CSS sky instead of the 3D.
 - **Accessible by design.** Reduced-motion stations, a static no-WebGL site, and a service menu that works with the
   keyboard and screen readers at every point of the journey.
 
@@ -154,11 +156,12 @@ flowchart LR
 <summary><strong>Key engineering decisions</strong></summary>
 <br/>
 
-- **The 3D chunk loads lazily, in parallel with hydration.** The server-rendered hero is the LCP element, so the
-  first paint never waits for WebGL.
-- **Shaders are compiled ahead of use.** Bake programs compile in parallel up front (`BakeWarmup`), and every
-  remaining program compiles in the background with `compileAsync` right after the scene is up. This removes
-  shader-compile hitches mid-dive.
+- **The 3D loads after the entrance.** The server-rendered hero is the LCP element and never waits for WebGL; the
+  3D chunk is fetched once the shutter has opened and fades up over a CSS sky.
+- **The scene is built in small tasks.** Stages mount one per task (`Scene.tsx`), long CPU builds yield as they go
+  (`utils/slice.ts`), and every shader compiles before the render loop starts, so the page stays responsive while
+  loading and there are no compile hitches mid-dive.
+- **The GPU check runs in a worker** (`lib/capability.ts`): creating a software WebGL context takes over a second.
 - **Expensive work is baked once.** The sky nebula is baked into a cube map, clouds into textures, and the Earth on
   the GPU. Heavy CPU builds (terrain, logo geometry) are cached by key so Suspense retries don't redo them.
 - **Instancing everywhere.** Meteors, warp streaks and logo particles are each a single instanced draw call.
@@ -170,7 +173,7 @@ flowchart LR
 
 ```text
 .
-├── app/                    # App Router: root layout, home, /services/[slug]
+├── app/                    # App Router: home, /services/…, /contact (and the same under /ar), robots, sitemap
 ├── components/
 │   ├── canvas/             # The single persistent R3F canvas
 │   │   ├── space/          #   Chapter 1: sky, Milky Way, stars, galaxies, icon meteors
@@ -181,8 +184,9 @@ flowchart LR
 │   │   ├── materials/      #   Shader materials
 │   │   └── utils/          #   GPU bakes, build cache, instancing helpers
 │   ├── home/               # Scroll track, hero, wordmark, ring overlay, snapping
-│   ├── service/            # Service page template
-│   ├── static/             # No-WebGL fallback pages
+│   ├── service/            # Service, profile, video and brand pages; carousel, call to action
+│   ├── contact/            # Contact page
+│   ├── static/             # No-3D fallback (sky, services below the hero)
 │   ├── ui/                 # Intro shutter, sound and language toggles, WhatsApp and call buttons
 │   └── scroll/ system/ debug/
 ├── lib/                    # Timeline, content, per-scene tuning, store
@@ -197,9 +201,13 @@ flowchart LR
 
 ### Editing content
 
-All copy lives in **[`lib/content.ts`](lib/content.ts)**: the company tagline, the five services (title, slug, Arabic copy is in `lib/contentAr.ts`, UI labels for both languages in `lib/i18n.ts`, and the WhatsApp and phone numbers are `CONTACT` in `lib/content.ts`. English is served at `/`, Arabic at `/ar`.
-description, intro, deliverables, and which procedural 3D symbol each hologram shows), and the shared "How we work"
-steps. Service pages are generated from that list at `/services/[slug]`.
+Company copy lives in **[`lib/content.ts`](lib/content.ts)** (Arabic in `lib/contentAr.ts`): the tagline, the five
+services (title, slug, description, intro, deliverables, 3D symbol) and the shared "How we work" steps. The work
+shown inside the services lives in **[`lib/work.ts`](lib/work.ts)**. UI labels for both languages are in
+`lib/i18n.ts`. English is served at `/`, Arabic at `/ar`.
+
+Contact details are in `lib/content.ts`: `CONTACT` (WhatsApp, phone, email, address, social links) and `ABOUT`.
+Anything left empty stays off the site.
 
 > [!NOTE]
 > Every entry marked `PLACEHOLDER` is temporary copy, to be replaced once the client sends the final content.
@@ -223,7 +231,7 @@ Numbers live in data files, not inside components:
 | [`lib/logo.ts`](lib/logo.ts) · [`lib/dive.ts`](lib/dive.ts) · [`lib/ring.ts`](lib/ring.ts) | Logo assembly, dive and hologram ring |
 | [`lib/moon.ts`](lib/moon.ts) | Sun position and strength, terrain, craters, Earth placement |
 | [`components/home/exposure.ts`](components/home/exposure.ts) | `EXPOSURE`: the hero word's light-convergence reveal |
-| [`components/ui/Intro.tsx`](components/ui/Intro.tsx) | `IRIS`: blade count, rotation and duration of the entrance shutter; `MAX_WAIT`: the longest it stays closed |
+| [`components/ui/Intro.tsx`](components/ui/Intro.tsx) | `IRIS`: blade count, rotation and duration of the entrance shutter; `WAIT`: how long it turns before opening |
 | [`lib/audio/score.ts`](lib/audio/score.ts) | Sound cues and levels along the journey |
 
 ## Accessibility and resilience
@@ -231,7 +239,7 @@ Numbers live in data files, not inside components:
 | Scenario | Behaviour |
 |---|---|
 | `prefers-reduced-motion` | No camera flights, warp or flashes. The camera holds at fixed stations and crossfades between them, programmatic scrolls are instant, and holograms don't glitch or flicker. |
-| No WebGL2 | A static home page (logo, tagline, services as cards) and static service pages |
+| No WebGL2, software rendering, or data saver | The same hero and pages over a CSS sky; the services are cards below the hero |
 | Keyboard and screen readers | The service list is always reachable. Focusing an item takes the journey to that hologram, and previous/next buttons turn the ring. |
 | Sound | Off on a first visit; the header toggle turns it on. The choice is remembered and resumes on the first tap or key of the next visit. Sound pauses when the tab is hidden. |
 | Low-end devices | Tiers 1 to 3 scale particle counts, terrain resolution, bake sizes and post-processing. The tier drops automatically if the frame rate does. |
@@ -288,6 +296,8 @@ The site is a standard Next.js application. It deploys to [Vercel](https://verce
 any Node.js host with `npm run build && npm start`.
 
 - Long-lived immutable caching is already configured for `/brand/*` and `/gpu-benchmarks/*` in `next.config.ts`.
+- Set `NEXT_PUBLIC_SITE_URL` once the site has its own domain: canonical links, the sitemap and share cards use it.
+- The share picture is `public/og.png` (`node scripts/og-image.mjs`).
 - Serve it over HTTP/2 or newer from a CDN.
 - Before launch, test on a real mid-range Android phone. Emulated throttling is noisy, and real devices behave
   differently under sustained GPU load.
@@ -296,7 +306,9 @@ any Node.js host with `npm run build && npm start`.
 
 Waiting on client inputs:
 
+- [ ] Real WhatsApp and phone numbers, email and social links (`lib/content.ts`)
 - [ ] Final tagline and the five services' copy (`lib/content.ts`)
+- [ ] Doctors' and clients' profiles, videos and logos (`lib/work.ts`)
 - [ ] Official LinkedIn SVG (no longer included in `simple-icons`)
 - [ ] Logo as SVG, for cleaner extrusion than the traced PNG
 - [ ] Recorded sound design to replace the synthesised placeholder
@@ -315,10 +327,24 @@ distributing or using any part of it without written permission is prohibited.
 
 ## Service pages
 
-Each service (`/services/<slug>`) opens on two 3D cards, `medical` and `others`, each with its own page (`/services/<slug>/<category>`). All of the content is in `lib/work.ts`; what is there now is sample content.
+All of the content is in `lib/work.ts`; what is there now is sample content, except the websites. An entry's `id`
+is its page address.
 
-- **Social Media Management:** the managed profiles.
-- **Media Production:** the scroll-driven video library (files go in `public/videos/`).
-- **Branding:** the logo as a stack of glass layers that scroll assembles, then colours, typography and applications. A brand needs its layers as SVG or transparent PNG files on one shared artboard. The sample is our own logo, split by `node scripts/brand-layers.mjs`.
-- **Web Development:** the sites we built, shown in a phone (medical) or a browser window (others), with a toggle in the full-screen viewer. A site is framed live; one that refuses framing (`embed: false`) is shown as scrollable screenshots. Capture them with `node scripts/site-shots.mjs <name> <url>` (re-run when the site changes).
-- **Systems:** a "coming soon" note until its content is decided.
+| Address | Page |
+|---|---|
+| `/services/<slug>` | The way in, filling one screen: two 3D cards (`medical`, `others`); for branding, a grid of logos |
+| `/services/social-media/<category>` | Six profile badges |
+| `/services/social-media/<category>/<id>` | A profile: photo and words beside two carousels, designs over videos |
+| `/services/media-production/<category>` | The scroll-driven video library, with a share button on each video |
+| `/services/media-production/<category>/<id>` | One video on its own, to send to someone |
+| `/services/branding/<id>` | A logo taken into glass layers that scroll assembles, then colours, type and applications |
+| `/services/web-development/<category>` | Our sites, in a phone (medical) or a browser window (others) |
+| `/services/systems/<category>` | "Coming soon" |
+| `/contact` | WhatsApp, phone, and a form that writes the WhatsApp message |
+
+- **Videos** are portrait (9:16). Put files in `public/videos/` and set `src` (and `poster`).
+- **Profiles:** `photo` and `designs` are images under `public/work/`.
+- **Brands** need their layers as SVG or transparent PNG files on one shared artboard, and an `icon` for the gallery.
+  The sample is our own logo, split by `node scripts/brand-layers.mjs`.
+- **Websites** are framed live; one that refuses framing (`embed: false`) is shown as scrollable screenshots.
+  Capture them with `node scripts/site-shots.mjs <name> <url>` (re-run when the site changes).

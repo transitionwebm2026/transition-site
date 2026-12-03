@@ -62,12 +62,12 @@ async function warmBakes(gl: WebGLRenderer) {
   };
 }
 
-export default function BakeWarmup() {
+export default function BakeWarmup({ done }: { done: boolean }) {
   const gl = useThree((s) => s.gl);
   const release = suspend(() => warmBakes(gl), ['bake-warmup']);
-  // Passive effect: runs after every layout effect of the commit, i.e. after the bakes have used the programs.
+  // `done`: every stage has mounted, i.e. the bakes have used the programs.
   useEffect(() => {
-    release();
-  }, [release]);
+    if (done) release();
+  }, [done, release]);
   return null;
 }

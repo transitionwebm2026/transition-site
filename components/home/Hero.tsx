@@ -3,7 +3,6 @@
 import { useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SplitText } from 'gsap/SplitText';
 import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin';
 import { useGSAP } from '@gsap/react';
 import { useLocale } from '@/lib/useLocale';
@@ -11,7 +10,7 @@ import { useStore } from '@/lib/store';
 import { createExposure, type Exposure } from './exposure';
 import HeroTitle from './HeroTitle';
 
-gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin, useGSAP);
+gsap.registerPlugin(ScrollTrigger, ScrambleTextPlugin, useGSAP);
 
 /** Seconds from the shutter starting to open to the first letter: the iris is opening over the word. */
 const REVEAL_DELAY = 0.75;
@@ -53,7 +52,6 @@ export default function Hero() {
           exposure.setOut(exit.progress);
         }
 
-        const words = SplitText.create(tagline.current, { type: 'words' });
         const tl = gsap.timeline({ delay: REVEAL_DELAY });
         exposure?.reveal(tl, 0);
         // The descriptor decodes like a signal locking on (its real text stays available to screen readers).
@@ -70,12 +68,9 @@ export default function Hero() {
           );
         }
         tl.from('[data-hero-fade]', { autoAlpha: 0, duration: 0.6, ease: 'power2.out' }, 0.55)
-          // The tagline sharpens word by word, like the lens settling after the title.
-          .from(
-            words.words,
-            { autoAlpha: 0, filter: 'blur(10px)', yPercent: 35, duration: 1.4, ease: 'expo.out', stagger: 0.07, clearProps: 'filter' },
-            1.15,
-          )
+          // The tagline sharpens, like the lens settling after the title. Never from invisible: it is the page's
+          // largest paint, already on screen behind the shutter.
+          .from(tagline.current, { filter: 'blur(10px)', y: 14, duration: 1.4, ease: 'expo.out', clearProps: 'filter,transform' }, 1.15)
           .from('[data-hero-cue]', { autoAlpha: 0, y: 12, duration: 1.1, ease: 'power3.out' }, 1.6);
         if (s.shotMode) tl.progress(1);
       });

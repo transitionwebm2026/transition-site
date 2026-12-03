@@ -10,17 +10,35 @@ import Intro from '@/components/ui/Intro';
 import ContactButtons from '@/components/ui/ContactButtons';
 import BackToTop from '@/components/ui/BackToTop';
 import RouterBridge from '@/components/system/RouterBridge';
-import { getContent } from '@/lib/content';
+import { CONTACT, getContent } from '@/lib/content';
+import { SITE_URL, companyDescription } from '@/lib/seo';
 import type { Locale } from '@/lib/i18n';
 import { archivo, manrope, mono } from '@/lib/fonts';
 
+/** Defaults for the whole language; each page adds its own address and share card (lib/seo.ts). */
 export const siteMetadata = (locale: Locale): Metadata => {
   const { company } = getContent(locale);
   return {
+    metadataBase: new URL(SITE_URL),
     title: `${company.name} — ${company.descriptor}`,
-    description: company.tagline,
-    alternates: { languages: { en: '/', ar: '/ar' } },
+    description: companyDescription(locale),
   };
+};
+
+/** Who the site belongs to, for search engines. Contact details only once they are real. */
+const organization = (locale: Locale) => {
+  const { company } = getContent(locale);
+  const sameAs = Object.values(CONTACT.socials).filter(Boolean);
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: company.name,
+    url: SITE_URL,
+    logo: `${SITE_URL}/icon.png`,
+    description: companyDescription(locale),
+    ...(CONTACT.email && { email: CONTACT.email }),
+    ...(sameAs.length && { sameAs }),
+  }).replace(/</g, '\\u003c');
 };
 
 export const siteViewport: Viewport = {
@@ -42,6 +60,7 @@ export default function RootDocument({ locale, children }: { locale: Locale; chi
         <ContactButtons />
         <Intro />
         <DebugHud />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: organization(locale) }} />
       </body>
     </html>
   );

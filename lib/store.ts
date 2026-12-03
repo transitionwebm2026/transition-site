@@ -45,6 +45,12 @@ type State = {
   /* Loading */
   loadProgress: number;
   assetsLoaded: boolean;
+  /** The entrance shutter has finished opening: the 3D may now load without making it stutter. */
+  entered: boolean;
+  /** The device tier is known, so the scene can be built once, at the right size. */
+  tierReady: boolean;
+  /** Everything is built and compiled: the render loop may run. */
+  sceneLive: boolean;
   /** Preloader finished and the intro drift may start. */
   started: boolean;
   startedAt: number;
@@ -96,6 +102,9 @@ export const useStore = create<State & Actions>()((set, get) => ({
 
   loadProgress: 0,
   assetsLoaded: false,
+  entered: false,
+  tierReady: false,
+  sceneLive: false,
   started: false,
   startedAt: 0,
 

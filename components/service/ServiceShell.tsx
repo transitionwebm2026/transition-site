@@ -9,7 +9,6 @@ import { useStore } from '@/lib/store';
 import { RING } from '@/lib/timeline';
 import { homeEntry } from '@/lib/transition';
 import { useLocale } from '@/lib/useLocale';
-import NebulaBackdrop from '../static/NebulaBackdrop';
 import LangSwitch from '../ui/LangSwitch';
 import SoundToggle from '../ui/SoundToggle';
 
@@ -34,7 +33,6 @@ export function whenStarted(fn: () => void): () => void {
  */
 export default function ServiceShell({ index, children }: { index: number; children: ReactNode }) {
   const { locale, t, company, services } = useLocale();
-  const webgl = useStore((s) => s.webgl);
 
   useEffect(() => {
     const st = useStore.getState();
@@ -47,13 +45,10 @@ export default function ServiceShell({ index, children }: { index: number; child
 
   return (
     <>
-      {/* No WebGL: a static glow stands in for the scene. */}
-      {webgl === false && <NebulaBackdrop focus="right" />}
-
-      <header className="fixed inset-x-0 top-0 z-40 flex items-center justify-between px-[clamp(1rem,5vw,5rem)] py-[clamp(1rem,3.5vh,2rem)]">
+      <header className="header-scrim fixed inset-x-0 top-0 z-40 flex items-center justify-between px-[clamp(1rem,5vw,5rem)] py-[clamp(1rem,3.5vh,2rem)]">
         <Link href={homePath(locale)} onClick={() => (homeEntry.target = 'top')} className="-m-2 p-2" aria-label={`${company.name} — ${t.home}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/mark-1024.png" alt="" width={1024} height={614} className="h-6 w-auto md:h-7" />
+          <img src="/brand/mark-256.webp" alt="" width={256} height={154} className="h-6 w-auto md:h-7" />
         </Link>
         <div className="flex items-center gap-[clamp(1.25rem,3vw,2.5rem)]">
           <SoundToggle />

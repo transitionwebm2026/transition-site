@@ -246,13 +246,19 @@ html[lang='ar'] * {
 .space-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* The two cards take whatever height the screen leaves under the heading. */
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  max-height: 34rem;
   gap: clamp(0.75rem, 4vw, 3rem);
   width: min(100%, 44rem);
-  margin-top: clamp(1.5rem, 5vh, 3rem);
+  margin-top: clamp(1rem, 3.5vh, 2.5rem);
   perspective: 1100px;
 }
 
 .space-cards li {
+  min-height: 0;
   transform-style: preserve-3d;
 }
 
@@ -263,11 +269,10 @@ html[lang='ar'] * {
   --mx: 50%;
   --my: 0%;
   display: block;
-  aspect-ratio: 3 / 4.3;
-  max-height: 52svh;
+  height: 100%;
   width: 100%;
   perspective: 900px;
-  container-type: inline-size;
+  container-type: size;
 }
 
 .space-card--medical {
@@ -280,10 +285,6 @@ html[lang='ar'] * {
   height: 100%;
   transform-style: preserve-3d;
   animation: card-drift 7s ease-in-out infinite;
-}
-
-.space-cards li:nth-child(2) .space-card__body {
-  animation-delay: -3.5s;
 }
 
 @keyframes card-drift {
@@ -334,8 +335,10 @@ html[lang='ar'] * {
 }
 
 .space-card__system {
+  /* One unit: 1% of the width, less on a short card. */
+  --u: min(1cqw, 0.62cqh);
   position: absolute;
-  top: 38%;
+  top: 40%;
   left: 50%;
   width: 0;
   height: 0;
@@ -354,20 +357,20 @@ html[lang='ar'] * {
 }
 
 .space-card__planet {
-  width: 42cqw;
-  height: 42cqw;
-  margin: -21cqw 0 0 -21cqw;
+  width: calc(var(--u) * 42);
+  height: calc(var(--u) * 42);
+  margin: calc(var(--u) * -21) 0 0 calc(var(--u) * -21);
   border-radius: 50%;
   background:
     repeating-linear-gradient(165deg, transparent 0 9%, rgb(255 255 255 / 0.07) 9% 14%),
     radial-gradient(circle at 32% 28%, #fff, var(--glow) 28%, color-mix(in srgb, var(--glow) 25%, #07060d) 68%, #07060d);
-  box-shadow: 0 0 9cqw color-mix(in srgb, var(--glow) 45%, transparent);
+  box-shadow: 0 0 calc(var(--u) * 9) color-mix(in srgb, var(--glow) 45%, transparent);
 }
 
 .space-card__orbit {
-  width: 68cqw;
-  height: 68cqw;
-  margin: -34cqw 0 0 -34cqw;
+  width: calc(var(--u) * 68);
+  height: calc(var(--u) * 68);
+  margin: calc(var(--u) * -34) 0 0 calc(var(--u) * -34);
   border: 1px solid color-mix(in srgb, var(--glow) 70%, transparent);
   border-radius: 50%;
   transform-style: preserve-3d;
@@ -376,19 +379,19 @@ html[lang='ar'] * {
 
 .space-card__orbit i {
   position: absolute;
-  top: -1.8cqw;
+  top: calc(var(--u) * -1.8);
   left: 50%;
-  width: 3.6cqw;
-  height: 3.6cqw;
+  width: calc(var(--u) * 3.6);
+  height: calc(var(--u) * 3.6);
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 0 10px var(--glow);
 }
 
 .space-card__orbit--outer {
-  width: 86cqw;
-  height: 86cqw;
-  margin: -43cqw 0 0 -43cqw;
+  width: calc(var(--u) * 86);
+  height: calc(var(--u) * 86);
+  margin: calc(var(--u) * -43) 0 0 calc(var(--u) * -43);
   border-style: dashed;
   opacity: 0.55;
   animation: orbit-outer 13s linear infinite reverse;
@@ -413,9 +416,9 @@ html[lang='ar'] * {
 }
 
 .space-card__emblem {
-  width: 15cqw;
-  height: 15cqw;
-  margin: -7.5cqw 0 0 -7.5cqw;
+  width: calc(var(--u) * 15);
+  height: calc(var(--u) * 15);
+  margin: calc(var(--u) * -7.5) 0 0 calc(var(--u) * -7.5);
   color: #fff;
   filter: drop-shadow(0 0 8px rgb(7 6 13 / 0.8));
   transform: translateZ(60px);
@@ -500,22 +503,29 @@ html[lang='ar'] * {
     0 30px 80px rgb(0 0 0 / 0.6);
 }
 
-.reel-screen--wide {
-  aspect-ratio: 16 / 9;
-  width: min(100cqw - 2rem, (100cqh - 2rem) * 16 / 9, 62rem);
+/* Computers: the video's name and links stand beside it, leaving the height to the video. */
+@media (min-width: 768px) {
+  .reel-info {
+    position: absolute;
+    top: 55%;
+    inset-inline-end: clamp(1rem, 6vw, 6rem);
+    width: 17rem;
+    translate: 0 -50%;
+  }
 }
 
-.reel-screen--tall {
+/* Every video is portrait. */
+.reel-slot .reel-screen,
+.video-page__stage .reel-screen {
+  width: min(100cqw - 2rem, (100cqh - 1rem) * 9 / 16, 26rem);
+}
+
+.reel-screen {
   aspect-ratio: 9 / 16;
-  width: min(100cqw - 2rem, (100cqh - 2rem) * 9 / 16, 24rem);
 }
 
 /* The reduced-motion list has no sized slot to measure against. */
-li > .reel-screen--wide {
-  width: 100%;
-}
-
-li > .reel-screen--tall {
+li > .reel-screen {
   width: min(100%, 20rem);
 }
 
@@ -733,6 +743,605 @@ li > .reel-screen--tall {
   pointer-events: none;
 }
 
+/*
+ * Headers over scrolling pages: a dark falloff behind the controls, so the text passing under them fades out
+ * instead of running into them.
+ */
+.header-scrim::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -1.75rem;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--color-void) 45%, rgb(7 6 13 / 0.82) 70%, transparent);
+}
+
+/* ── Service pages: first screens that fit the display ───────────────────────────────────────────────── */
+
+/* The fixed header's height: its padding twice and its tallest control. */
+:root {
+  --header-h: calc(2 * clamp(1rem, 3.5vh, 2rem) + 1.75rem);
+}
+
+/* The way into a service: heading, then the two cards (or the logos) down to the bottom of the screen. */
+.entry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100svh;
+  min-height: 33rem;
+  padding: calc(var(--header-h) + 0.5rem) 0 1.5rem;
+  text-align: center;
+}
+
+.entry__back {
+  margin-bottom: 1.4vh;
+}
+
+@media (max-width: 767px) {
+  .entry {
+    padding-bottom: 8rem; /* the contact buttons */
+  }
+}
+
+/* Branding: the logos as app icons, 3 × 2. */
+.logo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.75rem, 3vh, 1.75rem) clamp(0.75rem, 3vw, 2.5rem);
+  flex: 1;
+  min-height: 0;
+  max-height: 26rem;
+  width: min(100%, 40rem);
+  margin-top: clamp(1rem, 4vh, 2.5rem);
+}
+
+.logo-grid li {
+  min-height: 0;
+}
+
+.logo-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 100%;
+  container-type: size;
+}
+
+.logo-tile__face {
+  display: grid;
+  place-items: center;
+  width: min(100cqw, 100cqh - 2rem);
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--color-amber) 45%, transparent);
+  border-radius: 24%;
+  background:
+    radial-gradient(circle at 30% 22%, rgb(255 180 92 / 0.28), transparent 60%),
+    linear-gradient(160deg, #191531, #07060d);
+  font-size: 2rem;
+  transition:
+    transform 0.45s var(--ease-expo-out),
+    box-shadow 0.45s;
+}
+
+.logo-tile__face img {
+  width: 68%;
+}
+
+a.logo-tile:hover .logo-tile__face,
+a.logo-tile:focus-visible .logo-tile__face {
+  transform: translateY(-6px) rotateX(8deg) scale(1.04);
+  box-shadow: 0 0 34px rgb(255 180 92 / 0.4);
+}
+
+.logo-tile__name {
+  font-size: 0.8rem;
+  line-height: 1.2rem;
+  white-space: nowrap;
+}
+
+.logo-tile--empty {
+  color: var(--color-muted);
+}
+
+.logo-tile--empty .logo-tile__face {
+  border: 1px dashed var(--color-line);
+  background: rgb(13 11 26 / 0.5);
+}
+
+/* Social profiles: six crew badges, filling the screen on a computer. */
+.badges-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding: calc(var(--header-h) + 0.5rem) clamp(1rem, 5vw, 5rem) 1.5rem;
+}
+
+.badges {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  width: min(100%, 60rem);
+  margin: 1.25rem auto 0;
+}
+
+.badges--medical {
+  --glow: #5fe3e0;
+}
+
+.badges--others {
+  --glow: var(--color-amber);
+}
+
+.badges li {
+  min-height: 0;
+}
+
+.badge {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 12.5rem;
+  padding: 1.1rem 0.5rem 0.75rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--glow) 35%, transparent);
+  border-radius: 1.1rem;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 0, color-mix(in srgb, var(--glow) 20%, transparent), transparent),
+    linear-gradient(180deg, rgb(19 16 40 / 0.92), rgb(7 6 13 / 0.94));
+  text-align: center;
+  transition:
+    transform 0.45s var(--ease-expo-out),
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+
+.badge:hover,
+.badge:focus-visible {
+  transform: translateY(-6px);
+  border-color: var(--glow);
+  box-shadow: 0 14px 40px color-mix(in srgb, var(--glow) 25%, transparent);
+}
+
+/* The slot a lanyard would clip into. */
+.badge__slot {
+  position: absolute;
+  top: 0.5rem;
+  width: 2.25rem;
+  height: 0.3rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--glow) 55%, transparent);
+}
+
+/* The photo, circled by an orbit carrying a small satellite. */
+.badge__portrait {
+  position: relative;
+  width: clamp(4.25rem, 13vh, 6.5rem);
+  aspect-ratio: 1;
+  margin-bottom: 0.7rem;
+}
+
+.badge__portrait::before {
+  content: '';
+  position: absolute;
+  inset: -0.4rem;
+  border: 1px dashed color-mix(in srgb, var(--glow) 60%, transparent);
+  border-radius: 50%;
+  animation: iris-spin 18s linear infinite;
+}
+
+.badge__portrait::after {
+  content: '';
+  position: absolute;
+  inset: -0.4rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 0, #fff 0 0.18rem, var(--glow) 0.2rem 0.28rem, transparent 0.32rem);
+  animation: iris-spin 7s linear infinite;
+}
+
+.badge__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, color-mix(in srgb, var(--glow) 55%, #0d0b1a), #0d0b1a 75%);
+}
+
+.badge__name {
+  font-size: clamp(0.85rem, 1.4vw, 1.05rem);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.badge__field {
+  font-size: 0.78rem;
+  color: var(--color-muted);
+}
+
+.badge__platforms {
+  margin-top: 0.45rem;
+}
+
+.badge__open {
+  margin-top: 0.55rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--glow);
+}
+
+@media (min-width: 768px) {
+  .badges-page {
+    height: 100svh;
+    min-height: 36rem;
+  }
+
+  .badges {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    flex: 1;
+    min-height: 0;
+    max-height: 34rem;
+    gap: 1rem 1.25rem;
+  }
+
+  .badge {
+    min-height: 0;
+  }
+
+  /* Short screens: less air, so two rows still fit. */
+  @media (max-height: 760px) {
+    .badge__portrait {
+      width: 4rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .badge {
+      padding-top: 0.9rem;
+    }
+
+    .badge__platforms {
+      margin-top: 0.2rem;
+    }
+
+    .badge__open {
+      margin-top: 0.25rem;
+    }
+  }
+}
+
+/* ── One profile: photo and words | designs over videos, both columns the same height ──────────────────── */
+.profile {
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--header-h) + 0.25rem) clamp(0.75rem, 4vw, 3rem) 1rem;
+}
+
+.profile__back {
+  align-self: center;
+  margin-bottom: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.profile__grid {
+  display: grid;
+  gap: 0.9rem;
+  width: min(100%, 68rem);
+  margin-inline: auto;
+}
+
+.profile__card,
+.profile__work .carousel {
+  border: 1px solid color-mix(in srgb, var(--color-amber) 28%, transparent);
+  border-radius: 1.1rem;
+  background: linear-gradient(170deg, rgb(19 16 40 / 0.92), rgb(7 6 13 / 0.94));
+  overflow: hidden;
+}
+
+.profile__card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.profile__photo {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  max-height: 48svh;
+  width: 100%;
+  background: radial-gradient(circle at 50% 30%, #2a2450, #0d0b1a 70%);
+}
+
+.profile__photo > * {
+  position: absolute;
+  inset: 0;
+}
+
+.profile__words {
+  padding: 0.9rem 1.1rem 1.1rem;
+}
+
+.profile__work {
+  display: grid;
+  gap: 0.9rem;
+  min-height: 0;
+}
+
+.profile__work .carousel {
+  height: 22rem;
+}
+
+.profile__work .carousel:last-child {
+  height: 27rem;
+}
+
+@media (min-width: 768px) {
+  /* One screen: the two columns stretch to the same top and bottom. */
+  .profile {
+    height: 100svh;
+    min-height: 38rem;
+    padding-inline: clamp(1rem, 11vw, 11rem);
+  }
+
+  .profile__grid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: minmax(0, 1fr);
+    flex: 1;
+    min-height: 0;
+  }
+
+  .profile__photo {
+    flex: 1;
+    min-height: 0;
+    aspect-ratio: auto;
+    max-height: none;
+  }
+
+  .profile__work {
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1.15fr);
+  }
+
+  .profile__work .carousel,
+  .profile__work .carousel:last-child {
+    height: auto;
+    min-height: 0;
+  }
+
+  /* The title and controls move to the sides, so the items get the whole height of the panel. */
+  .profile__work .carousel__title {
+    position: absolute;
+    z-index: 20;
+    top: 0.75rem;
+    inset-inline-start: 0.9rem;
+  }
+
+  .profile__work .carousel__stage {
+    margin-block: 0;
+  }
+
+  .profile__work .carousel__controls {
+    position: absolute;
+    z-index: 20;
+    flex-direction: column;
+    gap: 0.1rem;
+    top: 50%;
+    right: 0.4rem;
+    translate: 0 -50%;
+  }
+}
+
+.portrait-empty {
+  width: 100%;
+  height: 100%;
+  fill: rgb(244 236 225 / 0.28);
+}
+
+/* Carousels (components/service/Carousel.tsx): the front item, its neighbours standing back. */
+.carousel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0.6rem;
+}
+
+.carousel__title {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--color-amber);
+  text-align: center;
+}
+
+.carousel__stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-block: 0.35rem;
+  container-type: size;
+  perspective: 900px;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.carousel__item {
+  --w: min(100cqh * var(--ratio), 64cqw);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--w);
+  aspect-ratio: var(--ratio);
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 0.8rem;
+  background: #0d0b1a;
+  cursor: pointer;
+  transform: translate(-50%, -50%) translateX(calc(var(--d) * var(--w) * 0.78)) translateZ(calc(var(--a) * -160px)) rotateY(calc(var(--d) * -24deg));
+  opacity: calc(1 - var(--a) * 0.5);
+  z-index: calc(10 - var(--a));
+  transition:
+    transform 0.7s var(--ease-expo-out),
+    opacity 0.7s;
+}
+
+.carousel__item.is-active {
+  cursor: auto;
+  border-color: var(--color-amber);
+  box-shadow: 0 0 28px rgb(255 180 92 / 0.25);
+}
+
+.carousel__item.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.carousel__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--color-muted);
+}
+
+.carousel__controls button {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  color: var(--color-ink);
+}
+
+.carousel__controls button:hover {
+  color: var(--color-amber);
+  background: var(--color-line);
+}
+
+.design-empty {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  background:
+    radial-gradient(ellipse 80% 60% at 25% 20%, hsl(var(--hue) 70% 55% / 0.5), transparent),
+    radial-gradient(ellipse 70% 60% at 80% 85%, hsl(calc(var(--hue) + 80) 70% 52% / 0.4), transparent),
+    #100e20;
+}
+
+/* A video on its own page. */
+.video-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100svh;
+  min-height: 34rem;
+  padding: calc(var(--header-h) + 0.5rem) 1rem 1.5rem;
+  text-align: center;
+}
+
+.video-page__stage {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  margin-block: 0.75rem;
+  container-type: size;
+}
+
+@media (max-width: 767px) {
+  .video-page {
+    padding-bottom: 7.5rem;
+  }
+}
+
+/* Small pill actions (share, open, previous / next) and the two call-to-action buttons. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: rgb(7 6 13 / 0.7);
+  font-size: 0.75rem;
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+}
+
+.chip:hover {
+  border-color: var(--color-amber);
+  color: var(--color-amber);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 2.9rem;
+  padding: 0.7rem 1.4rem;
+  border: 1px solid color-mix(in srgb, var(--color-amber) 55%, transparent);
+  border-radius: 999px;
+  font-weight: 600;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+
+.button:hover {
+  background: rgb(255 180 92 / 0.14);
+}
+
+.button--solid {
+  border-color: var(--color-amber);
+  background: var(--color-amber);
+  color: var(--color-void);
+}
+
+.button--small {
+  min-height: 2.5rem;
+  padding: 0.4rem 0.95rem;
+  font-size: 0.8rem;
+}
+
+.button--solid:hover {
+  background: #ffc987;
+}
+
+/* Contact form. */
+.field {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.6rem;
+  background: rgb(7 6 13 / 0.75);
+  color: var(--color-ink);
+  font-size: 1rem;
+}
+
+.field:focus-visible {
+  border-color: var(--color-amber);
+}
+
 /* Small text swap (active service description). */
 .rise-in {
   animation: rise-in 0.7s var(--ease-expo-out) both;
@@ -797,6 +1406,8 @@ li > .reel-screen--tall {
   .iris-spin,
   .space-card__body,
   .space-card__orbit,
+  .badge__portrait::before,
+  .badge__portrait::after,
   .satellite,
   .satellite-beacon {
     animation: none;

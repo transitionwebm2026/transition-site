@@ -12,6 +12,8 @@ import { useStore } from '@/lib/store';
 import { goToService, serviceHref } from '@/lib/transition';
 import ServiceShell, { whenStarted } from './ServiceShell';
 import SpaceCards from './SpaceCards';
+import LogoGallery from './LogoGallery';
+import CallToAction from './CallToAction';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
@@ -74,12 +76,12 @@ export default function ServiceView({ index }: { index: number }) {
           className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_90%_75%_at_50%_55%,rgba(7,6,13,0.72),rgba(7,6,13,0.9))]"
         />
         <main className="relative px-[clamp(1rem,5vw,5rem)]">
-        <section className="flex min-h-svh flex-col items-center justify-center pt-24 pb-36 text-center">
+        <section className="entry">
           <Link
             data-hero-fade
             href={`${homePath(locale)}?ring=${service.slug}`}
             scroll={false}
-            className="mb-5 font-mono text-[11px] tracking-[0.3em] text-muted uppercase transition-colors hover:text-ink"
+            className="entry__back font-mono text-[11px] tracking-[0.3em] text-muted uppercase transition-colors hover:text-ink"
           >
             {t.backToRing}
           </Link>
@@ -89,13 +91,13 @@ export default function ServiceView({ index }: { index: number }) {
               {pad(index + 1)} <span className="text-muted">/ {pad(services.length)}</span>
             </bdi>
           </p>
-          <h1 ref={title} className="display-wide mt-3 max-w-[18ch] text-[clamp(1.75rem,4.4vw,3.8rem)] leading-[1] font-bold uppercase">
+          <h1 ref={title} className="display-wide mt-2 max-w-[18ch] text-[clamp(1.5rem,min(4.4vw,6.4vh),3.8rem)] leading-[1] font-bold uppercase">
             {service.title}
           </h1>
-          <p data-hero-fade className="mt-4 max-w-[38ch] leading-relaxed text-ink/80">
+          <p data-hero-fade className="mt-[1.4vh] max-w-[38ch] leading-relaxed text-ink/80 max-md:text-sm">
             {service.description}
           </p>
-          <SpaceCards key={service.slug} slug={service.slug} />
+          {service.slug === 'branding' ? <LogoGallery /> : <SpaceCards key={service.slug} slug={service.slug} />}
         </section>
 
         <section aria-label={service.title} className="mx-auto max-w-[40rem] pt-[clamp(3rem,10vh,6rem)]">
@@ -134,6 +136,8 @@ export default function ServiceView({ index }: { index: number }) {
             ))}
           </ol>
         </section>
+
+        <CallToAction subject={service.title} />
 
         <section className="mx-auto max-w-[40rem] py-[clamp(4rem,14vh,9rem)]">
           <p data-reveal className="font-mono text-[11px] tracking-[0.35em] text-muted uppercase">

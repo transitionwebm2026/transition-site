@@ -4,11 +4,30 @@
 import { APPROACH_AR, COMPANY_AR, SERVICES_AR } from './contentAr';
 import type { Locale } from './i18n';
 
-/** PLACEHOLDER numbers, international format: replace with the real ones. */
-export const CONTACT = {
+/**
+ * PLACEHOLDER numbers, international format: replace with the real ones.
+ * The rest is optional and stays off the site while empty.
+ */
+export const CONTACT: {
+  phone: string;
+  whatsapp: string;
+  email: string;
+  address: Record<Locale, string>;
+  socials: Partial<Record<'instagram' | 'facebook' | 'tiktok' | 'linkedin' | 'youtube', string>>;
+} = {
   phone: '+201000000000',
   whatsapp: '+201000000000',
-} as const;
+  email: '',
+  address: { en: '', ar: '' },
+  /** Full links, e.g. instagram: 'https://instagram.com/…'. */
+  socials: {},
+};
+
+/** A few lines about the agency, on the contact page. Hidden while empty. */
+export const ABOUT: Record<Locale, string> = { en: '', ar: '' };
+
+export const whatsappHref = (message?: string) =>
+  `https://wa.me/${CONTACT.whatsapp.replace(/\D/g, '')}${message ? `?text=${encodeURIComponent(message)}` : ''}`;
 
 export const COMPANY = {
   name: 'Transition',

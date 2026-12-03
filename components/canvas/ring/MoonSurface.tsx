@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import { suspend } from 'suspend-react';
 import {
   AdditiveBlending,
   BackSide,
@@ -15,7 +16,7 @@ import {
   type Texture,
 } from 'three';
 import { DISC_LIGHT, EARTH, SUN, TERRAIN } from '@/lib/moon';
-import { buildDetailTexture, buildTerrainGeometry } from '@/lib/moonTerrain';
+import { detailSteps, terrainSteps } from '@/lib/moonTerrain';
 import { useStore } from '@/lib/store';
 import { RING, RING_FOV, VISIBILITY, ringEye, ringLook, windowAlpha } from '@/lib/timeline';
 import { STEP } from '@/lib/ring';
@@ -30,26 +31,50 @@ import {
 } from '../shaders/moon';
 import { bake2D } from '../utils/bake';
 import { timed } from '../utils/profile';
-import { cachedBuild, releaseBuild } from '../utils/buildCache';
+import { cachedBuild, prebuild, releaseBuild } from '../utils/buildCache';
+import { runNow } from '../utils/slice';
 import { ringState } from './ringState';
 
 const sunDir = new Vector3(...SUN.dir).normalize();
 const sunColor = new Color(SUN.color);
+
+const terrainBuild = (segments: number) => ({
+  key: `moon-terrain-${segments}`,
+  steps: () => terrainSteps(segments),
+});
+const cratersBuild = (size: number) => ({ key: `moon-craters-${size}`, steps: () => detailSteps(size) });
+
+/**
+ * At load, suspends while the ground and its crater map are built a piece at a time (they would freeze a phone for
+ * half a second each); Terrain then finds them in the cache. A later change of tier builds them at once.
+ */
+export function MoonPrebuild() {
+  const tier = useStore.getState().tier;
+  suspend(async () => {
+    const terrain = terrainBuild(TERRAIN.segments[tier]);
+    const craters = cratersBuild(TERRAIN.detail.size[tier]);
+    await prebuild(terrain.key, terrain.steps);
+    await prebuild(craters.key, craters.steps);
+  }, ['moon-prebuild']);
+  return null;
+}
 
 /** Lunar ground under the ring, lit by the low near-Sun light and by the hologram emitters. */
 function Terrain() {
   const tier = useStore((s) => s.tier);
   const segments = TERRAIN.segments[tier];
   const detailSize = TERRAIN.detail.size[tier];
-  const terrainKey = `moon-terrain-${segments}`;
-  const detailKey = `moon-craters-${detailSize}`;
+  const { key: terrainKey, steps: terrain } = terrainBuild(segments);
+  const { key: detailKey, steps: craters } = cratersBuild(detailSize);
   const geometry = useMemo(
-    () => cachedBuild(terrainKey, () => timed('moon-terrain', () => buildTerrainGeometry(segments))),
-    [terrainKey, segments],
+    () => cachedBuild(terrainKey, () => timed('moon-terrain', () => runNow(terrain()))),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [terrainKey],
   );
   const detail = useMemo(
-    () => cachedBuild(detailKey, () => timed('moon-craters', () => buildDetailTexture(detailSize))),
-    [detailKey, detailSize],
+    () => cachedBuild(detailKey, () => timed('moon-craters', () => runNow(craters()))),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [detailKey],
   );
   const material = useMemo(
     () =>

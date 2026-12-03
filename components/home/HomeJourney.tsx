@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, type RefObject } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -16,6 +16,7 @@ import Wordmark from './Wordmark';
 import RingOverlay from './RingOverlay';
 import { useJourneySnap } from './useJourneySnap';
 import { useRingCarousel } from './useRingCarousel';
+import StaticServices from '../static/StaticServices';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -46,45 +47,57 @@ function returnToRing() {
   if (slug) window.history.replaceState(null, '', window.location.pathname);
 }
 
-/** The tall scroll track that drives the 0–1 journey, plus the HTML overlays that live on it. */
-export default function HomeJourney() {
-  const trackRef = useRef<HTMLDivElement>(null);
+/** What drives the 3D journey: the scroll track's progress, its snapping, and the overlays that follow it. */
+function Journey({ track }: { track: RefObject<HTMLElement | null> }) {
   useJourneySnap();
   useRingCarousel();
 
-  useGSAP(
-    () => {
-      const el = trackRef.current!;
-      setTrack(el);
-      const st = ScrollTrigger.create({
-        trigger: el,
-        start: 'top top',
-        end: 'bottom bottom',
-        onUpdate: (self) => useStore.getState().setProgress(trackToProgress(self.progress)),
-      });
-      useStore.getState().setProgress(trackToProgress(st.progress));
-      document.fonts?.ready.then(() => ScrollTrigger.refresh());
-      // After Next's own scroll handling for the new route has run.
-      let f2 = 0;
-      const f1 = requestAnimationFrame(() => (f2 = requestAnimationFrame(returnToRing)));
-      return () => {
-        cancelAnimationFrame(f1);
-        cancelAnimationFrame(f2);
-        setTrack(null);
-      };
-    },
-    { scope: trackRef },
+  useGSAP(() => {
+    const el = track.current!;
+    setTrack(el);
+    const st = ScrollTrigger.create({
+      trigger: el,
+      start: 'top top',
+      end: 'bottom bottom',
+      onUpdate: (self) => useStore.getState().setProgress(trackToProgress(self.progress)),
+    });
+    useStore.getState().setProgress(trackToProgress(st.progress));
+    document.fonts?.ready.then(() => ScrollTrigger.refresh());
+    // After Next's own scroll handling for the new route has run.
+    let f2 = 0;
+    const f1 = requestAnimationFrame(() => (f2 = requestAnimationFrame(returnToRing)));
+    return () => {
+      cancelAnimationFrame(f1);
+      cancelAnimationFrame(f2);
+      setTrack(null);
+    };
+  });
+
+  return (
+    <>
+      <Wordmark />
+      <RingOverlay />
+      <ChapterIndicator />
+    </>
   );
+}
+
+/**
+ * The home page: the hero over the tall scroll track that drives the 0–1 journey. Without the 3D, the same hero
+ * (so nothing is repainted when the device turns out not to run it) followed by the services.
+ */
+export default function HomeJourney() {
+  const track = useRef<HTMLElement>(null);
+  const flat = useStore((s) => s.webgl === false);
 
   return (
     <>
       <Header />
-      <main ref={trackRef} className="relative" style={{ height: `${TRACK_VH}vh` }}>
+      <main ref={track} className="relative" style={flat ? undefined : { height: `${TRACK_VH}vh` }}>
         <Hero />
+        {flat && <StaticServices />}
       </main>
-      <Wordmark />
-      <RingOverlay />
-      <ChapterIndicator />
+      {!flat && <Journey track={track} />}
     </>
   );
 }

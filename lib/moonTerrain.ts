@@ -49,8 +49,9 @@ function craterProfile(d: number) {
  * The lunar surface around the ring: big craters in the geometry, gentle undulation, a level clearing for the
  * holograms, and planetary curvature so the horizon is the curved limb of the Moon (≈37 units away at eye height).
  * `aShade` carries the large-scale albedo variation (darker mare patches).
+ * A generator, so loading can run it a piece at a time (components/canvas/utils/slice.ts).
  */
-export function buildTerrainGeometry(segments: number) {
+export function* terrainSteps(segments: number) {
   const { size, radius, clearing, craters: C, undulation: U } = TERRAIN;
   const g = new PlaneGeometry(size, size, segments, segments);
   g.rotateX(-Math.PI / 2);
@@ -71,6 +72,7 @@ export function buildTerrainGeometry(segments: number) {
   const shade = new Float32Array(pos.count);
   const heights = new Float32Array(pos.count);
   for (let i = 0; i < pos.count; i++) {
+    if (i % 2000 === 0) yield;
     const x = pos.getX(i);
     const z = pos.getZ(i);
     heights[i] = (noise(x * U.scale, z * U.scale) - 0.5) * 2 * U.amp + (noise(x * U.scale * 3, z * U.scale * 3) - 0.5) * U.amp * 0.4;
@@ -82,6 +84,7 @@ export function buildTerrainGeometry(segments: number) {
   const row = segments + 1;
   const toIndex = (v: number) => (v + size / 2) / cell;
   for (const c of craters) {
+    yield;
     const reach = c.r * 1.8;
     const x0 = Math.max(0, Math.floor(toIndex(c.x - reach)));
     const x1 = Math.min(segments, Math.ceil(toIndex(c.x + reach)));
@@ -96,6 +99,7 @@ export function buildTerrainGeometry(segments: number) {
     }
   }
   for (let i = 0; i < pos.count; i++) {
+    if (i % 4000 === 0) yield;
     const x = pos.getX(i);
     const z = pos.getZ(i);
     const dist = Math.hypot(x, z);
@@ -103,6 +107,7 @@ export function buildTerrainGeometry(segments: number) {
     shade[i] = smooth(0.45, 0.75, mareNoise(x * 0.012 + 3.1, z * 0.012 - 1.7));
   }
   g.setAttribute('aShade', new BufferAttribute(shade, 1));
+  yield;
   g.computeVertexNormals();
   return g;
 }
@@ -111,7 +116,7 @@ export function buildTerrainGeometry(segments: number) {
  * Tileable small-crater detail: RG = surface slope (normal perturbation), B = relative height (albedo: brighter
  * rims, darker floors). Generated once on the CPU; each crater only touches its own bounding box.
  */
-export function buildDetailTexture(N: number) {
+export function* detailSteps(N: number) {
   const { craters: count } = TERRAIN.detail;
   // Authored at 512 px; heights scale with the resolution so per-pixel slopes (the normal map) look the same.
   const k512 = N / 512;
@@ -120,6 +125,7 @@ export function buildDetailTexture(N: number) {
   const coarse = valueNoise(5, 24);
   const fine = valueNoise(9, 96);
   for (let y = 0; y < N; y++) {
+    if (y % 16 === 0) yield;
     for (let x = 0; x < N; x++) {
       // Fine regolith grain; both lattices wrap exactly once across the tile.
       H[y * N + x] =
@@ -127,6 +133,7 @@ export function buildDetailTexture(N: number) {
     }
   }
   for (let k = 0; k < count; k++) {
+    if (k % 24 === 0) yield;
     const r = (2 + Math.pow(rnd.next(), 3) * 34) * k512;
     const cx = rnd.next() * N;
     const cy = rnd.next() * N;
@@ -148,6 +155,7 @@ export function buildDetailTexture(N: number) {
   for (const h of H) { if (h < min) min = h; if (h > max) max = h; }
   const at = (x: number, y: number) => H[((y + N) % N) * N + ((x + N) % N)];
   for (let y = 0; y < N; y++) {
+    if (y % 32 === 0) yield;
     for (let x = 0; x < N; x++) {
       const sx = (at(x + 1, y) - at(x - 1, y)) * 0.5;
       const sy = (at(x, y + 1) - at(x, y - 1)) * 0.5;

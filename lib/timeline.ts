@@ -15,6 +15,8 @@ export const PHASES: readonly { id: PhaseId; start: number; end: number; label: 
 ];
 
 export function phaseAt(p: number): PhaseId {
+  // The page scroll ends at the ring's start, and can come to rest a hair short of it.
+  if (p >= RING.start - 0.004) return 'ring';
   for (const ph of PHASES) if (p < ph.end) return ph.id;
   return 'ring';
 }

@@ -19,7 +19,8 @@ export default function LangSwitch() {
     <a
       href={href}
       hrefLang={t.switchLang}
-      aria-label={t.switchLabel}
+      // Starts with the visible words, so voice control finds it by what it reads.
+      aria-label={`EN | عربي — ${t.switchLabel}`}
       dir="ltr"
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { contactPath } from '@/lib/i18n';
 import { useLocale } from '@/lib/useLocale';
 import { useStore } from '@/lib/store';
 import { RING } from '@/lib/timeline';
@@ -94,6 +95,10 @@ export default function RingOverlay() {
               <span className="sr-only"> {service.title}</span>
             </span>
             <span className="h-px w-8 bg-amber transition-all duration-300 group-hover:w-14" aria-hidden="true" />
+          </Link>
+          {/* The journey ends here: the way to get in touch. */}
+          <Link href={contactPath(locale)} className="button button--solid button--small ms-3 whitespace-nowrap">
+            {t.contactUs}
           </Link>
         </div>
       </div>

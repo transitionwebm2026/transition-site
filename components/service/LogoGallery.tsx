@@ -1,0 +1,66 @@
+'use client';
+
+import Link from 'next/link';
+import { useRef } from 'react';
+import { gsap } from 'gsap';
+import { useGSAP } from '@gsap/react';
+import { sectionPath } from '@/lib/routes';
+import { useStore } from '@/lib/store';
+import { useLocale } from '@/lib/useLocale';
+import { BRANDS, BRAND_TILES } from '@/lib/work';
+import { whenStarted } from './ServiceShell';
+
+gsap.registerPlugin(useGSAP);
+
+/** Branding's way in: every logo as an app-like icon; picking one opens it taken apart into its layers. */
+export default function LogoGallery() {
+  const { locale, t } = useLocale();
+  const root = useRef<HTMLUListElement>(null);
+
+  useGSAP(
+    (_, contextSafe) => {
+      const s = useStore.getState();
+      if (s.reducedMotion || s.shotMode) return;
+      const tiles = gsap.utils.toArray<HTMLElement>('li', root.current);
+      gsap.set(tiles, { autoAlpha: 0 });
+      return whenStarted(
+        contextSafe!(() => {
+          gsap.fromTo(
+            tiles,
+            { autoAlpha: 0, scale: 0.4, rotateY: -90, transformPerspective: 900 },
+            { autoAlpha: 1, scale: 1, rotateY: 0, duration: 1.2, ease: 'expo.out', stagger: 0.08, delay: 0.3, clearProps: 'transform' },
+          );
+        }),
+      );
+    },
+    { scope: root },
+  );
+
+  return (
+    <ul ref={root} aria-label={t.logos} className="logo-grid">
+      {BRANDS.map((brand) => (
+        <li key={brand.id}>
+          <Link href={sectionPath(locale, 'branding', brand.id)} className="logo-tile">
+            <span className="logo-tile__face">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={brand.icon} alt="" />
+            </span>
+            <span className="logo-tile__name">
+              <bdi>{brand.name[locale]}</bdi>
+            </span>
+          </Link>
+        </li>
+      ))}
+      {Array.from({ length: Math.max(0, BRAND_TILES - BRANDS.length) }, (_, i) => (
+        <li key={i}>
+          <span className="logo-tile logo-tile--empty">
+            <span className="logo-tile__face" aria-hidden="true">
+              +
+            </span>
+            <span className="logo-tile__name">{t.logoSoon}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}

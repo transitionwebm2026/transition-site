@@ -2,6 +2,7 @@ import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, type Texture } f
 import { suspend } from 'suspend-react';
 import { getContent, type Service } from '@/lib/content';
 import { currentLocale, type Locale } from '@/lib/i18n';
+import { slicer } from '../utils/slice';
 
 const W = 1024;
 const H = 256;
@@ -22,7 +23,9 @@ async function buildTitleTextures(services: readonly Service[], locale: Locale):
   const sample = services.map((s) => s.title).join(' ');
   await Promise.all([document.fonts.load(`700 96px ${display}`, sample), document.fonts.load(`500 30px ${mono}`, '0123456789 /')]);
 
-  return services.map((s, i) => {
+  // One at a time, letting the browser breathe between them.
+  const rest = slicer();
+  const draw = (s: Service, i: number) => {
     const canvas = document.createElement('canvas');
     canvas.width = W;
     canvas.height = H;
@@ -61,7 +64,13 @@ async function buildTitleTextures(services: readonly Service[], locale: Locale):
     t.magFilter = LinearFilter;
     t.anisotropy = 4;
     return t;
-  });
+  };
+  const textures: Texture[] = [];
+  for (const [i, s] of services.entries()) {
+    textures.push(draw(s, i));
+    await rest();
+  }
+  return textures;
 }
 
 /** Suspends until fonts are ready and the textures are drawn (counts toward the preloader via Suspense). */

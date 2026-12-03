@@ -6,7 +6,7 @@ import { useRef } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useStore } from '@/lib/store';
-import { categoryHref } from '@/lib/transition';
+import { sectionPath } from '@/lib/routes';
 import { useLocale } from '@/lib/useLocale';
 import { CATEGORIES, type Category } from '@/lib/work';
 import { whenStarted } from './ServiceShell';
@@ -68,7 +68,7 @@ export default function SpaceCards({ slug }: { slug: string }) {
     e.preventDefault();
     if (leaving.current) return;
     leaving.current = true;
-    const href = categoryHref(slug, category, locale);
+    const href = sectionPath(locale, slug, category);
     if (useStore.getState().reducedMotion) {
       router.push(href);
       return;
@@ -83,7 +83,7 @@ export default function SpaceCards({ slug }: { slug: string }) {
       {CATEGORIES.map((category, i) => (
         <li key={category}>
           <Link
-            href={categoryHref(slug, category, locale)}
+            href={sectionPath(locale, slug, category)}
             onClick={choose(category, i)}
             onPointerMove={tilt}
             onPointerLeave={untilt}

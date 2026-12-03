@@ -9,9 +9,8 @@ import { useLocale } from '@/lib/useLocale';
 
 /** The iris: number of blades, how far it turns while opening (rad) and how long it takes (s). */
 const IRIS = { blades: 7, turn: 0.95, duration: 1.5 };
-/** The shutter opens as soon as the scene is up, between these two waits (ms) — never later, scene or not. */
-const MIN_WAIT = 350;
-const MAX_WAIT = 2000;
+/** How long the closed shutter is seen turning before it opens (ms). */
+const WAIT = 350;
 
 /**
  * The iris as SVG paths, in screen pixels: the black field with a regular polygon cut out (`field`, even-odd),
@@ -49,9 +48,9 @@ const WEDGES = Array.from({ length: IRIS.blades }, (_, k) => {
 });
 
 /**
- * The way in: a closed camera shutter, already turning, that spins open on the site. No counter and no question —
- * it opens when the scene is ready or after MAX_WAIT, whichever comes first, so a slow phone is never held outside.
- * Opening sets `started` (camera intro drift + hero reveal). Rendered on the server so it covers first paint.
+ * The way in: a closed camera shutter, already turning, that spins open on the site. No counter and no question, and
+ * it never waits for the 3D: opening sets `started` (hero reveal), and once it is open sets `entered`, which lets the
+ * scene load (so building it cannot make the shutter stutter). Rendered on the server so it covers first paint.
  * Browsers only allow audio after a gesture: a visitor who had sound on gets it back on their first tap or key.
  */
 export default function Intro() {
@@ -79,18 +78,21 @@ export default function Intro() {
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).has('shot')) {
+      useStore.setState({ entered: true });
       setDone(true);
       return;
     }
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let tl: gsap.core.Timeline | null = null;
-    let left = false;
     let frame = 0;
-    let wait = 0;
-    const mounted = performance.now();
 
     const open = () => {
-      tl = gsap.timeline({ onComplete: () => setDone(true) });
+      tl = gsap.timeline({
+        onComplete: () => {
+          useStore.setState({ entered: true });
+          setDone(true);
+        },
+      });
       if (reduced) {
         tl.to(root.current, { autoAlpha: 0, duration: 0.6, ease: 'power1.out' });
         return;
@@ -130,27 +132,13 @@ export default function Intro() {
     };
 
     const leave = () => {
-      if (left) return;
-      left = true;
-      unsub();
-      window.clearTimeout(cap);
       performance.mark('scene-started');
       if (!useStore.getState().started) useStore.setState({ started: true, startedAt: performance.now() / 1000 });
       open();
     };
-    // Deferred: never run reveals from inside a store update.
-    const tryLeave = () => {
-      const s = useStore.getState();
-      if (wait || (!s.assetsLoaded && s.webgl !== false)) return;
-      wait = window.setTimeout(() => (frame = requestAnimationFrame(leave)), Math.max(0, MIN_WAIT - (performance.now() - mounted)));
-    };
-    const unsub = useStore.subscribe(tryLeave);
-    const cap = window.setTimeout(leave, MAX_WAIT);
-    tryLeave();
+    const wait = window.setTimeout(() => (frame = requestAnimationFrame(leave)), WAIT);
 
     return () => {
-      unsub();
-      window.clearTimeout(cap);
       window.clearTimeout(wait);
       cancelAnimationFrame(frame);
       tl?.kill();

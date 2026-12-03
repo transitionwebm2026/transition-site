@@ -1,12 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
+import Link from 'next/link';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
+import { itemPath } from '@/lib/routes';
 import { useStore } from '@/lib/store';
 import { useLocale } from '@/lib/useLocale';
-import type { Video } from '@/lib/work';
+import type { Category, Video } from '@/lib/work';
+import ShareButton from '../ui/ShareButton';
+import VideoPlayer from './VideoPlayer';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -34,48 +38,9 @@ function place(el: HTMLElement, d: number) {
 }
 
 function Screen({ video, index, active, near }: { video: Video; index: number; active: boolean; near: boolean }) {
-  const { locale, t } = useLocale();
-  const player = useRef<HTMLVideoElement>(null);
-  const [muted, setMuted] = useState(true);
-
-  useEffect(() => {
-    const v = player.current;
-    if (!v) return;
-    if (active) void v.play().catch(() => {});
-    else {
-      v.pause();
-      setMuted(true);
-    }
-  }, [active, near]);
-
   return (
-    <div className={`reel-screen reel-screen--${video.shape} ${active ? 'is-active' : ''}`}>
-      {video.src ? (
-        <>
-          <video
-            ref={player}
-            src={near ? video.src : undefined}
-            poster={video.poster}
-            muted={muted}
-            loop
-            playsInline
-            preload="metadata"
-            aria-label={video.title[locale]}
-            className="size-full object-cover"
-          />
-          <button type="button" onClick={() => setMuted((m) => !m)} tabIndex={active ? 0 : -1} className="reel-mute">
-            {muted ? t.unmute : t.mute}
-          </button>
-        </>
-      ) : (
-        // PLACEHOLDER screen until the video file is added in lib/work.ts.
-        <div className="reel-empty" style={{ '--hue': `${(index * 47 + 20) % 360}` } as React.CSSProperties}>
-          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-12">
-            <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
-          </svg>
-          <p className="mt-3 font-mono text-[11px] tracking-[0.2em] uppercase">{t.videoSoon}</p>
-        </div>
-      )}
+    <div className={`reel-screen ${active ? 'is-active' : ''}`}>
+      <VideoPlayer video={video} index={index} active={active} near={near} />
     </div>
   );
 }
@@ -84,8 +49,18 @@ function Screen({ video, index, active, near }: { video: Video; index: number; a
  * The video library: the page scroll flies through the videos one by one, each arriving out of depth to the front
  * of the frame, where it plays. Reduced motion: a plain list.
  */
-export default function VideoReel({ videos, heading }: { videos: readonly Video[]; heading: ReactNode }) {
+export default function VideoReel({ videos, category, heading }: { videos: readonly Video[]; category: Category; heading: ReactNode }) {
   const { locale, t } = useLocale();
+  const pathOf = (v: Video) => itemPath(locale, 'media-production', category, v.id);
+  /** The video's own page, and its link to send. */
+  const links = (v: Video) => (
+    <div className="flex items-center justify-center gap-2">
+      <ShareButton path={pathOf(v)} title={v.title[locale]} />
+      <Link href={pathOf(v)} className="chip">
+        {t.openVideo}
+      </Link>
+    </div>
+  );
   const reduced = useStore((s) => s.reducedMotion);
   const root = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
@@ -120,6 +95,7 @@ export default function VideoReel({ videos, heading }: { videos: readonly Video[
             <li key={i} className="flex w-full flex-col items-center gap-3">
               <Screen video={v} index={i} active near />
               <p>{v.title[locale]}</p>
+              {links(v)}
             </li>
           ))}
         </ol>
@@ -129,7 +105,7 @@ export default function VideoReel({ videos, heading }: { videos: readonly Video[
 
   return (
     <div ref={root} className="relative" style={{ height: `${100 + (videos.length - 1) * STEP_VH}svh` }}>
-      <div className="sticky top-0 flex h-svh flex-col overflow-hidden pt-[4.5rem] pb-[7.5rem] md:pb-20">
+      <div className="sticky top-0 flex h-svh flex-col overflow-hidden pt-[var(--header-h)] pb-[7.5rem] md:pb-4">
         {heading}
         <div className="relative min-h-0 flex-1 [perspective:1200px] [transform-style:preserve-3d]">
           {videos.map((v, i) => (
@@ -138,10 +114,11 @@ export default function VideoReel({ videos, heading }: { videos: readonly Video[
             </div>
           ))}
         </div>
-        <div className="relative z-[200] mt-3 flex flex-col items-center gap-2 text-center max-md:pl-24">
+        <div className="reel-info relative z-[200] mt-3 flex flex-col items-center gap-2 text-center max-md:pl-24">
           <p key={active} className="rise-in display-wide text-base font-semibold uppercase">
             {videos[active].title[locale]}
           </p>
+          {links(videos[active])}
           <p dir="ltr" className="font-mono text-[11px] tracking-[0.3em] text-muted">
             <span className="text-amber">{pad(active + 1)}</span> / {pad(videos.length)}
           </p>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Volume2, VolumeX } from 'lucide-react';
 import { setSound } from '@/lib/audio/control';
 import { useStore } from '@/lib/store';
 import { useLocale } from '@/lib/useLocale';
@@ -22,11 +23,14 @@ export default function SoundToggle() {
         on ? 'text-amber' : 'text-ink/60 hover:text-ink'
       }`}
     >
-      <span aria-hidden="true" className={`sound-bars ${on ? 'is-on' : ''}`}>
-        <i />
-        <i />
-        <i />
-        <i />
+      {on ? <Volume2 aria-hidden="true" className="size-5 md:hidden" /> : <VolumeX aria-hidden="true" className="size-5 md:hidden" />}
+      <span aria-hidden="true" className="max-md:hidden">
+        <span className={`sound-bars ${on ? 'is-on' : ''}`}>
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
       </span>
       <span aria-hidden="true" className="max-md:hidden">
         {t.sound}

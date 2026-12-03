@@ -16,6 +16,7 @@ import {
 } from 'postprocessing';
 import { HalfFloatType } from 'three';
 import { useStore } from '@/lib/store';
+import { post } from './precompilePasses';
 
 /**
  * Light post stack: bloom (HDR) → AgX tone mapping → film grain → vignette, then SMAA in its own pass.
@@ -53,7 +54,13 @@ export default function Effects() {
     return c;
   }, [gl, scene, camera, enabled, tier]);
 
-  useEffect(() => () => composer?.dispose(), [composer]);
+  useEffect(() => {
+    post.composer = composer;
+    return () => {
+      post.composer = null;
+      composer?.dispose();
+    };
+  }, [composer]);
 
   // Match the renderer's drawing buffer (CSS size × DPR) whenever either changes.
   useEffect(() => {

@@ -4,11 +4,18 @@
  * the retry — so a 200 ms build could run several times during load. Results are cached by key instead.
  * Call `releaseBuild` where the result is disposed.
  */
+import { runSliced } from './slice';
+
 const cache = new Map<string, unknown>();
 
 export function cachedBuild<T>(key: string, build: () => T): T {
   if (!cache.has(key)) cache.set(key, build());
   return cache.get(key) as T;
+}
+
+/** The same cache, filled a piece at a time (loading). */
+export async function prebuild<T>(key: string, steps: () => Generator<unknown, T>): Promise<void> {
+  if (!cache.has(key)) cache.set(key, await runSliced(steps()));
 }
 
 export function releaseBuild(key: string) {

@@ -7,8 +7,11 @@
  * - Websites (real ones): `url` is shown live inside the device. A site that refuses to be framed (X-Frame-Options /
  *   frame-ancestors) needs `embed: false`; its screenshots are shown instead. Every site has screenshots under `shots`:
  *   node scripts/site-shots.mjs <shots> <url>.
- * - Social profiles: `url` links to the page; `avatar` and `posts` are image paths under /public (e.g. /work/a.jpg).
- * - Videos: `src` is a file under /public/videos or a full URL (mp4 / webm); `poster` is its still image.
+ * - Social profiles (the doctors / clients): `photo` and `designs` are image paths under /public (e.g. /work/a.jpg),
+ *   `url` links to the page. Each has its own page: /services/social-media/<category>/<id>.
+ * - Videos: all portrait (9:16). `src` is a file under /public/videos or a full URL (mp4 / webm); `poster` is its
+ *   still image. Each has its own page, to send to someone: /services/media-production/<category>/<id>.
+ * - Ids are the address of a page: lowercase letters, digits and dashes, and keep them once shared.
  */
 import type { Locale } from './i18n';
 import type shots from './siteShots.json';
@@ -20,28 +23,35 @@ export type Text = Record<Locale, string>;
 
 export type Platform = 'instagram' | 'facebook' | 'tiktok';
 
+export type Video = {
+  id: string;
+  title: Text;
+  src?: string;
+  poster?: string;
+};
+
 export type Profile = {
+  id: string;
   name: Text;
   field: Text;
+  /** A few words about them, under their photo. */
+  about: Text;
   platforms: readonly Platform[];
   url?: string;
-  avatar?: string;
-  posts?: readonly string[];
+  photo?: string;
+  /** Their designs, image paths under /public (4:5 or square). */
+  designs: readonly string[];
+  videos: readonly Video[];
   /** Shown as written, e.g. '+120%'. */
   stats: readonly { label: Text; value: string }[];
   /** How the page was run. */
   story: readonly Text[];
 };
 
-export type Video = {
-  title: Text;
-  src?: string;
-  poster?: string;
-  /** 'tall' = 9:16 (reels), 'wide' = 16:9. */
-  shape: 'tall' | 'wide';
-};
-
 const text = (en: string, ar: string): Text => ({ en, ar });
+
+const videos = (count: number): readonly Video[] =>
+  Array.from({ length: count }, (_, i) => ({ id: `video-${i + 1}`, title: text(`Video ${i + 1}`, `فيديو ${i + 1}`) }));
 
 const STATS = [
   { label: text('Followers', 'المتابعين'), value: '—' },
@@ -55,25 +65,46 @@ const STORY = [
   text('What changed: the results we can show.', 'إيه اللي اتغير: النتائج اللي نقدر نعرضها.'),
 ];
 
-const profile = (n: number, field: Text): Profile => ({
-  name: text(`Client page ${n}`, `صفحة العميل ${n}`),
+/** PLACEHOLDER profiles: replace each with a real one (name, field, words, photo, designs, videos). */
+const profile = (id: string, name: Text, field: Text, about: Text): Profile => ({
+  id,
+  name,
   field,
+  about,
   platforms: ['instagram', 'facebook', 'tiktok'],
+  designs: [],
+  videos: videos(4),
   stats: STATS,
   story: STORY,
 });
 
+const six = <T>(make: (n: number) => T) => Array.from({ length: 6 }, (_, i) => make(i + 1));
+
 export const PROFILES: Record<Category, readonly Profile[]> = {
-  medical: [profile(1, text('Medical', 'طبي')), profile(2, text('Medical', 'طبي')), profile(3, text('Medical', 'طبي'))],
-  others: [profile(1, text('Business field', 'مجال العمل')), profile(2, text('Business field', 'مجال العمل')), profile(3, text('Business field', 'مجال العمل'))],
+  medical: six((n) =>
+    profile(
+      `doctor-${n}`,
+      text(`Doctor ${n}`, `دكتور ${n}`),
+      text('Specialty', 'التخصص'),
+      text('A few words about the doctor: the specialty, the clinic, and what we do for the page.', 'كلمتين عن الدكتور: التخصص، والعيادة، وإحنا بنعمل إيه في الصفحة.'),
+    ),
+  ),
+  others: six((n) =>
+    profile(
+      `client-${n}`,
+      text(`Client ${n}`, `العميل ${n}`),
+      text('Business field', 'مجال العمل'),
+      text('A few words about the client: the business, and what we do for the page.', 'كلمتين عن العميل: المجال، وإحنا بنعمل إيه في الصفحة.'),
+    ),
+  ),
 };
 
-const videos = (): readonly Video[] =>
-  (['tall', 'wide', 'tall', 'wide', 'tall', 'wide'] as const).map((shape, i) => ({ title: text(`Video ${i + 1}`, `فيديو ${i + 1}`), shape }));
-
-export const VIDEOS: Record<Category, readonly Video[]> = { medical: videos(), others: videos() };
+export const VIDEOS: Record<Category, readonly Video[]> = { medical: videos(6), others: videos(6) };
 
 export type Brand = {
+  id: string;
+  /** The logo as it sits on its tile in the branding gallery (light, for dark grounds). */
+  icon: string;
   name: Text;
   /** Marked on the page as an example, not a client's work. */
   sample?: boolean;
@@ -93,6 +124,8 @@ export type Brand = {
 const layer = (n: number, en: string, ar: string, glow: string) => ({ label: text(en, ar), src: `/work/transition/layer-${n}.svg`, glow });
 
 const TRANSITION: Brand = {
+  id: 'transition',
+  icon: '/brand/mark-256.webp',
   name: text('Transition', 'Transition'),
   sample: true,
   width: 1024,
@@ -120,7 +153,11 @@ const TRANSITION: Brand = {
   ],
 };
 
-export const BRANDS: Record<Category, readonly Brand[]> = { medical: [TRANSITION], others: [TRANSITION] };
+/** One tile each in the branding gallery; each opens its own page (/services/branding/<id>). */
+export const BRANDS: readonly Brand[] = [TRANSITION];
+
+/** PLACEHOLDER: the gallery shows at least this many tiles; the ones without a brand wait empty. */
+export const BRAND_TILES = 6;
 
 export type Site = {
   name: Text;

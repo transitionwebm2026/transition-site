@@ -116,7 +116,7 @@ function LayerStage({ brand, heading }: { brand: Brand; heading: ReactNode }) {
 
   return (
     <div ref={root} className="relative" style={{ height: `${100 + count * STEP_VH}svh` }}>
-      <div className="sticky top-0 flex h-svh flex-col overflow-hidden pt-[4.5rem] pb-[7.5rem] md:pb-12">
+      <div className="sticky top-0 flex h-svh flex-col overflow-hidden pt-[var(--header-h)] pb-[7.5rem] md:pb-12">
         {heading}
         {title}
         <div className="relative min-h-0 flex-1">
@@ -273,16 +273,12 @@ function Identity({ brand }: { brand: Brand }) {
   );
 }
 
-/** Branding work: each brand is assembled from its layers, then shown as a whole identity. */
-export default function BrandShowcase({ brands, heading }: { brands: readonly Brand[]; heading: ReactNode }) {
+/** One brand: assembled from its layers, then shown as a whole identity. */
+export default function BrandShowcase({ brand, heading }: { brand: Brand; heading: ReactNode }) {
   return (
-    <div className="pb-32">
-      {brands.map((brand, i) => (
-        <article key={i}>
-          <LayerStage brand={brand} heading={i ? null : heading} />
-          <Identity brand={brand} />
-        </article>
-      ))}
-    </div>
+    <article>
+      <LayerStage brand={brand} heading={heading} />
+      <Identity brand={brand} />
+    </article>
   );
 }

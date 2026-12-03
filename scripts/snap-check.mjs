@@ -31,11 +31,11 @@ for (const c of cases) {
 }
 
 // Fresh load straight onto a hologram.
-await page.goto(`${url}/?ring=performance&shot=1&tier=2`, { waitUntil: 'networkidle' });
+await page.goto(`${url}/?ring=web-development&shot=1&tier=2`, { waitUntil: 'networkidle' });
 await page.waitForFunction(() => window.__transition?.ready(), null, { timeout: 90_000 });
 await page.waitForTimeout(1500);
 const s = await page.evaluate(() => window.__transition.state());
-check('/?ring=performance → its hologram at the ring', s.progress >= 0.549 && s.ringIndex === 3, `ring ${s.ringIndex}, progress ${s.progress.toFixed(4)}`);
+check('/?ring=web-development → its hologram at the ring', s.progress >= 0.549 && s.ringIndex === 3, `ring ${s.ringIndex}, progress ${s.progress.toFixed(4)}`);
 await browser.close();
 console.log(failed ? `\n${failed} check(s) failed` : '\nall snap checks passed');
 process.exit(failed ? 1 : 0);

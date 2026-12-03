@@ -1,23 +1,22 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { SERVICES, getContent } from '@/lib/content';
+import { SERVICES } from '@/lib/content';
+import { serviceMetadata } from '@/lib/seo';
 import ServiceView from '@/components/service/ServiceView';
 
 export const dynamicParams = false;
+
+type Params = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
   return SERVICES.map((s) => ({ slug: s.slug }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const { slug } = await params;
-  const { company, services } = getContent('en');
-  const service = services.find((s) => s.slug === slug);
-  if (!service) return {};
-  return { title: `${service.title} — ${company.name}`, description: service.description };
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  return serviceMetadata('en', (await params).slug);
 }
 
-export default async function ServicePage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function ServicePage({ params }: Params) {
   const { slug } = await params;
   const index = SERVICES.findIndex((s) => s.slug === slug);
   if (index < 0) notFound();

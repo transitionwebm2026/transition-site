@@ -21,9 +21,12 @@ export default function DeviceTier() {
       const t = clampTier(Number(override));
       useStore.setState({ detectedTier: t, gpu: `override (tier ${t})` });
       useStore.getState().setTier(t);
+      useStore.setState({ tierReady: true });
       return;
     }
     let cancelled = false;
+    // Never hold the scene back for long: build at the default tier if detection is slow.
+    const cap = window.setTimeout(() => useStore.setState({ tierReady: true }), 1500);
     getGPUTier({ benchmarksURL: '/gpu-benchmarks' })
       .then((r) => {
         if (cancelled) return;
@@ -37,12 +40,15 @@ export default function DeviceTier() {
         if (/intel/i.test(r.gpu ?? '')) t = Math.min(t, 2) as Tier;
         useStore.setState({ detectedTier: t, gpu: r.gpu ?? r.type });
         useStore.getState().setTier(t);
+        useStore.setState({ tierReady: true });
       })
       .catch(() => {
         /* keep the default mid tier */
+        useStore.setState({ tierReady: true });
       });
     return () => {
       cancelled = true;
+      window.clearTimeout(cap);
     };
   }, []);
 

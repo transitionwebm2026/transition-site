@@ -23,7 +23,6 @@ export function registerRouter(r: Router | null) {
 }
 
 export const serviceHref = (slug: string, locale: Locale) => servicePath(locale, slug);
-export const categoryHref = (slug: string, category: string, locale: Locale) => `${servicePath(locale, slug)}/${category}`;
 
 /**
  * Fly into a hologram and open its service page: the camera starts moving to the service shot (store.mode),
