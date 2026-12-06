@@ -82,6 +82,9 @@ export default function Intro() {
       setDone(true);
       return;
     }
+    // The shutter is closed and only turning (CSS): the canvas and the shader compiles can start now, in the shadow of
+    // the entrance. The heavy CPU builds still wait for `entered`, so they cannot make the opening stutter.
+    useStore.setState({ mounting: true });
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let tl: gsap.core.Timeline | null = null;
     let frame = 0;

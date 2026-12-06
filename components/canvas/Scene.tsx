@@ -52,6 +52,8 @@ function Stages() {
   const scene = useThree((s) => s.scene);
   const camera = useThree((s) => s.camera);
   const ready = useStore((s) => s.tierReady);
+  // The shader compile (BakeWarmup) starts as soon as the canvas exists; the CPU builds wait for the shutter to open.
+  const entered = useStore((s) => s.entered || s.shotMode);
   // 0: the bake programs; then one more of STAGES each time.
   const [count, setCount] = useState(0);
   const done = count > STAGES.length;
@@ -136,7 +138,7 @@ function Stages() {
         <BakeWarmup done={done} />
         <Mounted fn={() => advance(1)} />
       </Suspense>
-      {STAGES.slice(0, count).map((stage, i) => (
+      {STAGES.slice(0, entered ? count : 0).map((stage, i) => (
         <Suspense key={i} fallback={null}>
           {stage}
           <Mounted fn={() => advance(i + 2)} />

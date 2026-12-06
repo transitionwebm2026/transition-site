@@ -5,10 +5,12 @@ import { Component, Fragment, useEffect, type ReactNode } from 'react';
 import { canRun3D } from '@/lib/capability';
 import { useStore } from '@/lib/store';
 import { clearBuilds } from './utils/buildCache';
+import { detectTier, resetTierAfterCrash } from './detectTier';
 import NebulaBackdrop from '../static/NebulaBackdrop';
 
 // Imported (fetched and run) only once the entrance is over: it is the heaviest thing on the site.
-const Scene = dynamic(() => import('./Scene'), { ssr: false });
+const loadScene = () => import('./Scene');
+const Scene = dynamic(loadScene, { ssr: false });
 
 /** WebGL gone for good (lost context, crashed scene): show the static pages instead of a frozen one. */
 const dropScene = (reason: string) =>
@@ -52,8 +54,8 @@ class SceneBoundary extends Component<{ children: ReactNode }, { attempt: number
   componentDidCatch(error: Error) {
     if (this.state.attempt === 0) {
       clearBuilds();
-      useStore.setState({ tierCap: 1, tier: 1, detectedTier: 1, tierReady: false, sceneLive: false, assetsLoaded: false, stage: 'retry at tier 1' });
-      useStore.getState().setTier(1);
+      useStore.setState({ tierCap: 1, tier: 1, detectedTier: 1, tierReady: true, sceneLive: false, assetsLoaded: false, stage: 'retry at tier 1' });
+      resetTierAfterCrash();
       this.setState({ attempt: 1, failed: false });
     } else {
       dropScene(`scene crashed: ${error?.message ?? error}`);
@@ -92,7 +94,7 @@ class SceneBoundary extends Component<{ children: ReactNode }, { attempt: number
 export default function Experience() {
   const webgl = useStore((s) => s.webgl);
   const fade = useStore((s) => s.sceneFade);
-  const entered = useStore((s) => s.entered || s.shotMode);
+  const entered = useStore((s) => s.entered || s.mounting || s.shotMode);
   const ready = useStore((s) => s.assetsLoaded);
 
   // Capture phase: the event does not bubble, and the canvas appears after this component.
@@ -106,9 +108,14 @@ export default function Experience() {
   }, []);
 
   useEffect(() => {
+    // Fetch the scene's code in parallel with the GPU check (it is the longest download), except for data-saver visitors.
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (!saveData) void loadScene();
     void canRun3D().then((ok) => {
       if (ok) {
         useStore.setState({ webgl: true });
+        // During the entrance: fetch the scene's code and rate the GPU now, so mounting the scene waits for neither.
+        detectTier();
         return;
       }
       const shot = new URLSearchParams(window.location.search).has('shot');

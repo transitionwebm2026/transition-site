@@ -47,6 +47,8 @@ type State = {
   assetsLoaded: boolean;
   /** The entrance shutter has finished opening: the 3D may now load without making it stutter. */
   entered: boolean;
+  /** The entrance has begun: the canvas may be created and the shaders compiled (GPU work, off the main thread) while the shutter is still closed. */
+  mounting: boolean;
   /** The device tier is known, so the scene can be built once, at the right size. */
   tierReady: boolean;
   /** Everything is built and compiled: the render loop may run. */
@@ -109,6 +111,7 @@ export const useStore = create<State & Actions>()((set, get) => ({
   loadProgress: 0,
   assetsLoaded: false,
   entered: false,
+  mounting: false,
   tierReady: false,
   sceneLive: false,
   started: false,
