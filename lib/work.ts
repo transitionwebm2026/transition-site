@@ -163,7 +163,9 @@ export type Site = {
   name: Text;
   field: Text;
   url: string;
-  /** false: the site cannot be framed — show its screenshots, and link to `url`. */
+  /** The site refuses to be framed (X-Frame-Options / frame-ancestors): show it through app/api/site-proxy. */
+  proxy?: boolean;
+  /** false: never frame it — show its screenshots, and link to `url`. */
   embed?: boolean;
   /** Its name in lib/siteShots.json and public/work/sites/. */
   shots: keyof typeof shots;
@@ -175,7 +177,7 @@ export const SITES: Record<Category, readonly Site[]> = {
       name: text('Dr. Ahmed Shoulah', 'د. أحمد شولح'),
       field: text('Plastic, reconstructive & burn surgery', 'جراحة التجميل والإصلاح والحروق'),
       url: 'https://dr-ahmedshoulah.com/',
-      embed: false,
+      proxy: true,
       shots: 'ahmed-shoulah',
     },
     {
@@ -184,14 +186,53 @@ export const SITES: Record<Category, readonly Site[]> = {
       url: 'https://dr-waleedmoussa.com/',
       shots: 'waleed-moussa',
     },
+    {
+      name: text('Dr. Ayman Tarek', 'د. أيمن طارق'),
+      field: text('Neurosurgery & neurology', 'جراحة المخ والأعصاب'),
+      url: 'https://dr-aymantarek.com/',
+      proxy: true,
+      shots: 'ayman-tarek',
+    },
+    {
+      name: text('Dr. Ahmed Abdelsalam', 'د. أحمد عبد السلام'),
+      field: text('Orthopaedics', 'جراحة العظام'),
+      url: 'https://dr-ahmedabdelsalam.com/',
+      shots: 'ahmed-abdelsalam',
+    },
+    {
+      name: text('Dr. Mohamed Samy', 'د. محمد سامي'),
+      field: text('Gastroenterology, hepatology & endoscopy', 'الجهاز الهضمي والكبد والمناظير'),
+      url: 'https://www.dr-mohamedsamy.com/ar',
+      shots: 'mohamed-samy',
+    },
+    {
+      name: text('Dr. Islam Mousa', 'د. إسلام موسى'),
+      field: text('Orthopaedic & joint replacement surgery', 'جراحة العظام والمفاصل الصناعية'),
+      url: 'https://dr-islammousa.com/ar',
+      shots: 'islam-mousa',
+    },
   ],
   others: [
     {
       name: text('Indigo Interiors', 'Indigo Interiors'),
       field: text('Interior design & fit-out', 'التصميم الداخلي والتشطيبات'),
       url: 'https://indigoegy.com/',
-      embed: false,
+      proxy: true,
       shots: 'indigo',
+    },
+    {
+      name: text('TOP POWER', 'توب باور'),
+      field: text('Fire protection & MEP supplies', 'أنظمة الحماية من الحريق ومستلزمات MEP'),
+      url: 'https://toppower-mep.com/',
+      proxy: true,
+      shots: 'toppower',
+    },
+    {
+      name: text('Gaint Storage', 'جاينت ستوريدج'),
+      field: text('Plastic pallets & industrial storage', 'البالتات البلاستيكية وحلول التخزين الصناعي'),
+      url: 'https://gaintstorage.com/',
+      proxy: true,
+      shots: 'gaint-storage',
     },
   ],
 };

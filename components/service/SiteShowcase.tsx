@@ -61,7 +61,7 @@ function DeviceView({ site, device, live }: { site: Site; device: Device; live: 
             <img src={cover} alt="" className="absolute inset-x-0 top-0 w-full" />
             <iframe
               key={device}
-              src={site.url}
+              src={site.proxy ? `/api/site-proxy?url=${encodeURIComponent(site.url)}` : site.url}
               title={site.name[locale]}
               className="device-page"
               style={style}
