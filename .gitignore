@@ -10,3 +10,9 @@ public/gpu-benchmarks/
 npm-debug.log*
 # Local AI-tooling settings (machine-specific paths)
 .claude/
+
+# Raw client files as delivered (too big to commit); the site uses the processed copies in public/work/<client>/
+/public/bialy/
+/public/hetta/
+/public/moqadem/
+/public/ayman tarek/

@@ -1,10 +1,12 @@
 'use client';
 
+import { useState } from 'react';
 import { sectionPath } from '@/lib/routes';
 import { useLocale } from '@/lib/useLocale';
 import { PROFILES, type Category } from '@/lib/work';
 import CallToAction from './CallToAction';
 import Carousel from './Carousel';
+import MediaLightbox, { type LightboxOpen } from './MediaLightbox';
 import PlatformIcons from './PlatformIcons';
 import Portrait from './Portrait';
 import ServiceShell from './ServiceShell';
@@ -22,6 +24,17 @@ export default function ProfileView({ index, category, id }: { index: number; ca
   const profile = PROFILES[category].find((p) => p.id === id)!;
   const designs = profile.designs.length || EMPTY_DESIGNS;
   const name = profile.name[locale];
+  const designRatio = profile.designRatio ?? 4 / 5;
+  /** The design or video shown large, if any. */
+  const [open, setOpen] = useState<(LightboxOpen & { list: 'designs' | 'videos' }) | null>(null);
+  /** After a visit to the large view, each carousel shows the item seen last. */
+  const [shown, setShown] = useState<{ list: 'designs' | 'videos'; index: number } | null>(null);
+  const closed = (index: number) => {
+    if (open && index !== open.index) setShown({ list: open.list, index });
+    setOpen(null);
+  };
+  const designItems = profile.designs.map((src, i) => ({ kind: 'image' as const, src, alt: `${t.design} ${i + 1} — ${name}` }));
+  const videoItems = profile.videos.filter((v) => v.src).map((video) => ({ kind: 'video' as const, video }));
 
   return (
     <ServiceShell index={index} back={{ href: sectionPath(locale, services[index].slug, category), label: t.profiles }}>
@@ -49,7 +62,14 @@ export default function ProfileView({ index, category, id }: { index: number; ca
             </article>
 
             <div className="profile__work">
-              <Carousel title={t.designs} count={designs} ratio={4 / 5}>
+              <Carousel
+                title={t.designs}
+                count={designs}
+                ratio={designRatio}
+                hold={open !== null}
+                show={shown?.list === 'designs' ? shown : undefined}
+                onOpen={designItems.length ? (index, el) => setOpen({ list: 'designs', index, from: el.getBoundingClientRect() }) : undefined}
+              >
                 {(i) =>
                   profile.designs[i] ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -61,9 +81,23 @@ export default function ProfileView({ index, category, id }: { index: number; ca
                   )
                 }
               </Carousel>
-              <Carousel title={t.videos} count={profile.videos.length} ratio={9 / 16} interval={4500} selfTimed={(i) => Boolean(profile.videos[i].src)}>
+              <Carousel
+                title={t.videos}
+                count={profile.videos.length}
+                ratio={9 / 16}
+                interval={4500}
+                selfTimed={(i) => Boolean(profile.videos[i].src)}
+                hold={open !== null}
+                show={shown?.list === 'videos' ? shown : undefined}
+                onOpen={
+                  videoItems.length === profile.videos.length
+                    ? (index, el) =>
+                        setOpen({ list: 'videos', index, from: el.getBoundingClientRect(), startAt: el.querySelector('video')?.currentTime })
+                    : undefined
+                }
+              >
                 {(i, { active, near, playing, next }) => (
-                  <VideoPlayer video={profile.videos[i]} index={i} active={active} near={near} onEnded={playing ? next : undefined} />
+                  <VideoPlayer video={profile.videos[i]} index={i} active={active && !open} near={near} onEnded={playing ? next : undefined} />
                 )}
               </Carousel>
             </div>
@@ -71,6 +105,20 @@ export default function ProfileView({ index, category, id }: { index: number; ca
         </div>
 
         <CallToAction subject={services[index].title} />
+
+        {open?.list === 'designs' && (
+          <MediaLightbox label={t.designs} items={designItems} ratio={designRatio} open={open} caption={() => name} onClose={closed} />
+        )}
+        {open?.list === 'videos' && (
+          <MediaLightbox
+            label={t.videos}
+            items={videoItems}
+            ratio={9 / 16}
+            open={open}
+            caption={(i) => `${profile.videos[i].title[locale]} — ${name}`}
+            onClose={closed}
+          />
+        )}
       </main>
     </ServiceShell>
   );

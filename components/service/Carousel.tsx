@@ -27,6 +27,9 @@ export default function Carousel({
   ratio,
   interval = 3500,
   selfTimed,
+  onOpen,
+  hold = false,
+  show,
   children,
 }: {
   title: string;
@@ -35,6 +38,12 @@ export default function Carousel({
   ratio: number;
   interval?: number;
   selfTimed?: (i: number) => boolean;
+  /** Clicking the front item (or its expand button) opens it large; `el` is where it sits. */
+  onOpen?: (i: number, el: HTMLElement) => void;
+  /** Stops it moving on, e.g. while one of its items is open large. */
+  hold?: boolean;
+  /** Brings this item to the front (a new object each time), e.g. the one last seen large. */
+  show?: { index: number };
   children: (i: number, state: { active: boolean; near: boolean; playing: boolean; next: () => void }) => ReactNode;
 }) {
   const { t } = useLocale();
@@ -45,6 +54,8 @@ export default function Carousel({
   const [seen, setSeen] = useState(false);
   const root = useRef<HTMLElement>(null);
   const press = useRef<number | null>(null);
+  /** The last press was a swipe, not a click. */
+  const swiped = useRef(false);
   const turn = (step: number) => setAt((i) => (i + step + count) % count);
   const auto = !reduced && started && seen && count > 1;
 
@@ -55,7 +66,11 @@ export default function Carousel({
   }, []);
 
   useEffect(() => {
-    if (!auto || held || selfTimed?.(at)) return;
+    if (show) setAt(show.index);
+  }, [show]);
+
+  useEffect(() => {
+    if (!auto || held || hold || selfTimed?.(at)) return;
     const timer = window.setTimeout(() => turn(1), interval);
     return () => window.clearTimeout(timer);
   });
@@ -74,10 +89,14 @@ export default function Carousel({
         dir="ltr"
         className="carousel__stage"
         style={{ '--ratio': ratio } as React.CSSProperties}
-        onPointerDown={(e) => (press.current = e.clientX)}
+        onPointerDown={(e) => {
+          press.current = e.clientX;
+          swiped.current = false;
+        }}
         onPointerUp={(e) => {
           const dx = press.current === null ? 0 : e.clientX - press.current;
           press.current = null;
+          swiped.current = Math.abs(dx) > 8;
           if (Math.abs(dx) > 40) turn(dx < 0 ? 1 : -1);
         }}
         onPointerCancel={() => (press.current = null)}
@@ -88,12 +107,30 @@ export default function Carousel({
           return (
             <div
               key={i}
-              className={`carousel__item ${active ? 'is-active' : ''} ${Math.abs(d) > 1 ? 'is-hidden' : ''}`}
+              className={`carousel__item ${active ? 'is-active' : ''} ${active && onOpen ? 'can-open' : ''} ${Math.abs(d) > 1 ? 'is-hidden' : ''}`}
               style={{ '--d': d, '--a': Math.abs(d) } as React.CSSProperties}
               inert={!active && Math.abs(d) > 1}
-              onClick={active ? undefined : () => setAt(i)}
+              onClick={(e) => {
+                if (swiped.current) return;
+                if (!active) setAt(i);
+                // The item's own buttons (a video's sound) keep their click.
+                else if (onOpen && !(e.target as HTMLElement).closest('button')) onOpen(i, e.currentTarget);
+              }}
             >
-              {children(i, { active: active && seen, near: Math.abs(d) <= 1 && seen, playing: auto, next: () => turn(1) })}
+              {children(i, { active: active && seen, near: Math.abs(d) <= 1 && seen, playing: auto && !hold, next: () => turn(1) })}
+              {active && onOpen && (
+                <button
+                  type="button"
+                  className="carousel__open"
+                  aria-label={`${t.enlarge}: ${title} ${i + 1}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onOpen(i, e.currentTarget.parentElement!);
+                  }}
+                >
+                  <Icon path="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />
+                </button>
+              )}
             </div>
           );
         })}

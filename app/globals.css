@@ -1034,9 +1034,13 @@ a.logo-tile:focus-visible .logo-tile__face {
 }
 
 .badge__name {
+  /* A long name takes two even, tight lines, so the card still holds everything. */
+  padding-inline: 0.5rem;
   font-size: clamp(0.85rem, 1.4vw, 1.05rem);
   font-weight: 700;
+  line-height: 1.15;
   text-transform: uppercase;
+  text-wrap: balance;
 }
 
 .badge__field {
@@ -1165,6 +1169,20 @@ a.logo-tile:focus-visible .logo-tile__face {
   height: 27rem;
 }
 
+/* Small screens: the stage is as tall as its front item (64% of the panel's width, at the item's ratio), so square
+   designs leave no gap under them. */
+@media (width < 48rem) {
+  .profile__work .carousel,
+  .profile__work .carousel:last-child {
+    height: auto;
+  }
+
+  .profile__work .carousel__stage {
+    flex: none;
+    height: calc((100vw - 3.4rem) * 0.64 / var(--ratio));
+  }
+}
+
 @media (min-width: 768px) {
   /* One screen: the two columns stretch to the same top and bottom. */
   .profile {
@@ -1283,6 +1301,203 @@ a.logo-tile:focus-visible .logo-tile__face {
 .carousel__item.is-hidden {
   opacity: 0;
   pointer-events: none;
+}
+
+/* The front item opens large (components/service/MediaLightbox.tsx). */
+.carousel__item.can-open {
+  cursor: zoom-in;
+}
+
+.carousel__open {
+  position: absolute;
+  z-index: 2;
+  top: 0.6rem;
+  right: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid rgb(244 236 225 / 0.25);
+  border-radius: 999px;
+  background: rgb(7 6 13 / 0.6);
+  backdrop-filter: blur(6px);
+  color: var(--color-ink);
+  cursor: pointer;
+  opacity: 0.85;
+  transition:
+    opacity 0.3s,
+    border-color 0.3s,
+    color 0.3s,
+    scale 0.3s var(--ease-expo-out);
+}
+
+.carousel__open:hover,
+.carousel__open:focus-visible {
+  opacity: 1;
+  scale: 1.08;
+  border-color: var(--color-amber);
+  color: var(--color-amber);
+}
+
+@media (hover: hover) {
+  .carousel__open {
+    opacity: 0;
+  }
+
+  .carousel__item:hover .carousel__open,
+  .carousel__open:focus-visible {
+    opacity: 1;
+  }
+}
+
+/* One design or video, large, over the blurred page. GSAP grows it out of the carousel item and back. */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100svh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--color-ink);
+}
+
+.lightbox::backdrop {
+  background: transparent;
+}
+
+.lightbox__shade {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 45%, rgb(27 22 66 / 0.6), rgb(7 6 13 / 0.94) 72%);
+  backdrop-filter: blur(18px) saturate(1.15);
+}
+
+.lightbox__stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 5.5rem 6rem 2.5rem;
+}
+
+.lightbox__frame {
+  position: relative;
+  width: min(100vw - 12rem, (100svh - 8rem) * var(--ratio));
+  aspect-ratio: var(--ratio);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-amber) 45%, transparent);
+  border-radius: 1.1rem;
+  background: #0d0b1a;
+  box-shadow:
+    0 40px 90px -30px rgb(0 0 0 / 0.85),
+    0 0 70px rgb(255 180 92 / 0.16);
+  touch-action: pan-y;
+  user-select: none;
+  will-change: transform;
+}
+
+.lightbox__chrome {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.lightbox__chrome button {
+  pointer-events: auto;
+}
+
+.lightbox__bar {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem clamp(1rem, 3vw, 2rem);
+}
+
+.lightbox__label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--color-amber);
+}
+
+.lightbox__caption {
+  margin-top: 0.35rem;
+  overflow: hidden;
+  font-size: clamp(0.9rem, 1.5vw, 1.15rem);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lightbox__btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: rgb(7 6 13 / 0.55);
+  backdrop-filter: blur(8px);
+  color: var(--color-ink);
+  cursor: pointer;
+  transition:
+    border-color 0.3s,
+    color 0.3s,
+    background-color 0.3s,
+    scale 0.3s var(--ease-expo-out);
+}
+
+.lightbox__btn:hover,
+.lightbox__btn:focus-visible {
+  scale: 1.06;
+  border-color: var(--color-amber);
+  background: rgb(255 180 92 / 0.1);
+  color: var(--color-amber);
+}
+
+.lightbox__btn:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 3px;
+}
+
+.lightbox__arrows {
+  position: absolute;
+  inset-inline: clamp(1rem, 3vw, 2rem);
+  top: 50%;
+  display: flex;
+  justify-content: space-between;
+  translate: 0 -50%;
+}
+
+@media (width < 48rem) {
+  .lightbox__stage {
+    padding: 5rem 1rem 6rem;
+  }
+
+  .lightbox__frame {
+    width: min(100vw - 2rem, (100svh - 11rem) * var(--ratio));
+  }
+
+  .lightbox__arrows {
+    inset-inline: 0;
+    top: auto;
+    bottom: 1.5rem;
+    justify-content: center;
+    gap: 1.25rem;
+    translate: none;
+  }
 }
 
 .carousel__controls {
