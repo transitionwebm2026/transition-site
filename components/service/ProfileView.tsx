@@ -16,7 +16,7 @@ const EMPTY_DESIGNS = 5;
 
 /**
  * One doctor / client. The first screen is two columns of equal height: the photo with a few words under it, and
- * beside it their designs above their videos, both turning. How the page was run follows below.
+ * beside it their designs above their videos, both turning.
  */
 export default function ProfileView({ index, category, id }: { index: number; category: Category; id: string }) {
   const { locale, t, services } = useLocale();
@@ -74,29 +74,6 @@ export default function ProfileView({ index, category, id }: { index: number; ca
           </div>
         </div>
 
-        <section aria-labelledby="managed" className="mx-auto max-w-[40rem] px-5 pt-[clamp(3rem,10vh,6rem)]">
-          <h2 id="managed" className="font-mono text-[11px] tracking-[0.35em] text-muted uppercase">
-            {t.managed}
-          </h2>
-          <dl className="mt-6 grid grid-cols-3 gap-px bg-line text-center">
-            {profile.stats.map((s) => (
-              <div key={s.label.en} className="flex flex-col-reverse bg-void/80 px-2 py-4">
-                <dt className="mt-1 text-xs text-muted">{s.label[locale]}</dt>
-                <dd className="display-wide text-2xl font-bold text-amber">
-                  <bdi>{s.value}</bdi>
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <ol className="mt-6 space-y-3">
-            {profile.story.map((step, k) => (
-              <li key={k} className="grid grid-cols-[2rem_1fr] gap-2 leading-relaxed text-ink/85">
-                <span className="font-mono text-[11px] leading-7 text-amber">{String(k + 1).padStart(2, '0')}</span>
-                {step[locale]}
-              </li>
-            ))}
-          </ol>
-        </section>
         <CallToAction subject={services[index].title} />
       </main>
     </ServiceShell>
