@@ -11,6 +11,7 @@ import { useStore } from '@/lib/store';
 import { homeEntry } from '@/lib/transition';
 import Header from './Header';
 import Hero from './Hero';
+import ScrollGuide from './ScrollGuide';
 import ChapterIndicator from './ChapterIndicator';
 import Wordmark from './Wordmark';
 import RingOverlay from './RingOverlay';
@@ -78,6 +79,7 @@ function Journey({ track }: { track: RefObject<HTMLElement | null> }) {
       <Wordmark />
       <RingOverlay />
       <ChapterIndicator />
+      <ScrollGuide />
     </>
   );
 }

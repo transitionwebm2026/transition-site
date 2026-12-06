@@ -39,11 +39,11 @@ export default function ChapterIndicator() {
   return (
     <div
       aria-hidden="true"
-      // On small screens the ring's service row takes this spot, so the indicator steps aside in the ring phase.
+      // In the ring the service row (small screens) and the labelled back-to-start button take this spot: it steps aside.
       // It sits left of the back-to-top button (bottom-right corner), vertically centred on it.
       className={`pointer-events-none fixed right-[calc(clamp(1rem,5vw,5rem)+3.75rem)] bottom-[calc(clamp(1.25rem,5vh,3rem)+0.95rem)] z-30 flex items-center gap-4 font-mono text-[11px] tracking-[0.3em] uppercase transition-opacity duration-700 ${
-        visible ? 'opacity-100' : 'opacity-0'
-      } ${phase === 'ring' ? 'max-md:opacity-0' : ''}`}
+        visible && phase !== 'ring' ? 'opacity-100' : 'opacity-0'
+      }`}
     >
       <span dir="ltr" className="text-amber tabular-nums">
         {String(index + 1).padStart(2, '0')}

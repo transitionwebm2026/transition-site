@@ -19,14 +19,11 @@ export default function VideoView({ index, category, id }: { index: number; cate
   const href = (step: number) => itemPath(locale, slug, category, videos[(at + step + videos.length) % videos.length].id);
 
   return (
-    <ServiceShell index={index}>
+    <ServiceShell index={index} back={{ href: sectionPath(locale, slug, category), label: t.allVideos }}>
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 bg-void/85" />
       <main className="relative">
         <div className="video-page">
-          <Link href={sectionPath(locale, slug, category)} className="font-mono text-[11px] tracking-[0.3em] text-muted uppercase hover:text-ink">
-            {t.videosBack}
-          </Link>
-          <h1 className="display-wide mt-2 text-lg font-semibold uppercase">{video.title[locale]}</h1>
+          <h1 className="display-wide text-lg font-semibold uppercase">{video.title[locale]}</h1>
           <div className="video-page__stage">
             <div className="reel-screen is-active">
               <VideoPlayer video={video} index={at} active />

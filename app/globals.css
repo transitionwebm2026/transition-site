@@ -146,6 +146,85 @@ p {
   animation: scroll-arrow 1.6s ease-in-out infinite;
 }
 
+/* Guidance pills (components/home/ScrollGuide.tsx, the service back button). */
+.guide-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: rgb(7 6 13 / 0.72);
+  backdrop-filter: blur(8px);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-ink);
+}
+html[lang='ar'] .guide-pill {
+  font-family: var(--font-archivo);
+  font-size: 0.8rem;
+  letter-spacing: 0;
+}
+button.guide-pill:hover,
+a.guide-pill:hover {
+  border-color: var(--color-amber);
+  color: var(--color-amber);
+}
+.guide-pill--quiet {
+  color: color-mix(in srgb, var(--color-ink) 80%, transparent);
+}
+@media (max-width: 47.99rem) {
+  .guide-pill {
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    padding: 0.45rem 0.85rem;
+  }
+  html[lang='ar'] .guide-pill {
+    font-size: 0.75rem;
+  }
+  /* The ring hint: what to do on one line, how to open a service under it. */
+  .guide-pill--hint {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0.15rem;
+    white-space: normal;
+    text-align: center;
+    border-radius: 1.1rem;
+  }
+}
+.guide-wheel {
+  animation: guide-wheel 1.6s ease-in-out infinite;
+}
+@keyframes guide-wheel {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(4px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+.guide-swipe {
+  animation: guide-swipe 1.8s ease-in-out infinite;
+}
+@keyframes guide-swipe {
+  0%,
+  100% {
+    transform: translateY(3px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
 @keyframes scroll-arrow {
   0%,
   100% {
@@ -1403,6 +1482,8 @@ a.logo-tile:focus-visible .logo-tile__face {
 
 @media (prefers-reduced-motion: reduce) {
   .scroll-arrow,
+  .guide-wheel,
+  .guide-swipe,
   .iris-spin,
   .space-card__body,
   .space-card__orbit,

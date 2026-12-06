@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { servicePath } from '@/lib/i18n';
 import { isCategory } from '@/lib/routes';
 import { useLocale } from '@/lib/useLocale';
@@ -25,10 +24,7 @@ export default function SectionView({ index, section }: { index: number; section
 
   const heading = (
     <div className="relative z-[200] flex flex-col items-center px-4 text-center">
-      <Link href={servicePath(locale, service.slug)} className="font-mono text-[11px] tracking-[0.3em] text-muted uppercase hover:text-ink">
-        {brand ? t.logosBack : t.backToCards}
-      </Link>
-      <p className="mt-2 font-mono text-[11px] tracking-[0.35em] text-amber uppercase">{service.title}</p>
+      <p className="font-mono text-[11px] tracking-[0.35em] text-amber uppercase">{service.title}</p>
       <h1 className="display-wide mt-1 text-[clamp(1.4rem,min(4vw,6vh),3rem)] font-bold uppercase">
         {brand ? brand.name[locale] : t.categories[category]}
       </h1>
@@ -36,7 +32,7 @@ export default function SectionView({ index, section }: { index: number; section
   );
 
   return (
-    <ServiceShell index={index}>
+    <ServiceShell index={index} back={{ href: servicePath(locale, service.slug), label: brand ? t.logosShort : service.title }}>
       <div aria-hidden="true" className={`pointer-events-none fixed inset-0 ${brand ? 'bg-void/90' : 'bg-void/75'}`} />
       <main className="relative">
         {service.slug === 'media-production' ? (

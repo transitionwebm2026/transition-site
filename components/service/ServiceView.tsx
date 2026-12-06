@@ -6,7 +6,6 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { useGSAP } from '@gsap/react';
-import { homePath } from '@/lib/i18n';
 import { useLocale } from '@/lib/useLocale';
 import { useStore } from '@/lib/store';
 import { goToService, serviceHref } from '@/lib/transition';
@@ -77,14 +76,6 @@ export default function ServiceView({ index }: { index: number }) {
         />
         <main className="relative px-[clamp(1rem,5vw,5rem)]">
         <section className="entry">
-          <Link
-            data-hero-fade
-            href={`${homePath(locale)}?ring=${service.slug}`}
-            scroll={false}
-            className="entry__back font-mono text-[11px] tracking-[0.3em] text-muted uppercase transition-colors hover:text-ink"
-          >
-            {t.backToRing}
-          </Link>
           <p data-hero-fade className="font-mono text-[11px] tracking-[0.35em] text-amber uppercase">
             {t.service}{' '}
             <bdi dir="ltr">

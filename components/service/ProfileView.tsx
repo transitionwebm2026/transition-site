@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { sectionPath } from '@/lib/routes';
 import { useLocale } from '@/lib/useLocale';
 import { PROFILES, type Category } from '@/lib/work';
@@ -25,13 +24,10 @@ export default function ProfileView({ index, category, id }: { index: number; ca
   const name = profile.name[locale];
 
   return (
-    <ServiceShell index={index}>
+    <ServiceShell index={index} back={{ href: sectionPath(locale, services[index].slug, category), label: t.profiles }}>
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 bg-void/80" />
       <main className="relative">
         <div className="profile">
-          <Link href={sectionPath(locale, services[index].slug, category)} className="profile__back">
-            {t.profilesBack}
-          </Link>
           <div className="profile__grid">
             <article className="profile__card">
               <div className="profile__photo">
