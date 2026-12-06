@@ -21,3 +21,8 @@ export async function prebuild<T>(key: string, steps: () => Generator<unknown, T
 export function releaseBuild(key: string) {
   cache.delete(key);
 }
+
+/** A new renderer (scene retry after a crash): nothing built for the old one may be reused. */
+export function clearBuilds() {
+  cache.clear();
+}

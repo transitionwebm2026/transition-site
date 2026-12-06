@@ -63,6 +63,10 @@ type State = {
   tier: Tier;
   detectedTier: Tier;
   gpu: string;
+  /** Why the static pages are showing (empty while 3D runs): for ?debug and bug reports. */
+  fallbackReason: string;
+  /** Highest tier allowed: lowered when the scene crashed once and is retried lighter. */
+  tierCap: Tier;
   dpr: number;
   reducedMotion: boolean;
   isTouch: boolean;
@@ -113,6 +117,8 @@ export const useStore = create<State & Actions>()((set, get) => ({
   tier: 2,
   detectedTier: 2,
   gpu: '',
+  fallbackReason: '',
+  tierCap: 3,
   dpr: 1.5,
   reducedMotion: false,
   isTouch: false,

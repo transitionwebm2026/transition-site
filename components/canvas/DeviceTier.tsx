@@ -26,7 +26,11 @@ export default function DeviceTier() {
     }
     let cancelled = false;
     // Never hold the scene back for long: build at the default tier if detection is slow.
-    const cap = window.setTimeout(() => useStore.setState({ tierReady: true }), 1500);
+    const cap = window.setTimeout(() => {
+      const c = useStore.getState().tierCap;
+      if (c < useStore.getState().tier) useStore.getState().setTier(c);
+      useStore.setState({ tierReady: true });
+    }, 1500);
     getGPUTier({ benchmarksURL: '/gpu-benchmarks' })
       .then((r) => {
         if (cancelled) return;
@@ -38,13 +42,16 @@ export default function DeviceTier() {
         // at mid tier, so the runtime monitor never has to step down mid-visit (each step rebuilds parts of the
         // scene — a visible hitch).
         if (/intel/i.test(r.gpu ?? '')) t = Math.min(t, 2) as Tier;
+        t = Math.min(t, useStore.getState().tierCap) as Tier;
         useStore.setState({ detectedTier: t, gpu: r.gpu ?? r.type });
         useStore.getState().setTier(t);
         useStore.setState({ tierReady: true });
       })
       .catch(() => {
-        /* keep the default mid tier */
-        useStore.setState({ tierReady: true });
+        /* keep the default mid tier, unless a crash already capped it */
+        const cap = useStore.getState().tierCap;
+        useStore.setState({ detectedTier: Math.min(2, cap) as Tier, tierReady: true });
+        useStore.getState().setTier(Math.min(2, cap) as Tier);
       });
     return () => {
       cancelled = true;

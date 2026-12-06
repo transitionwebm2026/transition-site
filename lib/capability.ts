@@ -60,6 +60,6 @@ export function canRun3D(): Promise<boolean> {
   const q = new URLSearchParams(window.location.search);
   const forced = q.get('webgl') === 'force' || q.has('shot') || q.has('debug');
   const { connection, deviceMemory } = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
-  if (!forced && (connection?.saveData || (deviceMemory !== undefined && deviceMemory <= 2))) return (answer = Promise.resolve(false));
+  if (!forced && (connection?.saveData || (deviceMemory !== undefined && deviceMemory <= 0.5))) return (answer = Promise.resolve(false));
   return (answer = inWorker(forced));
 }

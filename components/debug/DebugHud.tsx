@@ -28,6 +28,7 @@ export default function DebugHud() {
           `fov/asp   ${s.perf.cam[3]} / ${s.perf.cam[4]}`,
           `tier      ${s.tier} (detected ${s.detectedTier})  dpr ${s.dpr}`,
           `gpu       ${s.gpu || '…'}`,
+          `static    ${s.fallbackReason || 'no (3D)'}`,
         ].join('\n');
       }
       if (bar.current) bar.current.style.transform = `scaleX(${s.progress})`;

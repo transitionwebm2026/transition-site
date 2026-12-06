@@ -1,34 +1,64 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { Component, useEffect, type ReactNode } from 'react';
+import { Component, Fragment, useEffect, type ReactNode } from 'react';
 import { canRun3D } from '@/lib/capability';
 import { useStore } from '@/lib/store';
+import { clearBuilds } from './utils/buildCache';
 import NebulaBackdrop from '../static/NebulaBackdrop';
 
 // Imported (fetched and run) only once the entrance is over: it is the heaviest thing on the site.
 const Scene = dynamic(() => import('./Scene'), { ssr: false });
 
-/** WebGL gone (lost context, crashed scene): show the static pages instead of a frozen one. */
-const dropScene = () => useStore.setState({ webgl: false, tier: 0, assetsLoaded: true, sceneLive: false });
+/** WebGL gone for good (lost context, crashed scene): show the static pages instead of a frozen one. */
+const dropScene = (reason: string) =>
+  useStore.setState({ webgl: false, tier: 0, assetsLoaded: true, sceneLive: false, fallbackReason: reason });
 
-/** A lost context usually comes back (backgrounded tab); give it a few seconds before giving up. */
-function watchContext(e: Event) {
-  const canvas = e.target as HTMLCanvasElement;
-  const timer = window.setTimeout(() => canvas.isConnected && dropScene(), 4000);
-  canvas.addEventListener('webglcontextrestored', () => window.clearTimeout(timer), { once: true });
+/**
+ * A lost context usually comes back (backgrounded tab, a call, WhatsApp opened from a contact button). The wait only
+ * counts while the page is visible: a phone that was away for a minute must not come back to the static pages.
+ */
+const RESTORE_WAIT = 8000;
+let lostCanvas: HTMLCanvasElement | null = null;
+let lostTimer = 0;
+
+function armLostTimer() {
+  window.clearTimeout(lostTimer);
+  if (!lostCanvas || document.visibilityState !== 'visible') return;
+  lostTimer = window.setTimeout(() => lostCanvas?.isConnected && dropScene('WebGL context lost and not restored'), RESTORE_WAIT);
 }
 
-class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
+function watchContext(e: Event) {
+  lostCanvas = e.target as HTMLCanvasElement;
+  lostCanvas.addEventListener(
+    'webglcontextrestored',
+    () => {
+      lostCanvas = null;
+      window.clearTimeout(lostTimer);
+    },
+    { once: true },
+  );
+  armLostTimer();
+}
+
+/** A crash while building gets one retry, lighter (tier 1: no post-processing, small bakes), before giving up. */
+class SceneBoundary extends Component<{ children: ReactNode }, { attempt: number; failed: boolean }> {
+  state = { attempt: 0, failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
   }
-  componentDidCatch() {
-    dropScene();
+  componentDidCatch(error: Error) {
+    if (this.state.attempt === 0) {
+      clearBuilds();
+      useStore.setState({ tierCap: 1, tier: 1, detectedTier: 1, tierReady: false, sceneLive: false, assetsLoaded: false });
+      useStore.getState().setTier(1);
+      this.setState({ attempt: 1, failed: false });
+    } else {
+      dropScene(`scene crashed: ${error?.message ?? error}`);
+    }
   }
   render() {
-    return this.state.failed ? null : this.props.children;
+    return this.state.failed ? null : <Fragment key={this.state.attempt}>{this.props.children}</Fragment>;
   }
 }
 
@@ -47,7 +77,11 @@ export default function Experience() {
   // Capture phase: the event does not bubble, and the canvas appears after this component.
   useEffect(() => {
     document.addEventListener('webglcontextlost', watchContext, true);
-    return () => document.removeEventListener('webglcontextlost', watchContext, true);
+    document.addEventListener('visibilitychange', armLostTimer);
+    return () => {
+      document.removeEventListener('webglcontextlost', watchContext, true);
+      document.removeEventListener('visibilitychange', armLostTimer);
+    };
   }, []);
 
   useEffect(() => {
@@ -61,6 +95,7 @@ export default function Experience() {
         webgl: false,
         tier: 0,
         detectedTier: 0,
+        fallbackReason: 'device check: no hardware WebGL2, data saver, or very low memory',
         assetsLoaded: true,
         // No preloader runs in screenshot mode, so mark the page as started here.
         ...(shot ? { started: true, startedAt: -1e6 } : {}),
