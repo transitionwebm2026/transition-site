@@ -21,7 +21,10 @@ async function buildTitleTextures(services: readonly Service[], locale: Locale):
   const display = cssFont('--font-archivo', 'sans-serif');
   const mono = cssFont('--font-jetbrains', 'monospace');
   const sample = services.map((s) => s.title).join(' ');
-  await Promise.all([document.fonts.load(`700 96px ${display}`, sample), document.fonts.load(`500 30px ${mono}`, '0123456789 /')]);
+  // A font file that fails to download (flaky mobile network, data saver) rejects with "A network error occurred":
+  // that must not take the whole 3D scene down. The panels then draw with the fallback font, and are redrawn on
+  // the next visit.
+  await Promise.allSettled([document.fonts.load(`700 96px ${display}`, sample), document.fonts.load(`500 30px ${mono}`, '0123456789 /')]);
 
   // One at a time, letting the browser breathe between them.
   const rest = slicer();
