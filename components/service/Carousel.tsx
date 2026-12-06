@@ -41,13 +41,12 @@ export default function Carousel({
   const reduced = useStore((s) => s.reducedMotion);
   const started = useStore((s) => s.started);
   const [at, setAt] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false);
   const [seen, setSeen] = useState(false);
   const root = useRef<HTMLElement>(null);
   const press = useRef<number | null>(null);
   const turn = (step: number) => setAt((i) => (i + step + count) % count);
-  const auto = !paused && !reduced && started && seen && count > 1;
+  const auto = !reduced && started && seen && count > 1;
 
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting), { threshold: 0.35 });
@@ -103,17 +102,9 @@ export default function Carousel({
         <button type="button" onClick={() => turn(-1)} aria-label={t.previous}>
           <Icon path="m14.5 6-6 6 6 6" />
         </button>
-        <span aria-live={auto ? 'off' : 'polite'}>
-          {at + 1} / {count}
-        </span>
         <button type="button" onClick={() => turn(1)} aria-label={t.next}>
           <Icon path="m9.5 6 6 6-6 6" />
         </button>
-        {!reduced && (
-          <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? t.play : t.pause}>
-            <Icon path={paused ? 'M8 5.5v13l11-6.5z' : 'M9 6v12M15 6v12'} />
-          </button>
-        )}
       </div>
     </section>
   );
