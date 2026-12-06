@@ -65,6 +65,8 @@ type State = {
   gpu: string;
   /** Why the static pages are showing (empty while 3D runs): for ?debug and bug reports. */
   fallbackReason: string;
+  /** Loading diagnostics for ?debug: how many build stages have finished, and the phase being waited on. */
+  stage: string;
   /** Highest tier allowed: lowered when the scene crashed once and is retried lighter. */
   tierCap: Tier;
   dpr: number;
@@ -118,6 +120,7 @@ export const useStore = create<State & Actions>()((set, get) => ({
   detectedTier: 2,
   gpu: '',
   fallbackReason: '',
+  stage: 'idle',
   tierCap: 3,
   dpr: 1.5,
   reducedMotion: false,

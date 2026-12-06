@@ -55,13 +55,18 @@ function Stages() {
   // 0: the bake programs; then one more of STAGES each time.
   const [count, setCount] = useState(0);
   const done = count > STAGES.length;
-  const advance = (to: number) => void nextTask().then(() => setCount((c) => Math.max(c, to)));
+  const advance = (to: number) =>
+    void nextTask().then(() => {
+      useStore.setState({ stage: `built ${to}/${STAGES.length + 1}` });
+      setCount((c) => Math.max(c, to));
+    });
 
   useEffect(() => {
     if (!done) return;
     let cancelled = false;
     const run = async () => {
       performance.mark('scene-mounted');
+      useStore.setState({ stage: 'compiling shaders' });
       const s = useStore.getState();
       if (!s.off.has('precompile')) {
         // Programs are keyed on whether a render target is bound, so compile the way the frame renders: into the
@@ -91,6 +96,7 @@ function Stages() {
             }
           }
         });
+        useStore.setState({ stage: 'uploading textures/programs' });
         const rest = slicer();
         for (const texture of textures) {
           gl.initTexture(texture);
@@ -103,6 +109,7 @@ function Stages() {
         }
       }
       if (cancelled) return;
+      useStore.setState({ stage: 'starting frames' });
       // The camera and every damped value start where the page already is.
       useStore.setState((v) => ({ sceneLive: true, snapId: v.snapId + 1 }));
       requestAnimationFrame(() =>

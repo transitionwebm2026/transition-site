@@ -41,6 +41,8 @@ function watchContext(e: Event) {
   armLostTimer();
 }
 
+const LOAD_WATCHDOG = 25000;
+
 /** A crash while building gets one retry, lighter (tier 1: no post-processing, small bakes), before giving up. */
 class SceneBoundary extends Component<{ children: ReactNode }, { attempt: number; failed: boolean }> {
   state = { attempt: 0, failed: false };
@@ -50,12 +52,31 @@ class SceneBoundary extends Component<{ children: ReactNode }, { attempt: number
   componentDidCatch(error: Error) {
     if (this.state.attempt === 0) {
       clearBuilds();
-      useStore.setState({ tierCap: 1, tier: 1, detectedTier: 1, tierReady: false, sceneLive: false, assetsLoaded: false });
+      useStore.setState({ tierCap: 1, tier: 1, detectedTier: 1, tierReady: false, sceneLive: false, assetsLoaded: false, stage: 'retry at tier 1' });
       useStore.getState().setTier(1);
       this.setState({ attempt: 1, failed: false });
     } else {
       dropScene(`scene crashed: ${error?.message ?? error}`);
     }
+  }
+  private watchdog = 0;
+  /** A scene that never finishes loading (a stuck shader compile or driver) is treated like a crash. */
+  private arm() {
+    window.clearTimeout(this.watchdog);
+    this.watchdog = window.setTimeout(() => {
+      if (useStore.getState().assetsLoaded) return;
+      if (document.visibilityState !== 'visible') return this.arm();
+      this.componentDidCatch(new Error(`loading stuck at: ${useStore.getState().stage}`));
+    }, LOAD_WATCHDOG);
+  }
+  componentDidMount() {
+    this.arm();
+  }
+  componentDidUpdate(_: unknown, prev: { attempt: number }) {
+    if (prev.attempt !== this.state.attempt) this.arm();
+  }
+  componentWillUnmount() {
+    window.clearTimeout(this.watchdog);
   }
   render() {
     return this.state.failed ? null : <Fragment key={this.state.attempt}>{this.props.children}</Fragment>;

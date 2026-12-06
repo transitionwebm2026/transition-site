@@ -29,6 +29,9 @@ export default function DebugHud() {
           `tier      ${s.tier} (detected ${s.detectedTier})  dpr ${s.dpr}`,
           `gpu       ${s.gpu || '…'}`,
           `static    ${s.fallbackReason || 'no (3D)'}`,
+          `load      webgl ${s.webgl} entered ${s.entered} tierReady ${s.tierReady}`,
+          `          assets ${s.assetsLoaded} live ${s.sceneLive}`,
+          `stage     ${s.stage}`,
         ].join('\n');
       }
       if (bar.current) bar.current.style.transform = `scaleX(${s.progress})`;

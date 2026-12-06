@@ -6,13 +6,17 @@ import { RING } from '@/lib/timeline';
 
 /** Accumulated wheel distance (px) per step. */
 const WHEEL_STEP = 50;
-/** At most one step per this while the wheel keeps going (trackpads fire for a long time). */
-const WHEEL_COOLDOWN_MS = 520;
+/**
+ * One scroll gesture = one step. After a step the wheel is locked until it has been silent this long: trackpads and
+ * smooth-scroll mice keep firing inertia events for a second or more, which used to turn the ring again and again.
+ */
+const WHEEL_QUIET_MS = 160;
+/** Safety: never stay locked longer than this, even if the events never stop. */
+const WHEEL_MAX_LOCK_MS = 1600;
 /** After arriving in the ring, the scroll that brought the visitor here is left to die out. */
 const ARRIVE_GRACE_MS = 700;
-/** Finger travel (px) per step, and the minimum time between swipe steps. */
+/** Finger travel (px) that makes a step. One touch = at most one step. */
 const SWIPE_STEP = 45;
-const SWIPE_COOLDOWN_MS = 320;
 
 const NEXT_KEYS = ['ArrowDown', 'ArrowRight', 'PageDown', ' '];
 const PREV_KEYS = ['ArrowUp', 'ArrowLeft', 'PageUp'];
@@ -32,7 +36,8 @@ export function useRingCarousel() {
 
     let was = inRing();
     let arrivedAt = was ? 0 : Infinity;
-    let lastWheelStep = 0;
+    let lockedAt = 0; // 0 = free
+    let lastWheelEvent = 0;
     let wheelAcc = 0;
     const unsub = useStore.subscribe(() => {
       const now = inRing();
@@ -49,13 +54,19 @@ export function useRingCarousel() {
       e.stopPropagation();
       const t = performance.now();
       if (t - arrivedAt < ARRIVE_GRACE_MS) return;
+      if (lockedAt && (t - lastWheelEvent > WHEEL_QUIET_MS || t - lockedAt > WHEEL_MAX_LOCK_MS)) {
+        lockedAt = 0;
+        wheelAcc = 0;
+      }
+      lastWheelEvent = t;
+      if (lockedAt) return;
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
       const d = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * unit;
       if (Math.sign(d) !== Math.sign(wheelAcc)) wheelAcc = 0;
       wheelAcc += d;
-      if (Math.abs(wheelAcc) >= WHEEL_STEP && t - lastWheelStep >= WHEEL_COOLDOWN_MS) {
+      if (Math.abs(wheelAcc) >= WHEEL_STEP) {
         useStore.getState().turnRing(wheelAcc > 0 ? 1 : -1);
-        lastWheelStep = t;
+        lockedAt = t;
         wheelAcc = 0;
       }
     };
@@ -64,13 +75,14 @@ export function useRingCarousel() {
     let tx = 0;
     let ty = 0;
     let swipeAcc = 0;
-    let lastSwipeStep = 0;
+    let swiped = false;
     const onTouchStart = (e: TouchEvent) => {
       touching = inRing() && e.touches.length === 1;
       if (!touching) return;
       tx = e.touches[0].clientX;
       ty = e.touches[0].clientY;
       swipeAcc = 0;
+      swiped = false;
     };
     const onTouchMove = (e: TouchEvent) => {
       if (!touching || !inRing()) return;
@@ -83,10 +95,9 @@ export function useRingCarousel() {
       const d = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
       if (Math.sign(d) !== Math.sign(swipeAcc)) swipeAcc = 0;
       swipeAcc += d;
-      const now = performance.now();
-      if (Math.abs(swipeAcc) >= SWIPE_STEP && now - lastSwipeStep >= SWIPE_COOLDOWN_MS) {
+      if (!swiped && Math.abs(swipeAcc) >= SWIPE_STEP) {
         useStore.getState().turnRing(swipeAcc > 0 ? 1 : -1);
-        lastSwipeStep = now;
+        swiped = true;
         swipeAcc = 0;
       }
     };
