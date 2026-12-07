@@ -121,6 +121,7 @@ npm start          # http://localhost:3000
 | `npm run build` | Create an optimised production build |
 | `npm start` | Serve the production build |
 | `npm run typecheck` | Type-check the whole project (`tsc --noEmit`) |
+| `npm run images` | Make the smaller copies and versions of new or changed pictures (see [Service pages](#service-pages)) |
 | `npm run shoot -- --name <run>` | Capture screenshots of the journey into `.shots/<run>/` (see [Quality assurance](#quality-assurance)) |
 
 ## Architecture
@@ -214,7 +215,7 @@ Anything left empty stays off the site.
 
 | Asset | Location | Notes |
 |---|---|---|
-| Logo | `public/brand/` | Cropped from `logo-01.png`. Particles are sampled from `mark-1024.png`. |
+| Logo | `public/brand/` | Cropped from `logo-01.png`. Particles are sampled from `mark-1024.webp`. |
 | 3D logo shapes | `public/brand/mark-shapes.json` | Traced from the PNG with `node scripts/trace-logo.mjs`. Re-run it if the mark changes; an SVG can replace the file in the same format. |
 | Wordmark | `public/brand/wordmark-*.svg` | Traced from the original lettering with `node scripts/trace-wordmark.mjs` |
 | Social platforms | `lib/content.ts`, `lib/icons.ts` | Brand marks come from `simple-icons`, imported by name so only the icons in use are bundled |
@@ -258,6 +259,8 @@ CPU slowdown. The full report is in **[`docs/PERFORMANCE.md`](docs/PERFORMANCE.m
 
 - **JavaScript:** 564 KB compressed in total. The 3D chunk is lazy-loaded in parallel with hydration.
 - **Memory:** geometry, texture and heap counts are identical after 1 and after 6 ring ↔ service round trips.
+- **Pictures:** each comes in the width the screen needs and is cached for a year. A profile page downloads 590 KB
+  of pictures on a phone and 460 KB on a computer (1,050 KB before); the logo gallery 110–140 KB (310 KB before).
 
 ## Quality assurance
 
@@ -351,3 +354,7 @@ is its page address.
   `lib/work.ts`.
 - **Websites** are framed live; one that refuses framing (`embed: false`) is shown as scrollable screenshots.
   Capture them with `node scripts/site-shots.mjs <name> <url>` (re-run when the site changes).
+- **Pictures** under `public/work/` are WebP. After adding or replacing any, run `npm run images` (it also runs
+  before every build): it writes smaller copies (`<name>.w<width>.webp`) and records each picture's size, version
+  and main colour in `lib/images.json`. Pages show them through `components/ui/Img.tsx`, so a phone downloads the
+  copy its screen needs, and the versioned URLs are cached by browsers for a year.

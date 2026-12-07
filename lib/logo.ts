@@ -1,5 +1,5 @@
 /**
- * Geometry of the Transition mark, measured from /public/brand/mark-1024.png (1024×614, white on transparent).
+ * Geometry of the Transition mark, measured from /public/brand/mark-1024.webp (1024×614, white on transparent).
  * u runs left → right, v top → bottom (image space). World: the mark is centred at the origin facing +z.
  */
 import { LOGO } from './timeline';
@@ -52,11 +52,11 @@ export const LOGO3D = {
   sweepPeriod: 7,
 } as const;
 
-export const MARK_IMAGE = { src: '/brand/mark-1024.png', width: 1024, height: 614 } as const;
+export const MARK_IMAGE = { src: '/brand/mark-1024.webp', width: 1024, height: 614 } as const;
 
 /**
  * The wordmark under the formed logo, in the logo's own lettering (traced from the client's artwork by
- * scripts/trace-wordmark.mjs) and laid out like the original lockup (measured from logo-1024.png):
+ * scripts/trace-wordmark.mjs) and laid out like the original lockup (measured from logo-1024.webp):
  * "TRANSITION" spans the mark's full width, centred, `markGap` × that width below it; "ADVERTISING AGENCY" is
  * `subWidth` as wide, centred, `subGap` below. All ratios are of the mark's on-screen width.
  */

@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/images.mjs",
     "build": "next build",
+    "images": "node scripts/images.mjs",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "shoot": "node scripts/shoot.mjs",

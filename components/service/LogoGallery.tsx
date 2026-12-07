@@ -8,6 +8,7 @@ import { sectionPath } from '@/lib/routes';
 import { useStore } from '@/lib/store';
 import { useLocale } from '@/lib/useLocale';
 import { BRANDS, BRAND_TILES } from '@/lib/work';
+import Img from '../ui/Img';
 import { whenStarted } from './ServiceShell';
 
 gsap.registerPlugin(useGSAP);
@@ -45,8 +46,8 @@ export default function LogoGallery() {
           <Link href={sectionPath(locale, 'branding', brand.id)} className="logo-tile">
             {/* Each logo on its own ground, like an app icon. */}
             <span className="logo-tile__face logo-tile__face--brand" style={{ '--face': brand.ground } as React.CSSProperties}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={brand.icon} alt="" />
+              {/* 70% of a tile face, about 125px on a computer. */}
+              <Img src={brand.icon} sizes="(min-width: 768px) 125px, 20vw" fetchPriority="high" />
             </span>
             <span className="logo-tile__name">
               <bdi>{brand.name[locale]}</bdi>

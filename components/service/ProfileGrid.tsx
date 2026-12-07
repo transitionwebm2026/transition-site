@@ -46,7 +46,8 @@ export default function ProfileGrid({ profiles, category }: { profiles: readonly
             <span aria-hidden="true" className="badge__slot" />
             <span className="badge__portrait">
               <span className="badge__photo">
-                <Portrait src={p.photo} alt="" />
+                {/* .badge__portrait is at most 6.5rem wide. */}
+                <Portrait src={p.photo} alt="" sizes="104px" />
               </span>
             </span>
             <span className="display-wide badge__name">{p.name[locale]}</span>

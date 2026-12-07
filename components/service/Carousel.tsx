@@ -45,7 +45,11 @@ export default function Carousel({
   hold?: boolean;
   /** Brings this item to the front (a new object each time), e.g. the one last seen large. */
   show?: { index: number };
-  children: (i: number, state: { active: boolean; near: boolean; playing: boolean; next: () => void }) => ReactNode;
+  /**
+   * `near`: the front item or one beside it, while the carousel is on screen. `around`: the same, on screen or not
+   * (what is worth showing a still of before it is scrolled to).
+   */
+  children: (i: number, state: { active: boolean; near: boolean; around: boolean; playing: boolean; next: () => void }) => ReactNode;
 }) {
   const { t } = useLocale();
   const reduced = useStore((s) => s.reducedMotion);
@@ -119,7 +123,13 @@ export default function Carousel({
                   else if (onOpen && !(e.target as HTMLElement).closest('button')) onOpen(i, e.currentTarget);
                 }}
               >
-                {children(i, { active: active && seen, near: Math.abs(d) <= 1 && seen, playing: auto && !hold, next: () => turn(1) })}
+                {children(i, {
+                  active: active && seen,
+                  near: Math.abs(d) <= 1 && seen,
+                  around: Math.abs(d) <= 1,
+                  playing: auto && !hold,
+                  next: () => turn(1),
+                })}
                 {active && onOpen && (
                   <button
                     type="button"

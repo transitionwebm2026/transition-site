@@ -7,7 +7,8 @@
  * - Websites (real ones): `url` is shown live inside the device. A site that refuses to be framed (X-Frame-Options /
  *   frame-ancestors) needs `embed: false`; its screenshots are shown instead. Every site has screenshots under `shots`:
  *   node scripts/site-shots.mjs <shots> <url>.
- * - Social profiles (the doctors / clients): `photo` and `designs` are image paths under /public (e.g. /work/a.jpg),
+ * - Pictures are WebP under /public/work; after adding or replacing one, run `npm run images` (lib/img.ts).
+ * - Social profiles (the doctors / clients): `photo` and `designs` are image paths under /public (e.g. /work/a.webp),
  *   `url` links to the page. Each has its own page: /services/social-media/<category>/<id>.
  * - Videos: all portrait (9:16). `src` is an mp4 under /public/work/<client> (re-encoded to H.264 720p; the raw files
  *   stay in their own folder, kept out of git) or a full URL; `poster` is its still image. Each has its own page, to send to someone: /services/media-production/<category>/<id>.

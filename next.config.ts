@@ -18,7 +18,9 @@ const nextConfig: NextConfig = {
     return [
       { source: '/brand/:path*', headers: immutable },
       { source: '/gpu-benchmarks/:path*', headers: immutable },
-      { source: '/work/sites/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }] },
+      // Pictures are linked with their version (?v=, lib/img.ts): a new picture gets a new URL, so the old one can be
+      // kept for good. Videos and anything linked without it keep the default (checked on every visit).
+      { source: '/work/:path*', has: [{ type: 'query', key: 'v' }], headers: immutable },
     ];
   },
 };

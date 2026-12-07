@@ -9,6 +9,7 @@ import shotSizes from '@/lib/siteShots.json';
 import { useStore } from '@/lib/store';
 import { useLocale } from '@/lib/useLocale';
 import type { Site } from '@/lib/work';
+import Img from '../ui/Img';
 import { whenStarted } from './ServiceShell';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -17,6 +18,9 @@ type Device = 'phone' | 'desktop';
 
 /** The widths a page is laid out at inside each device (CSS px). */
 const PAGE_WIDTH: Record<Device, number> = { phone: 390, desktop: 1280 };
+/** How wide the screen of each device shows: full size in the viewer, and as a thumbnail on the shelf. */
+const SCREEN_SIZES: Record<Device, string> = { phone: '(min-width: 768px) 390px, 90vw', desktop: '(min-width: 768px) 80vw, 100vw' };
+const THUMB_SIZES: Record<Device, string> = { phone: '120px', desktop: '340px' };
 
 /**
  * A phone or a browser window with the site inside. `live` frames the real site, over its first screen while it loads.
@@ -57,8 +61,7 @@ function DeviceView({ site, device, live }: { site: Site; device: Device; live: 
       <div ref={screen} className="device-screen">
         {framed ? (
           <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={cover} alt="" className="absolute inset-x-0 top-0 w-full" />
+            <Img src={cover} sizes={SCREEN_SIZES[device]} className="absolute inset-x-0 top-0 w-full" />
             <iframe
               key={device}
               src={site.proxy ? `/api/site-proxy?url=${encodeURIComponent(site.url)}` : site.url}
@@ -73,10 +76,10 @@ function DeviceView({ site, device, live }: { site: Site; device: Device; live: 
         ) : live ? (
           <div key={device} className="size-full overflow-y-auto overscroll-contain" data-lenis-prevent tabIndex={0}>
             {shotSizes[site.shots][device].map(([w, h], i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <Img
                 key={i}
                 src={`${image}-${i + 1}.webp`}
+                sizes={SCREEN_SIZES[device]}
                 alt={i === 0 ? site.name[locale] : ''}
                 width={w}
                 height={h}
@@ -86,8 +89,7 @@ function DeviceView({ site, device, live }: { site: Site; device: Device; live: 
             ))}
           </div>
         ) : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={cover} alt="" loading="lazy" className="w-full" />
+          <Img src={cover} sizes={THUMB_SIZES[device]} loading="lazy" className="w-full" />
         )}
       </div>
     </div>

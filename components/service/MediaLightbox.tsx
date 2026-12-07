@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
+import { asset, responsive } from '@/lib/img';
 import { getLenis } from '@/lib/scroll';
 import { useStore } from '@/lib/store';
 import { useLocale } from '@/lib/useLocale';
 import type { Video } from '@/lib/work';
+import Img from '../ui/Img';
 
 export type LightboxItem = { kind: 'image'; src: string; alt: string } | { kind: 'video'; video: Video };
 
@@ -16,6 +18,8 @@ export type LightboxOpen = {
   from: DOMRect | null;
   /** A video picks up where the small one was. */
   startAt?: number;
+  /** The picture the page already showed (its URL), held under the large one until that arrives. */
+  still?: string;
 };
 
 const Icon = ({ path, className = 'size-5' }: { path: string; className?: string }) => (
@@ -58,6 +62,8 @@ export default function MediaLightbox({
   const step = useRef(0);
   const count = items.length;
   const reduced = () => useStore.getState().reducedMotion;
+  /** How wide an image shows: .lightbox__frame's width in globals.css. */
+  const sizes = `(min-width: 768px) calc((100vh - 8rem) * ${ratio}), calc(100vw - 2rem)`;
 
   /** The transform that puts the frame over `rect` (same ratio, so one scale). */
   const over = (rect: DOMRect) => {
@@ -124,6 +130,22 @@ export default function MediaLightbox({
     gsap.fromTo(media.current, { autoAlpha: 0, x: step.current * 60 }, { autoAlpha: 1, x: 0, duration: 0.55, ease: 'expo.out' });
   }, [at]);
 
+  // The pictures either side start loading, so the arrows show them at once.
+  useEffect(() => {
+    if (count < 2) return;
+    for (const d of [1, -1]) {
+      const next = items[(at + d + count) % count];
+      if (next.kind !== 'image') continue;
+      const r = responsive(next.src);
+      const img = new Image();
+      if (r.srcSet) {
+        img.sizes = sizes;
+        img.srcset = r.srcSet;
+      }
+      img.src = r.src;
+    }
+  }, [at, count, items, sizes]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') go(1);
@@ -166,15 +188,27 @@ export default function MediaLightbox({
           }}
           onPointerCancel={() => (press.current = null)}
         >
-          <div ref={media} className="size-full">
+          <div
+            ref={media}
+            className="size-full bg-contain bg-center bg-no-repeat"
+            style={item.kind === 'image' && at === open.index && open.still ? { backgroundImage: `url("${open.still}")` } : undefined}
+          >
             {item.kind === 'image' ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={item.src} alt={item.alt} draggable={false} className="size-full object-contain" />
+              // No colour fill while it loads: the still underneath shows through instead.
+              <Img
+                key={item.src}
+                src={item.src}
+                sizes={sizes}
+                alt={item.alt}
+                draggable={false}
+                className="size-full object-contain"
+                style={{ backgroundColor: 'transparent' }}
+              />
             ) : (
               <video
                 key={item.video.id}
                 src={item.video.src}
-                poster={item.video.poster}
+                poster={asset(item.video.poster)}
                 controls
                 playsInline
                 className="size-full bg-black object-contain"

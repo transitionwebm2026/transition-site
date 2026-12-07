@@ -19,6 +19,6 @@ const sky = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
   ${stars}
 </svg>`;
 
-const logo = await sharp('public/brand/logo-1024.png').resize({ height: 430 }).png().toBuffer();
+const logo = await sharp('public/brand/logo-1024.webp').resize({ height: 430 }).png().toBuffer();
 await sharp(Buffer.from(sky)).composite([{ input: logo, gravity: 'centre' }]).png({ compressionLevel: 9, palette: true, quality: 90 }).toFile('public/og.png');
 console.log('public/og.png');

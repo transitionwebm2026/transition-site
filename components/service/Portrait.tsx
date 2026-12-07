@@ -1,8 +1,8 @@
-/** A profile's photo; until there is one, a silhouette. */
-export default function Portrait({ src, alt }: { src?: string; alt: string }) {
-  if (src)
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt={alt} className="size-full object-cover" />;
+import Img from '../ui/Img';
+
+/** A profile's photo; until there is one, a silhouette. `sizes`: how wide it shows. */
+export default function Portrait({ src, alt, sizes, priority = false }: { src?: string; alt: string; sizes: string; priority?: boolean }) {
+  if (src) return <Img src={src} alt={alt} sizes={sizes} fetchPriority={priority ? 'high' : undefined} className="size-full object-cover" />;
   return (
     <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet" className="portrait-empty">
       <circle cx="50" cy="38" r="19" />

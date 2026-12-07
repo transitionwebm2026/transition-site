@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { asset } from '@/lib/img';
 import { useLocale } from '@/lib/useLocale';
 import type { Video } from '@/lib/work';
 
 /**
- * One portrait video, filling its frame. It plays (muted) while `active`; `near` ones are loaded ahead.
+ * One portrait video, filling its frame. It plays (muted) while `active`; `near` ones are loaded ahead. Only `still`
+ * ones (by default the near ones) show their still: screens further away are hidden, and theirs can wait.
  * `onEnded` (instead of looping) lets a carousel move on to the next.
  */
 export default function VideoPlayer({
@@ -13,12 +15,14 @@ export default function VideoPlayer({
   index,
   active,
   near = active,
+  still = near,
   onEnded,
 }: {
   video: Video;
   index: number;
   active: boolean;
   near?: boolean;
+  still?: boolean;
   onEnded?: () => void;
 }) {
   const { locale, t } = useLocale();
@@ -52,7 +56,7 @@ export default function VideoPlayer({
       <video
         ref={player}
         src={near ? video.src : undefined}
-        poster={video.poster}
+        poster={still ? asset(video.poster) : undefined}
         muted={muted}
         loop={!onEnded}
         onEnded={onEnded}

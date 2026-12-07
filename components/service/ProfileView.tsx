@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { sectionPath } from '@/lib/routes';
 import { useLocale } from '@/lib/useLocale';
 import { PROFILES, type Category } from '@/lib/work';
+import Img from '../ui/Img';
 import CallToAction from './CallToAction';
 import Carousel from './Carousel';
 import MediaLightbox, { type LightboxOpen } from './MediaLightbox';
@@ -14,6 +15,10 @@ import VideoPlayer from './VideoPlayer';
 
 /** Tiles shown while a profile has no designs yet. PLACEHOLDER. */
 const EMPTY_DESIGNS = 5;
+
+/** How wide the pictures show (globals.css: .profile__photo, and .carousel__item in the wider column). */
+const PHOTO_SIZES = '(min-width: 1200px) 480px, (min-width: 768px) 40vw, 100vw';
+const DESIGN_SIZES = '(min-width: 1440px) 400px, (min-width: 768px) 28vw, calc((100vw - 3.4rem) * 0.64)';
 
 /**
  * One doctor / client. The first screen is two columns of equal height: the photo with a few words under it, and
@@ -44,7 +49,7 @@ export default function ProfileView({ index, category, id }: { index: number; ca
           <div className="profile__grid">
             <article className="profile__card">
               <div className="profile__photo">
-                <Portrait src={profile.photo} alt={name} />
+                <Portrait src={profile.photo} alt={name} sizes={PHOTO_SIZES} priority />
               </div>
               <div className="profile__words">
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -68,12 +73,23 @@ export default function ProfileView({ index, category, id }: { index: number; ca
                 ratio={designRatio}
                 hold={open !== null}
                 show={shown?.list === 'designs' ? shown : undefined}
-                onOpen={designItems.length ? (index, el) => setOpen({ list: 'designs', index, from: el.getBoundingClientRect() }) : undefined}
+                onOpen={
+                  designItems.length
+                    ? (index, el) =>
+                        setOpen({ list: 'designs', index, from: el.getBoundingClientRect(), still: el.querySelector('img')?.currentSrc })
+                    : undefined
+                }
               >
                 {(i) =>
                   profile.designs[i] ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={profile.designs[i]} alt={`${t.design} ${i + 1} — ${name}`} draggable={false} loading="lazy" className="size-full object-cover" />
+                    <Img
+                      src={profile.designs[i]}
+                      sizes={DESIGN_SIZES}
+                      alt={`${t.design} ${i + 1} — ${name}`}
+                      draggable={false}
+                      loading={i === 0 ? 'eager' : 'lazy'}
+                      className="size-full object-cover"
+                    />
                   ) : (
                     <div className="design-empty" style={{ '--hue': `${(i * 53 + 200) % 360}` } as React.CSSProperties}>
                       {t.design} {i + 1}
@@ -96,8 +112,15 @@ export default function ProfileView({ index, category, id }: { index: number; ca
                     : undefined
                 }
               >
-                {(i, { active, near, playing, next }) => (
-                  <VideoPlayer video={profile.videos[i]} index={i} active={active && !open} near={near} onEnded={playing ? next : undefined} />
+                {(i, { active, near, around, playing, next }) => (
+                  <VideoPlayer
+                    video={profile.videos[i]}
+                    index={i}
+                    active={active && !open}
+                    near={near}
+                    still={around}
+                    onEnded={playing ? next : undefined}
+                  />
                 )}
               </Carousel>
             </div>

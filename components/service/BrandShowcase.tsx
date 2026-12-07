@@ -8,6 +8,7 @@ import { getLenis } from '@/lib/scroll';
 import { useStore } from '@/lib/store';
 import { useLocale } from '@/lib/useLocale';
 import type { Brand } from '@/lib/work';
+import Img from '../ui/Img';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -18,6 +19,12 @@ const DOCK = [0.08, 0.72] as const;
 const TURN = [0.76, 0.94] as const;
 /** The exploded view: tilt and twist (deg) and the gap between plates (share of the logo's width). */
 const VIEW = { tilt: 58, twist: -38, gap: 0.2 };
+
+/** How wide the layers show: .stack is at most 34rem, and the finished card grows up to 1.7× (`grow`). */
+const LAYER_SIZES = '(min-width: 1536px) 925px, (min-width: 768px) 60vw, 80vw';
+/** The lettering in its panel, and the logo on the mockups. */
+const SPECIMEN_SIZES = '(min-width: 640px) 400px, 85vw';
+const MOCKUP_SIZES = '(min-width: 640px) 220px, 55vw';
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (t: number) => t * t * (3 - 2 * t);
@@ -115,8 +122,7 @@ function LayerStage({ brand, heading }: { brand: Brand; heading: ReactNode }) {
       <div aria-hidden="true" className="stack-ground" />
       {brand.layers.map((l, i) => (
         <div key={l.src} className="stack-plate" style={{ '--glow': l.glow } as React.CSSProperties}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={l.src} alt="" />
+          <Img src={l.src} sizes={LAYER_SIZES} fetchPriority="high" />
         </div>
       ))}
     </div>
@@ -207,9 +213,8 @@ function Identity({ brand }: { brand: Brand }) {
   );
 
   const label = 'font-mono text-[11px] tracking-[0.35em] text-muted uppercase';
-  const img = (src: string, className: string) => (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="" loading="lazy" className={`object-contain ${className}`} />
+  const img = (src: string, className: string, sizes = MOCKUP_SIZES) => (
+    <Img src={src} sizes={sizes} loading="lazy" className={`object-contain ${className}`} />
   );
 
   return (
@@ -235,7 +240,7 @@ function Identity({ brand }: { brand: Brand }) {
           {brand.type.map((f) => (
             <li key={f.specimen} data-item className="holo-panel flex flex-col overflow-hidden">
               <span className="specimen" style={{ background: ground }}>
-                {img(f.specimen, 'max-h-full max-w-full')}
+                {img(f.specimen, 'max-h-full max-w-full', SPECIMEN_SIZES)}
               </span>
               <span className="p-5">
                 <span className="block">{f.style[locale]}</span>

@@ -1,57 +1,14 @@
-// Shared PNG → vector tracing for the brand artwork (scripts/trace-logo.mjs, scripts/trace-wordmark.mjs).
+// Shared picture → vector tracing for the brand artwork (scripts/trace-logo.mjs, scripts/trace-wordmark.mjs).
 // Marching squares on the alpha channel (sub-pixel, anti-aliased edges) → closed loops → Douglas–Peucker →
 // nesting (outer shapes + holes).
-import { inflateSync } from 'node:zlib';
 
 const ISO = 128;
 
-/* ---------- Minimal PNG decoder (8-bit RGBA / RGB / grey+alpha, non-interlaced) ---------- */
-export function decodePng(buf) {
-  let p = 8;
-  let width = 0, height = 0, colorType = 0, bitDepth = 0, interlace = 0;
-  const idat = [];
-  while (p < buf.length) {
-    const len = buf.readUInt32BE(p);
-    const type = buf.toString('ascii', p + 4, p + 8);
-    const data = buf.subarray(p + 8, p + 8 + len);
-    if (type === 'IHDR') {
-      width = data.readUInt32BE(0);
-      height = data.readUInt32BE(4);
-      bitDepth = data[8];
-      colorType = data[9];
-      interlace = data[12];
-    } else if (type === 'IDAT') idat.push(data);
-    else if (type === 'IEND') break;
-    p += 12 + len;
-  }
-  if (bitDepth !== 8 || interlace !== 0) throw new Error('Only 8-bit non-interlaced PNGs are supported');
-  const channels = { 6: 4, 2: 3, 4: 2, 0: 1 }[colorType];
-  const raw = inflateSync(Buffer.concat(idat));
-  const stride = width * channels;
-  const out = Buffer.alloc(height * stride);
-  for (let y = 0; y < height; y++) {
-    const f = raw[y * (stride + 1)];
-    const row = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
-    for (let x = 0; x < stride; x++) {
-      const a = x >= channels ? out[y * stride + x - channels] : 0;
-      const b = y > 0 ? out[(y - 1) * stride + x] : 0;
-      const c = x >= channels && y > 0 ? out[(y - 1) * stride + x - channels] : 0;
-      let v = row[x];
-      if (f === 1) v += a;
-      else if (f === 2) v += b;
-      else if (f === 3) v += (a + b) >> 1;
-      else if (f === 4) {
-        const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c);
-        v += pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
-      }
-      out[y * stride + x] = v & 255;
-    }
-  }
-  const alpha = new Uint8Array(width * height);
-  for (let i = 0; i < width * height; i++) {
-    alpha[i] = channels === 4 ? out[i * 4 + 3] : channels === 2 ? out[i * 2 + 1] : out[i * channels];
-  }
-  return { width, height, alpha };
+/* ---------- The alpha channel of a picture (WebP, PNG…) ---------- */
+export async function readAlpha(file) {
+  const sharp = (await import('sharp')).default;
+  const { data, info } = await sharp(file).ensureAlpha().extractChannel(3).raw().toBuffer({ resolveWithObject: true });
+  return { width: info.width, height: info.height, alpha: new Uint8Array(data) };
 }
 
 /* ---------- Marching squares → closed loops ---------- */

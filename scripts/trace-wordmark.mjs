@@ -1,15 +1,15 @@
-// Traces the original wordmark (cropped from the client's logo, public/brand/wordmark-1600.png) into two SVGs —
+// Traces the original wordmark (cropped from the client's logo, public/brand/wordmark-1600.webp) into two SVGs —
 // "TRANSITION" and "ADVERTISING AGENCY" — so the site shows the logo's own lettering, crisp at any size, instead of
 // a look-alike font. Prints their proportions (the layout constants in lib/logo.ts WORDMARK).
 // Usage: node scripts/trace-wordmark.mjs
-import { readFileSync, writeFileSync } from 'node:fs';
-import { area, decodePng, nest, simplifyClosed, trace } from './lib/trace.mjs';
+import { writeFileSync } from 'node:fs';
+import { area, readAlpha, nest, simplifyClosed, trace } from './lib/trace.mjs';
 
-const input = 'public/brand/wordmark-1600.png';
+const input = 'public/brand/wordmark-1600.webp';
 const EPSILON = 0.3;
 const FILL = '#F4ECE1'; // ink
 
-const img = decodePng(readFileSync(input));
+const img = await readAlpha(input);
 
 // The two lines are separated by the empty band of rows between them.
 const rowHasInk = Array.from({ length: img.height }, (_, y) => {
