@@ -54,7 +54,7 @@ export default function VideoReel({ videos, category, heading }: { videos: reado
   const pathOf = (v: Video) => itemPath(locale, 'media-production', category, v.id);
   /** The video's own page, and its link to send. */
   const links = (v: Video) => (
-    <div className="flex items-center justify-center gap-2">
+    <div className="reel-actions flex items-center justify-center gap-2">
       <ShareButton path={pathOf(v)} title={v.title[locale]} />
       <Link href={pathOf(v)} className="chip">
         {t.openVideo}
@@ -105,8 +105,9 @@ export default function VideoReel({ videos, category, heading }: { videos: reado
 
   return (
     <div ref={root} className="relative" style={{ height: `${100 + (videos.length - 1) * STEP_VH}svh` }}>
-      <div className="sticky top-0 flex h-svh flex-col overflow-hidden pt-[var(--header-h)] pb-[7.5rem] md:pb-4">
-        {heading}
+      {/* Phones: the video takes the screen under the header, with only its two links under it (globals.css). */}
+      <div className="reel-stage sticky top-0 flex h-svh flex-col overflow-hidden pt-[var(--header-h)] md:pb-4">
+        <div className="max-md:sr-only">{heading}</div>
         <div className="relative min-h-0 flex-1 [perspective:1200px] [transform-style:preserve-3d]">
           {videos.map((v, i) => (
             <div key={i} data-i={i} className="reel-slot">
@@ -114,15 +115,15 @@ export default function VideoReel({ videos, category, heading }: { videos: reado
             </div>
           ))}
         </div>
-        <div className="reel-info relative z-[200] mt-3 flex flex-col items-center gap-2 text-center max-md:pl-24">
-          <p key={active} className="rise-in display-wide text-base font-semibold uppercase">
+        <div className="reel-info relative z-[200] mt-3 flex flex-col items-center gap-2 text-center">
+          <p key={active} className="rise-in display-wide text-base font-semibold uppercase max-md:sr-only">
             {videos[active].title[locale]}
           </p>
           {links(videos[active])}
-          <p dir="ltr" className="font-mono text-[11px] tracking-[0.3em] text-muted">
+          <p dir="ltr" className="font-mono text-[11px] tracking-[0.3em] text-muted max-md:hidden">
             <span className="text-amber">{pad(active + 1)}</span> / {pad(videos.length)}
           </p>
-          {active < videos.length - 1 && <p className="text-xs text-ink/60">{t.scrollForMore}</p>}
+          {active < videos.length - 1 && <p className="text-xs text-ink/60 max-md:hidden">{t.scrollForMore}</p>}
         </div>
       </div>
     </div>

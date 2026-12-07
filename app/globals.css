@@ -593,6 +593,51 @@ html[lang='ar'] * {
   }
 }
 
+/*
+ * Phones: the video takes the screen from the header down to the contact buttons (bottom left, two stacked, 4.625rem
+ * tall, clamp(1.25rem, 5vh, 3rem) up: components/ui/ContactButtons.tsx). Its two links stack beside them, as tall as
+ * they are, clear of the back-to-top button on the right (2.75rem, components/ui/BackToTop.tsx).
+ */
+@media (max-width: 767px) {
+  .reel-stage {
+    --contact-bottom: clamp(1.25rem, 5vh, 3rem);
+    --contact-h: 4.625rem;
+    padding-bottom: calc(var(--contact-bottom) + var(--contact-h) + 0.5rem);
+  }
+
+  .reel-slot {
+    padding: 0.25rem 0.75rem;
+  }
+
+  .reel-stage .reel-slot .reel-screen {
+    width: min(100cqw, 100cqh * 9 / 16, 26rem);
+  }
+
+  .reel-info {
+    position: absolute;
+    bottom: var(--contact-bottom);
+    left: 6rem;
+    right: calc(clamp(1rem, 5vw, 5rem) + 3.25rem);
+    height: var(--contact-h);
+    margin: 0;
+    justify-content: center;
+  }
+
+  .reel-actions {
+    flex-direction: column;
+    gap: 0.375rem;
+    width: 100%;
+  }
+
+  .reel-actions > * {
+    flex: 1;
+    width: 100%;
+    justify-content: center;
+    padding-block: 0;
+    font-size: 0.8rem;
+  }
+}
+
 /* Every video is portrait. */
 .reel-slot .reel-screen,
 .video-page__stage .reel-screen {
