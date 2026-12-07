@@ -18,6 +18,11 @@ export async function prebuild<T>(key: string, steps: () => Generator<unknown, T
   if (!cache.has(key)) cache.set(key, await runSliced(steps()));
 }
 
+/** The same cache, filled with a result built elsewhere (a worker). */
+export function store<T>(key: string, value: T) {
+  if (!cache.has(key)) cache.set(key, value);
+}
+
 export function releaseBuild(key: string) {
   cache.delete(key);
 }

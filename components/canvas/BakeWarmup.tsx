@@ -18,6 +18,7 @@ import { createCloudBakeMaterial } from './materials/cloudMaterial';
 import { createEarthBakeMaterial } from './materials/earthBakeMaterial';
 import { createSkyBakeMaterial } from './materials/skyMaterial';
 import { timed } from './utils/profile';
+import { prepare } from './utils/prepared';
 
 /**
  * Compiles the programs of the one-off bakes (sky, nebula clouds, Earth) in parallel, off the main thread
@@ -62,9 +63,15 @@ async function warmBakes(gl: WebGLRenderer) {
   };
 }
 
+const KEYS = ['bake-warmup'];
+
+/** Starts the compile as soon as the canvas exists (see utils/prepared.ts); settles when the programs are ready. */
+export const prepareBakes = (gl: WebGLRenderer) => prepare(() => warmBakes(gl), KEYS);
+
+/** Mounted once prepareBakes has settled: keeps the programs alive until every bake has used them (`done`). */
 export default function BakeWarmup({ done }: { done: boolean }) {
   const gl = useThree((s) => s.gl);
-  const release = suspend(() => warmBakes(gl), ['bake-warmup']);
+  const release = suspend(() => warmBakes(gl), KEYS);
   // `done`: every stage has mounted, i.e. the bakes have used the programs.
   useEffect(() => {
     if (done) release();

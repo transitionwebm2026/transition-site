@@ -38,6 +38,11 @@ type State = {
   serviceIndex: number;
   /** Hologram under the pointer (−1 = none). */
   hovered: number;
+  /**
+   * Frames per second the scene draws at while it is only a darkened backdrop behind a page (the service pages), or 0
+   * for every frame (the journey). The page above scrolls, plays video and animates on a GPU left mostly free.
+   */
+  backdrop: number;
 
   /* Sound (UI state; the engine in lib/audio follows it) */
   soundOn: boolean;
@@ -95,6 +100,12 @@ type Actions = {
 
 export const DPR_BY_TIER: Record<Tier, number> = { 0: 1, 1: 1, 2: 1.5, 3: 2 };
 
+/**
+ * Frame rate of the scene behind service pages (`backdrop`): a service's own page keeps its hologram turning smoothly,
+ * the pages under it (profiles, videos, logos, sites) are mostly covered. Those also draw at a pixel ratio of 1.
+ */
+export const BACKDROP_FPS = { service: 30, deep: 15 } as const;
+
 export const useStore = create<State & Actions>()((set, get) => ({
   progress: 0,
   phase: 'space',
@@ -105,6 +116,7 @@ export const useStore = create<State & Actions>()((set, get) => ({
   mode: 'journey',
   serviceIndex: 0,
   hovered: -1,
+  backdrop: 0,
 
   soundOn: false,
 

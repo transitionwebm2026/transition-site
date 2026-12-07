@@ -5,7 +5,7 @@ import { useEffect, type ReactNode } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { homePath } from '@/lib/i18n';
 import { getLenis } from '@/lib/scroll';
-import { useStore } from '@/lib/store';
+import { BACKDROP_FPS, useStore } from '@/lib/store';
 import { RING } from '@/lib/timeline';
 import { homeEntry } from '@/lib/transition';
 import { useLocale } from '@/lib/useLocale';
@@ -48,6 +48,14 @@ export default function ServiceShell({ index, back, children }: { index: number;
     getLenis()?.scrollTo(0, { immediate: true, force: true });
     requestAnimationFrame(() => ScrollTrigger.refresh());
   }, [index]);
+
+  // Behind a service page the scene is a darkened backdrop (a 72–90 % overlay): it draws fewer frames, fewest behind
+  // the pages deeper down (profiles, videos, logos, sites), so their scrolling, video and carousels get the GPU.
+  const deep = Boolean(back);
+  useEffect(() => {
+    useStore.setState({ backdrop: deep ? BACKDROP_FPS.deep : BACKDROP_FPS.service });
+    return () => useStore.setState({ backdrop: 0 });
+  }, [deep]);
 
   return (
     <>

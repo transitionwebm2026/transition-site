@@ -3,6 +3,7 @@ import { suspend } from 'suspend-react';
 import { getContent, type Service } from '@/lib/content';
 import { currentLocale, type Locale } from '@/lib/i18n';
 import { slicer } from '../utils/slice';
+import { prepare } from '../utils/prepared';
 
 const W = 1024;
 const H = 256;
@@ -76,8 +77,15 @@ async function buildTitleTextures(services: readonly Service[], locale: Locale):
   return textures;
 }
 
-/** Suspends until fonts are ready and the textures are drawn (counts toward the preloader via Suspense). */
+const build = (_key: string, locale: Locale) => buildTitleTextures(getContent(locale).services, locale);
+
+/** Suspends until fonts are ready and the textures are drawn. */
 export function useTitleTextures(): Texture[] {
-  const locale = currentLocale();
-  return suspend(() => buildTitleTextures(getContent(locale).services, locale), ['ring-titles', locale]);
+  return suspend(build, ['ring-titles', currentLocale()]);
 }
+
+/** Draws the panels ahead of the ring mounting (see utils/prepared.ts). */
+export const prepareTitleTextures = () => {
+  const locale = currentLocale();
+  return prepare(() => build('ring-titles', locale), ['ring-titles', locale]);
+};

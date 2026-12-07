@@ -9,6 +9,8 @@ import { detectTier, resetTierAfterCrash } from './detectTier';
 import NebulaBackdrop from '../static/NebulaBackdrop';
 
 // Imported (fetched and run) only once the entrance is over: it is the heaviest thing on the site.
+// Not from this module's top level: it would then download alongside the page's own code, and on a slow network that
+// delays hydration (and the shutter opening) by as long as the scene's code takes to arrive.
 const loadScene = () => import('./Scene');
 const Scene = dynamic(loadScene, { ssr: false });
 

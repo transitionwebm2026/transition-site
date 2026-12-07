@@ -98,3 +98,34 @@ thread; while sound is off (or the tab hidden) the AudioContext is suspended and
    on load and worse on sustained GPU heat.
 3. If the slow-4G preloader time matters for the audience, the next step is splitting the ring (scene 4) into a
    second lazy chunk loaded after the preloader hands over.
+
+## Addendum — load pipeline and service-page backdrop, 2026-12-07
+
+Measured A/B on the production build: the previous commit and this one served side by side, loads alternating
+between them, median of 3 (same laptop, Intel UHD; the machine was busier than in the sections above, so absolute
+numbers are higher than theirs; compare the two columns).
+
+| Scene ready (first frames drawn) | Before | After | |
+|---|---|---|---|
+| Desktop, no throttling | 4.27 s | **3.43 s** | −20 % |
+| Mobile 390 px, CPU ×4 | 5.05 s | **4.24 s** | −16 % |
+| Mobile, slow 4G + CPU ×4 | 10.1 s | 12.1 s | run-to-run spread 7.4–14.4 s on both: no difference measurable |
+
+Per part on desktop (`node scripts/vitals.mjs --profile`): logo 312 → 41 ms, logo particles 310 → 72 ms, ring
+321 → 76 ms; Moon ground on mobile CPU ×4 ~800 → 26 ms of main thread.
+
+| Cause | Fix |
+|---|---|
+| React 19 holds a resolved Suspense boundary back ~300 ms: each part that suspended at load (logo, particles, Moon, ring titles) cost that much however quick its work | their data is prepared ahead (`components/canvas/utils/prepared.ts`), so no part suspends |
+| Parts were built one after another, each waiting on its own fetch / font / build | all preparations start together when the shutter opens; a part mounts as soon as it is ready |
+| Every part waited for the bake programs to compile | CPU-only parts mount first while the GPU compiles; parts that bake come after |
+| All shaders compiled at the end | each part's programs start compiling as it mounts (`gl.compile`, parallel), the final wait finds most ready |
+| Moon ground + crater map built on the main thread (~0.8 s on a phone) | built in a Web Worker (`lib/moonWorker.ts`), started during the entrance; sliced main-thread build as fallback |
+
+**Service pages:** the scene behind them is a darkened backdrop (72–90 % overlay), but it drew every frame at full
+resolution. It now draws 30 fps behind a service's own page and 15 fps (pixel ratio 1) behind the pages under it
+(profiles, video reel, logos, sites), after 1.5 s at full rate for the camera to settle; the runtime tier monitor
+pauses meanwhile. Back on the journey it draws every frame again.
+
+Tried and reverted: fetching the scene's code from module top level (before hydration). On slow 4G it competes with
+the page's own JavaScript and delayed the shutter opening by ~2 s.

@@ -16,7 +16,8 @@ import {
   type Texture,
 } from 'three';
 import { DISC_LIGHT, EARTH, SUN, TERRAIN } from '@/lib/moon';
-import { detailSteps, terrainSteps } from '@/lib/moonTerrain';
+import { craterTexture, detailSteps, groundGeometry, terrainSteps } from '@/lib/moonTerrain';
+import type { MoonRequest, MoonResult } from '@/lib/moonWorker';
 import { useStore } from '@/lib/store';
 import { RING, RING_FOV, VISIBILITY, ringEye, ringLook, windowAlpha } from '@/lib/timeline';
 import { STEP } from '@/lib/ring';
@@ -31,8 +32,9 @@ import {
 } from '../shaders/moon';
 import { bake2D } from '../utils/bake';
 import { timed } from '../utils/profile';
-import { cachedBuild, prebuild, releaseBuild } from '../utils/buildCache';
+import { cachedBuild, prebuild, releaseBuild, store } from '../utils/buildCache';
 import { runNow } from '../utils/slice';
+import { prepare } from '../utils/prepared';
 import { ringState } from './ringState';
 
 const sunDir = new Vector3(...SUN.dir).normalize();
@@ -44,18 +46,71 @@ const terrainBuild = (segments: number) => ({
 });
 const cratersBuild = (size: number) => ({ key: `moon-craters-${size}`, steps: () => detailSteps(size) });
 
+/** Builds both in lib/moonWorker.ts, off the main thread. False if the worker cannot run. */
+function buildInWorker(segments: number, size: number, keys: [string, string]): Promise<boolean> {
+  return new Promise((resolve) => {
+    let worker: Worker;
+    try {
+      worker = new Worker(new URL('../../../lib/moonWorker.ts', import.meta.url), { type: 'module' });
+    } catch {
+      return resolve(false);
+    }
+    const done = (ok: boolean) => {
+      worker.terminate();
+      resolve(ok);
+    };
+    worker.onmessage = (e: MessageEvent<MoonResult>) => {
+      store(keys[0], groundGeometry(e.data));
+      store(keys[1], craterTexture(e.data.detail, size));
+      done(true);
+    };
+    worker.onerror = (e) => {
+      e.preventDefault();
+      done(false);
+    };
+    worker.postMessage({ segments, size } satisfies MoonRequest);
+  });
+}
+
+/** Resolves once the entrance shutter has opened (heavy main-thread work waits for it, so the opening stays smooth). */
+const whenEntered = () =>
+  new Promise<void>((resolve) => {
+    if (useStore.getState().entered) return resolve();
+    const unsub = useStore.subscribe((s) => {
+      if (s.entered) {
+        unsub();
+        resolve();
+      }
+    });
+  });
+
 /**
- * At load, suspends while the ground and its crater map are built a piece at a time (they would freeze a phone for
- * half a second each); Terrain then finds them in the cache. A later change of tier builds them at once.
+ * The ground and its crater map. In a worker, so it can start during the entrance and costs the page nothing; where
+ * that fails, a piece at a time on the main thread once the shutter is open (at once they would freeze a phone for
+ * half a second each).
+ */
+async function prebuildMoon() {
+  const tier = useStore.getState().tier;
+  const terrain = terrainBuild(TERRAIN.segments[tier]);
+  const craters = cratersBuild(TERRAIN.detail.size[tier]);
+  const off = typeof Worker !== 'undefined' && !useStore.getState().off.has('workers');
+  if (off && (await buildInWorker(TERRAIN.segments[tier], TERRAIN.detail.size[tier], [terrain.key, craters.key]))) return;
+  await whenEntered();
+  await prebuild(terrain.key, terrain.steps);
+  await prebuild(craters.key, craters.steps);
+}
+
+const PREBUILD = ['moon-prebuild'];
+
+/** Builds the ground ahead of the scene part mounting (see utils/prepared.ts). */
+export const prepareMoon = () => prepare(prebuildMoon, PREBUILD);
+
+/**
+ * At load, waits for the ground and its crater map (prepareMoon); Terrain then finds them in the cache. A later
+ * change of tier builds them at once.
  */
 export function MoonPrebuild() {
-  const tier = useStore.getState().tier;
-  suspend(async () => {
-    const terrain = terrainBuild(TERRAIN.segments[tier]);
-    const craters = cratersBuild(TERRAIN.detail.size[tier]);
-    await prebuild(terrain.key, terrain.steps);
-    await prebuild(craters.key, craters.steps);
-  }, ['moon-prebuild']);
+  suspend(prebuildMoon, PREBUILD);
   return null;
 }
 

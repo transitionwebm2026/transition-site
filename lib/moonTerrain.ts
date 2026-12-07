@@ -1,5 +1,6 @@
 import {
   BufferAttribute,
+  BufferGeometry,
   DataTexture,
   LinearFilter,
   LinearMipmapLinearFilter,
@@ -166,6 +167,11 @@ export function* detailSteps(N: number) {
       data[i + 3] = 255;
     }
   }
+  return craterTexture(data, N);
+}
+
+/** The crater map's texture, from its N×N RGBA pixels (built here or in lib/moonWorker.ts). */
+export function craterTexture(data: Uint8Array, N: number) {
   const t = new DataTexture(data, N, N, RGBAFormat);
   t.wrapS = t.wrapT = RepeatWrapping;
   t.minFilter = LinearMipmapLinearFilter;
@@ -174,4 +180,15 @@ export function* detailSteps(N: number) {
   t.anisotropy = 8;
   t.needsUpdate = true;
   return t;
+}
+
+/** The ground's geometry from the arrays lib/moonWorker.ts built (the same attributes as terrainSteps' result). */
+export function groundGeometry(a: { position: Float32Array; normal: Float32Array; uv: Float32Array; shade: Float32Array; index: Uint16Array | Uint32Array }) {
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(a.position, 3));
+  g.setAttribute('normal', new BufferAttribute(a.normal, 3));
+  g.setAttribute('uv', new BufferAttribute(a.uv, 2));
+  g.setAttribute('aShade', new BufferAttribute(a.shade, 1));
+  g.setIndex(new BufferAttribute(a.index, 1));
+  return g;
 }

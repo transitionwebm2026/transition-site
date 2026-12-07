@@ -1,5 +1,5 @@
-// Cold-load web vitals on a production build: FCP, LCP (+ element), CLS, time until the scene is ready and the
-// preloader hands over, and JS transferred. Mobile runs Lighthouse-like throttling (slow 4G + CPU ×4).
+// Cold-load web vitals on a production build: FCP, LCP (+ element), CLS, when the shutter starts opening, when the
+// scene is ready (its first frames drawn), and JS transferred. Mobile runs Lighthouse-like throttling (slow 4G + CPU ×4).
 // Usage: node scripts/vitals.mjs [--url http://localhost:3100] [--profile]
 // --profile: loads with ?profile (bakes sync the GPU) and lists each load step's duration (CPU builds, bakes incl.
 // shader compile). The sync itself adds a little, so read the load timeline from a run without it.
@@ -49,7 +49,7 @@ for (const pr of profiles) {
 
   await page.goto(url, { waitUntil: 'load', timeout: 120_000 });
   await page
-    .waitForFunction(() => performance.getEntriesByName('scene-started').length > 0, null, { timeout: 60_000 })
+    .waitForFunction(() => performance.getEntriesByName('scene-ready').length > 0, null, { timeout: 60_000 })
     .catch(() => {});
   await page.waitForTimeout(1500);
 
@@ -75,7 +75,7 @@ for (const pr of profiles) {
   console.log(`\n${pr.name}`);
   console.log(`  FCP ${Math.round(r.fcp)} ms · LCP ${Math.round(r.lcp)} ms (${r.lcpEl}) · CLS ${r.cls.toFixed(3)}`);
   console.log(
-    `  3D chunk ${r.chunk} ms → canvas ${r.canvas} ms → scene ready ${r.ready} ms → preloader ready (sound gate) ${r.gate} ms`,
+    `  shutter opens ${r.started} ms · 3D chunk ${r.chunk} ms → canvas ${r.canvas} ms → scene ready ${r.ready} ms`,
   );
   console.log(`  JS ${r.jsKB} KB compressed in ${r.jsFiles} files · all resources ${r.totalKB} KB`);
   if (profile) console.log(`  load steps: ${r.steps.join(' · ')}`);
