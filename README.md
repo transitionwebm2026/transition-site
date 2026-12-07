@@ -344,7 +344,9 @@ is its page address.
 
 - **Videos** are portrait (9:16). Put files in `public/videos/` and set `src` (and `poster`).
 - **Profiles:** `photo` and `designs` are images under `public/work/`.
-- **Brands** need their layers as SVG or transparent PNG files on one shared artboard, and an `icon` for the gallery.
-  The sample is our own logo, split by `node scripts/brand-layers.mjs`.
+- **Brands:** drop the logo in `public/logos/` (kept out of git), describe how it splits into layers in
+  `scripts/brand-assets.mjs`, and run `node scripts/brand-assets.mjs <id>`. It writes the layers, logo, mark, gallery
+  icon and lettering samples to `public/work/brands/<id>/`, and prints the artboard size and the logo's colours for
+  `lib/work.ts`.
 - **Websites** are framed live; one that refuses framing (`embed: false`) is shown as scrollable screenshots.
   Capture them with `node scripts/site-shots.mjs <name> <url>` (re-run when the site changes).

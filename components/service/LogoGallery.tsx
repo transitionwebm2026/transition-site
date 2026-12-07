@@ -36,12 +36,15 @@ export default function LogoGallery() {
     { scope: root },
   );
 
+  const tiles = Math.max(BRANDS.length, BRAND_TILES);
+
   return (
-    <ul ref={root} aria-label={t.logos} className="logo-grid">
+    <ul ref={root} aria-label={t.logos} className="logo-grid" style={{ '--rows': Math.ceil(tiles / 3) } as React.CSSProperties}>
       {BRANDS.map((brand) => (
         <li key={brand.id}>
           <Link href={sectionPath(locale, 'branding', brand.id)} className="logo-tile">
-            <span className="logo-tile__face">
+            {/* Each logo on its own ground, like an app icon. */}
+            <span className="logo-tile__face logo-tile__face--brand" style={{ '--face': brand.ground } as React.CSSProperties}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={brand.icon} alt="" />
             </span>

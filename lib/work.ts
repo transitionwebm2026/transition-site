@@ -2,8 +2,8 @@
  * The work shown inside each service, split in two: medical clients and everyone else.
  *
  * PLACEHOLDER: everything here is a sample. Names and numbers are deliberately blank — put in the real ones only.
- * - Brands: `layers` are SVG / transparent PNG files drawn on one shared artboard (`width` × `height`), bottom layer
- *   first; the sample is our own logo (scripts/brand-layers.mjs).
+ * - Brands: put the logo (transparent PNG) in /public/logos, give it rules in scripts/brand-assets.mjs, and run it: it
+ *   writes the layers (one shared artboard, `width` × `height`), the mark and the lettering, and prints the colours.
  * - Websites (real ones): `url` is shown live inside the device. A site that refuses to be framed (X-Frame-Options /
  *   frame-ancestors) needs `embed: false`; its screenshots are shown instead. Every site has screenshots under `shots`:
  *   node scripts/site-shots.mjs <shots> <url>.
@@ -118,7 +118,7 @@ const BIALY: Profile = {
   story: STORY,
 };
 
-/** Prof. Waleed Hetta: files in /public/work/hetta. His title is as his videos show it. */
+/** Prof. Waleed Hetta: files in /public/work/hetta. His title is as his videos show it. Designs are 4:5. */
 const HETTA_VIDEOS: readonly Video[] = [
   clientVideo('hetta', 'thyroid-without-surgery', 'Why treat an enlarged thyroid with interventional radiology?', 'ليه نعالج تضخم الغدة الدرقية بالأشعة التداخلية؟'),
   clientVideo('hetta', 'fibroids-by-catheter', 'Treating fibroids by catheter', 'علاج الورم الليفي بالقسطرة'),
@@ -138,7 +138,6 @@ const HETTA: Profile = {
   platforms: ['instagram', 'facebook', 'tiktok'],
   photo: '/work/hetta/photo.webp',
   designs: designsOf('hetta', 5),
-  designRatio: 1,
   videos: HETTA_VIDEOS,
   stats: STATS,
   story: STORY,
@@ -194,21 +193,61 @@ const AYMAN: Profile = {
   story: STORY,
 };
 
+/** Dr. Mohamed Samy Abdelwahed: files in /public/work/samy-abdelwahed. His title is as his videos and logo show it. */
+const SAMY_VIDEOS: readonly Video[] = [
+  clientVideo('samy-abdelwahed', 'meet-the-doctor', 'Meet the doctor: liver, pancreas and bile duct surgery', 'تعرّف على الدكتور: جراحة الكبد والبنكرياس والقنوات المرارية'),
+  clientVideo('samy-abdelwahed', 'benign-liver-tumour', 'How do I know a liver tumour is benign?', 'إزاي أعرف إن ورم الكبد حميد؟'),
+  clientVideo('samy-abdelwahed', 'patient-story', "A young patient's story: a tumour in the liver", 'حكاية مريضة صغيرة: ورم في الكبد'),
+  clientVideo('samy-abdelwahed', 'choosing-your-surgeon', 'Before an operation: the right surgeon, in the right place', 'قبل العملية: الجراح المناسب في المكان المناسب'),
+  clientVideo('samy-abdelwahed', 'colon-to-liver', 'When a colon tumour spreads to the liver', 'لما ورم القولون ينتشر للكبد'),
+];
+
+const SAMY: Profile = {
+  id: 'dr-mohamed-samy-abdelwahed',
+  name: text('Dr. Mohamed Samy Abdelwahed', 'د. محمد سامي عبد الواحد'),
+  field: text('Liver, pancreas & bile duct surgery', 'جراحة الكبد والبنكرياس والقنوات المرارية'),
+  about: text(
+    'Consultant in liver, pancreas, bile duct and digestive tumour surgery, a member of a liver transplant team, and a fellow in children’s liver transplantation in Tokyo. We run his pages: the designs, and videos in which he explains each condition and operation.',
+    'استشاري جراحة الكبد والبنكرياس والقنوات المرارية وأورام الجهاز الهضمي، وعضو فريق زراعة الكبد، وزميل مركز زراعة الكبد للأطفال في طوكيو. إحنا بنشغّل صفحاته: التصميمات، وفيديوهات بيشرح فيها كل حالة وكل عملية.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/samy-abdelwahed/photo.webp',
+  designs: designsOf('samy-abdelwahed', 5),
+  videos: SAMY_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
+/**
+ * B Active (the folder is the client's name, Abdelmonem): files in /public/work/abdelmonem. The videos name no lead
+ * doctor, so the page carries the centre's name; its photo is the logo from the videos until a real one comes.
+ */
+const B_ACTIVE_VIDEOS: readonly Video[] = [
+  clientVideo('abdelmonem', 'leg-shaking', "Your child's leg shakes when you move it: what does it mean?", 'رجل ابنك بتعمل حركة اهتزازية لما بتحركوها: معناها إيه؟'),
+  clientVideo('abdelmonem', 'belly-sticks-out', "Your child's belly sticks out: normal, or a problem?", 'بطن طفلك طالعة لقدام: طبيعي ولا في مشكلة؟'),
+  clientVideo('abdelmonem', 'sensory-integration', 'Sensory integration: when sounds and lights are too much', 'التكامل الحسي: لما الصوت والنور يبقوا أكتر من اللازم'),
+  clientVideo('abdelmonem', 'intensive-therapy', 'What is intensive physical therapy?', 'يعني إيه علاج طبيعي مكثف؟'),
+  clientVideo('abdelmonem', 'let-them-try', 'When you do it for your child, they miss a chance to learn', 'لما تعمليها مكان طفلك، بتفوّتي عليه فرصة يتعلم'),
+];
+
+const B_ACTIVE: Profile = {
+  id: 'b-active',
+  name: text('B Active', 'B Active'),
+  field: text('Physical therapy & rehabilitation', 'العلاج الطبيعي والتأهيل'),
+  about: text(
+    "B Active, a physical therapy and rehabilitation centre that works with children: movement, muscle tone, balance and sensory integration. We run the centre's pages: the designs, and videos in which its team answers the questions parents ask most.",
+    'B Active للعلاج الطبيعي والتأهيل: مركز بيشتغل مع الأطفال في الحركة وشد العضلات والاتزان والتكامل الحسي. إحنا بنشغّل صفحات المركز: التصميمات، وفيديوهات فريق المركز بيجاوب فيها على أكتر أسئلة الأهالي.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/abdelmonem/photo.webp',
+  designs: designsOf('abdelmonem', 5),
+  videos: B_ACTIVE_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
 export const PROFILES: Record<Category, readonly Profile[]> = {
-  medical: [
-    BIALY,
-    HETTA,
-    MOKADEM,
-    AYMAN,
-    ...six((n) =>
-      profile(
-        `doctor-${n}`,
-        text(`Doctor ${n}`, `دكتور ${n}`),
-        text('Specialty', 'التخصص'),
-        text('A few words about the doctor: the specialty, the clinic, and what we do for the page.', 'كلمتين عن الدكتور: التخصص، والعيادة، وإحنا بنعمل إيه في الصفحة.'),
-      ),
-    ).slice(4),
-  ],
+  medical: [BIALY, HETTA, MOKADEM, AYMAN, SAMY, B_ACTIVE],
   others: six((n) =>
     profile(
       `client-${n}`,
@@ -219,65 +258,231 @@ export const PROFILES: Record<Category, readonly Profile[]> = {
   ),
 };
 
-export const VIDEOS: Record<Category, readonly Video[]> = { medical: [...BIALY_VIDEOS, ...HETTA_VIDEOS, ...MOKADEM_VIDEOS, ...AYMAN_VIDEOS], others: videos(6) };
+export const VIDEOS: Record<Category, readonly Video[]> = {
+  medical: [...BIALY_VIDEOS, ...HETTA_VIDEOS, ...MOKADEM_VIDEOS, ...AYMAN_VIDEOS, ...SAMY_VIDEOS, ...B_ACTIVE_VIDEOS],
+  others: videos(6),
+};
 
+/**
+ * A client's logo, taken apart. Files in /public/work/brands/<id>/, made from the logo in /public/logos by
+ * scripts/brand-assets.mjs, which also measures `width` × `height` and the colours.
+ */
 export type Brand = {
   id: string;
-  /** The logo as it sits on its tile in the branding gallery (light, for dark grounds). */
-  icon: string;
   name: Text;
-  /** Marked on the page as an example, not a client's work. */
-  sample?: boolean;
+  /** What the client does, as the logo says it. */
+  field: Text;
+  /** The colour the logo is drawn on: its card in the showcase, its tile in the gallery, its stationery. */
+  ground: string;
+  /** The artboard every layer sits on. */
   width: number;
   height: number;
+  /** Bottom layer first. `glow`: its colour, light enough to read on the dark page. */
   layers: readonly { label: Text; src: string; glow: string }[];
-  /** The finished logo (light, for dark grounds) and its symbol alone, used on the applications. */
+  /** The whole logo, its symbol alone, and the symbol as its gallery tile shows it. */
   logo: string;
   mark: string;
+  icon: string;
+  /** Measured from the logo, the main colour first. */
   colors: readonly { name: Text; hex: string }[];
-  /** `family`: 'archivo' | 'manrope' for the site's own faces, otherwise any CSS font-family. */
-  fonts: readonly { name: string; role: Text; family: string }[];
+  /** The logo's lettering, cut from the logo itself, and its style. */
+  type: readonly { style: Text; role: Text; specimen: string }[];
   /** Photos of the identity in use. Without them, mockups are drawn from the logo and colours. */
   applications?: readonly string[];
 };
 
-const layer = (n: number, en: string, ar: string, glow: string) => ({ label: text(en, ar), src: `/work/transition/layer-${n}.svg`, glow });
+const brandFiles = (id: string, layers: readonly (readonly [en: string, ar: string, glow: string])[]) => ({
+  id,
+  layers: layers.map(([en, ar, glow], i) => ({ label: text(en, ar), src: `/work/brands/${id}/layer-${i + 1}.webp`, glow })),
+  logo: `/work/brands/${id}/logo.webp`,
+  mark: `/work/brands/${id}/mark.webp`,
+  icon: `/work/brands/${id}/icon.webp`,
+});
+const colour = (en: string, ar: string, hex: string) => ({ name: text(en, ar), hex });
+const lettering = (id: string, n: number, style: Text, role: Text) => ({ style, role, specimen: `/work/brands/${id}/type-${n}.webp` });
+const NAME = text('Name', 'الاسم');
+const TAGLINE = text('Line under the name', 'السطر اللي تحت الاسم');
 
-const TRANSITION: Brand = {
-  id: 'transition',
-  icon: '/brand/mark-256.webp',
-  name: text('Transition', 'Transition'),
-  sample: true,
-  width: 1024,
-  height: 863,
-  layers: [
-    layer(1, 'The R frame', 'هيكل حرف R', '#ffb45c'),
-    layer(2, 'Speed lines', 'خطوط السرعة', '#ff7a45'),
-    layer(3, 'The T', 'حرف T', '#e8799c'),
-    layer(4, 'Lens ring', 'حلقة العدسة', '#7d9bff'),
-    layer(5, 'Aperture blades', 'ريش الشاتر', '#5fe3e0'),
-    layer(6, 'Wordmark', 'اسم البراند', '#e9c46a'),
-  ],
-  logo: '/work/transition/logo.svg',
-  mark: '/brand/mark-1024.png',
-  colors: [
-    { name: text('Deep space', 'أسود الفضاء'), hex: '#07060D' },
-    { name: text('Starlight', 'ضوء النجوم'), hex: '#F4ECE1' },
-    { name: text('Amber', 'كهرماني'), hex: '#FFB45C' },
-    { name: text('Nebula rose', 'وردي السديم'), hex: '#C9849A' },
-    { name: text('Indigo', 'نيلي'), hex: '#1B1642' },
-  ],
-  fonts: [
-    { name: 'Archivo Expanded', role: text('Headlines', 'العناوين'), family: 'archivo' },
-    { name: 'Manrope', role: text('Body text', 'النصوص'), family: 'manrope' },
+const EXPRESS: Brand = {
+  ...brandFiles('express', [
+    ['The tooth-shaped heart', 'القلب على شكل سِنّة', '#6C63E6'],
+    ['The cyan sweep', 'الموجة السماوي', '#01A0E0'],
+    ['EXPRESS', 'EXPRESS', '#01A0E0'],
+    ['DENTAL CENTER', 'DENTAL CENTER', '#7B72EA'],
+  ]),
+  name: text('Express Dental Center', 'Express Dental Center'),
+  field: text('Dental center', 'مركز أسنان'),
+  ground: '#FFFFFF',
+  width: 1200,
+  height: 245,
+  colors: [colour('Cyan', 'سماوي', '#019FDF'), colour('Deep navy', 'كحلي', '#2C2387')],
+  type: [
+    lettering('express', 1, text('Geometric sans, extra bold capitals', 'خط هندسي بدون زوائد، حروف كبيرة عريضة جدًا'), NAME),
+    lettering('express', 2, text('Geometric sans, bold, wide-spaced capitals', 'خط هندسي عريض، حروف كبيرة متباعدة'), TAGLINE),
   ],
 };
 
-/** One tile each in the branding gallery; each opens its own page (/services/branding/<id>). */
-export const BRANDS: readonly Brand[] = [TRANSITION];
+const HAGGAG: Brand = {
+  ...brandFiles('haggag', [
+    ['The M, drawn in columns', 'حرف M مرسوم بأعمدة', '#CA9F4A'],
+    ['HAGGAG', 'HAGGAG', '#E0B860'],
+    ['DESIGN STUDIO', 'DESIGN STUDIO', '#E0B860'],
+  ]),
+  name: text('HAGGAG Design Studio', 'HAGGAG Design Studio'),
+  field: text('Design studio', 'استوديو تصميم'),
+  ground: '#15130F',
+  width: 1002,
+  height: 1200,
+  colors: [colour('Gold', 'دهبي', '#CA9F4A')],
+  type: [
+    lettering('haggag', 1, text('Geometric sans, bold capitals', 'خط هندسي بدون زوائد، حروف كبيرة عريضة'), NAME),
+    lettering('haggag', 2, text('Narrow sans, light capitals', 'خط ضيّق خفيف، حروف كبيرة'), TAGLINE),
+  ],
+};
 
-/** PLACEHOLDER: the gallery shows at least this many tiles; the ones without a brand wait empty. */
-export const BRAND_TILES = 6;
+const HI_DECOR: Brand = {
+  ...brandFiles('hi-decor', [
+    ['The H and the D', 'حرفين H وD', '#C9BDB0'],
+    ['The lit doorway', 'المدخل المنوّر', '#EBE6DF'],
+    ['HI DECOR', 'HI DECOR', '#C9BDB0'],
+    ['The rule', 'الخط الفاصل', '#B5A799'],
+    ['MOHAMED MAGDY', 'MOHAMED MAGDY', '#C9BDB0'],
+  ]),
+  name: text('HI DECOR', 'HI DECOR'),
+  field: text('Décor · Mohamed Magdy', 'ديكور · محمد مجدي'),
+  ground: '#F4F1EC',
+  width: 1200,
+  height: 1135,
+  colors: [colour('Charcoal', 'فحمي', '#2C2B29'), colour('Sand', 'رملي', '#B5A799'), colour('Taupe', 'بيج غامق', '#928578'), colour('Ivory light', 'عاجي', '#EBE6DF')],
+  type: [
+    lettering('hi-decor', 1, text('High-contrast serif capitals', 'خط بزوائد وتباين عالي، حروف كبيرة'), NAME),
+    lettering('hi-decor', 2, text('Geometric sans, wide-spaced capitals', 'خط هندسي، حروف كبيرة متباعدة'), TAGLINE),
+  ],
+};
+
+const SEA: Brand = {
+  ...brandFiles('sea', [
+    ['The blue ribbon', 'الشريط الأزرق', '#0188DA'],
+    ['The S', 'حرف S', '#F20E48'],
+    ['The E and the swoosh', 'حرف E والموجة', '#EBA503'],
+    ['The A', 'حرف A', '#23B76A'],
+    ['Special Education Academy', 'Special Education Academy', '#3B8BEA'],
+  ]),
+  name: text('SEA', 'SEA'),
+  field: text('Special Education Academy', 'أكاديمية التربية الخاصة'),
+  ground: '#FFFFFF',
+  width: 1172,
+  height: 587,
+  colors: [
+    colour('Raspberry', 'توتي', '#F20E48'),
+    colour('Magenta', 'ماجنتا', '#9A079E'),
+    colour('Violet', 'بنفسجي', '#4A30B3'),
+    colour('Ocean blue', 'أزرق المحيط', '#0188DA'),
+    colour('Royal blue', 'أزرق ملكي', '#0563CC'),
+    colour('Amber', 'كهرماني', '#EBA503'),
+    colour('Green', 'أخضر', '#23B76A'),
+  ],
+  type: [lettering('sea', 1, text('Rounded sans, medium', 'خط بأطراف مدوّرة، وزن متوسط'), TAGLINE)],
+};
+
+const HATEM: Brand = {
+  ...brandFiles('hatem-elsayed', [
+    ['The stethoscope and its pulse line', 'السماعة وخط النبض', '#2E7FE0'],
+    ['The stomach', 'المعدة', '#8DBA2C'],
+    ['Dr.Hatem Elsayed', 'Dr.Hatem Elsayed', '#A9ABAE'],
+    ['Gastrointestinal surgery consultant', 'Gastrointestinal surgery consultant', '#A9ABAE'],
+  ]),
+  name: text('Dr. Hatem Elsayed', 'د. حاتم السيد'),
+  field: text('Gastrointestinal surgery consultant', 'استشاري جراحة الجهاز الهضمي'),
+  ground: '#FFFFFF',
+  width: 1112,
+  height: 736,
+  colors: [colour('Blue', 'أزرق', '#1563BF'), colour('Olive green', 'أخضر زيتوني', '#7DA326'), colour('Graphite', 'رمادي جرافيت', '#38383A')],
+  type: [
+    lettering('hatem-elsayed', 1, text('Squared sans, semi-bold', 'خط بزوايا مربعة، وزن نص تقيل'), NAME),
+    lettering('hatem-elsayed', 2, text('Squared sans, regular', 'خط بزوايا مربعة، وزن عادي'), TAGLINE),
+  ],
+};
+
+const SIMPLE: Brand = {
+  ...brandFiles('simple-advertising', [
+    ['The navy curve', 'المنحنى الكحلي', '#2F74D0'],
+    ['The cyan curve and dot', 'المنحنى السماوي والنقطة', '#00AEEF'],
+    ['Simple Advertising', 'Simple Advertising', '#2F74D0'],
+  ]),
+  name: text('Simple Advertising', 'Simple Advertising'),
+  field: text('Advertising', 'دعاية وإعلان'),
+  ground: '#FFFFFF',
+  width: 1200,
+  height: 644,
+  colors: [colour('Navy blue', 'أزرق كحلي', '#0C4DA2'), colour('Cyan', 'سماوي', '#00AEEF')],
+  type: [lettering('simple-advertising', 1, text('Squared sans, regular', 'خط بزوايا مربعة، وزن عادي'), NAME)],
+};
+
+const HYBRID_HEARTS: Brand = {
+  ...brandFiles('hybrid-hearts', [
+    ['The heart', 'القلب', '#DC342C'],
+    ['HYBRID', 'HYBRID', '#C8373A'],
+    ['HEARTS', 'HEARTS', '#B03A4C'],
+    ['The heartbeat', 'نبضة القلب', '#7A5FD0'],
+    ['CARDIAC SURGERY', 'CARDIAC SURGERY', '#8A64C8'],
+  ]),
+  name: text('Hybrid Hearts', 'Hybrid Hearts'),
+  field: text('Cardiac surgery', 'جراحة القلب'),
+  ground: '#FFFFFF',
+  width: 1200,
+  height: 562,
+  colors: [colour('Red', 'أحمر', '#DC342C'), colour('Berry', 'توتي غامق', '#963D5E'), colour('Purple', 'بنفسجي', '#594189'), colour('Royal blue', 'أزرق ملكي', '#3145A1')],
+  type: [
+    lettering('hybrid-hearts', 1, text('Sans, extra bold capitals, red to purple', 'خط بدون زوائد، حروف كبيرة تقيلة، متدرّج من الأحمر للبنفسجي'), NAME),
+    lettering('hybrid-hearts', 2, text('Sans, wide-spaced capitals', 'خط بدون زوائد، حروف كبيرة متباعدة'), TAGLINE),
+  ],
+};
+
+const PHYSIO_WELL: Brand = {
+  ...brandFiles('physio-well', [
+    ['The left arc', 'القوس اللي على الشمال', '#27A4C3'],
+    ['The figure', 'جسم الشخص', '#2792B2'],
+    ['The head', 'الراس', '#53B6CA'],
+    ['The spine', 'العمود الفقري', '#7CC07A'],
+    ['Physio', 'Physio', '#27A4C3'],
+    ['-well', '-well', '#5D9E56'],
+  ]),
+  name: text('Physio-well', 'Physio-well'),
+  field: text('Physiotherapy', 'علاج طبيعي'),
+  ground: '#FFFFFF',
+  width: 1035,
+  height: 1012,
+  colors: [colour('Turquoise', 'تركواز', '#27A4C3'), colour('Ocean blue', 'أزرق المحيط', '#207BA3'), colour('Deep blue', 'أزرق غامق', '#1D4A71'), colour('Leaf green', 'أخضر ورقي', '#5D9E56')],
+  type: [lettering('physio-well', 1, text('Humanist sans, bold, blue into green', 'خط بدون زوائد تقيل، من الأزرق للأخضر'), NAME)],
+};
+
+const AURA: Brand = {
+  ...brandFiles('aura', [
+    ['A', 'حرف A', '#EDD6BF'],
+    ['U', 'حرف U', '#EDD6BF'],
+    ['R', 'حرف R', '#EDD6BF'],
+    ['A, closing the name', 'حرف A الأخير', '#EDD6BF'],
+    ['The gold rules', 'الخطوط الدهبي', '#DEC4AA'],
+    ['DENTAL CLINIC', 'DENTAL CLINIC', '#DEC4AA'],
+  ]),
+  name: text('AURA', 'AURA'),
+  field: text('Dental clinic', 'عيادة أسنان'),
+  ground: '#3A302A',
+  width: 931,
+  height: 343,
+  colors: [colour('Rose gold', 'روز جولد', '#DEC4AA'), colour('Bronze', 'برونزي', '#A78A72'), colour('Pearl', 'لؤلؤي', '#FDF5EB')],
+  type: [
+    lettering('aura', 1, text('Display serif with swashes, in rose gold', 'خط بزوائد وتعاريج، روز جولد'), NAME),
+    lettering('aura', 2, text('Light sans capitals', 'خط خفيف بدون زوائد، حروف كبيرة'), TAGLINE),
+  ],
+};
+
+/** One tile each in the branding gallery, 3 × 3; each opens its own page (/services/branding/<id>). */
+export const BRANDS: readonly Brand[] = [EXPRESS, HAGGAG, HYBRID_HEARTS, HATEM, HI_DECOR, PHYSIO_WELL, SEA, AURA, SIMPLE];
+
+/** The gallery shows at least this many tiles; the ones without a brand wait empty. */
+export const BRAND_TILES = 9;
 
 export type Site = {
   name: Text;

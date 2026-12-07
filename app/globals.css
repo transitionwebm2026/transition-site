@@ -654,6 +654,17 @@ li > .reel-screen {
   transform-style: preserve-3d;
 }
 
+/* The card the logo lands on, in the colour it was drawn on: a margin all round, the plates on top. */
+.stack-ground {
+  position: absolute;
+  inset: -12% -8%;
+  border: 1px solid rgb(244 236 225 / 0.16);
+  border-radius: 1.1rem;
+  background: var(--ground);
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.7);
+  transform: translateZ(-2px);
+}
+
 .stack-plate::before {
   content: '';
   position: absolute;
@@ -699,7 +710,15 @@ li > .reel-screen {
 }
 
 .stack.is-complete {
-  filter: drop-shadow(0 0 22px rgb(255 180 92 / 0.45));
+  filter: drop-shadow(0 0 22px color-mix(in srgb, var(--brand, #ffb45c) 45%, transparent));
+}
+
+/* The lettering, cut from the logo, on the logo's ground. */
+.specimen {
+  display: grid;
+  place-items: center;
+  height: 7.5rem;
+  padding: 1.25rem 1.5rem;
 }
 
 .swatch {
@@ -824,22 +843,23 @@ li > .reel-screen {
 
 /*
  * Headers over scrolling pages: a dark falloff behind the controls, so the text passing under them fades out
- * instead of running into them.
+ * instead of running into them. It ends at the header's own edge: the pages start just under it (--header-h), and
+ * anything lower would darken the top of their first cards.
  */
 .header-scrim::before {
   content: '';
   position: absolute;
-  inset: 0 0 -1.75rem;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(to bottom, var(--color-void) 45%, rgb(7 6 13 / 0.82) 70%, transparent);
+  background: linear-gradient(to bottom, var(--color-void) 40%, rgb(7 6 13 / 0.8) 72%, transparent);
 }
 
 /* ── Service pages: first screens that fit the display ───────────────────────────────────────────────── */
 
-/* The fixed header's height: its padding twice and its tallest control. */
+/* The fixed header's height: its padding twice and its tallest control (the back pill: 35px, 37px in Arabic). */
 :root {
-  --header-h: calc(2 * clamp(1rem, 3.5vh, 2rem) + 1.75rem);
+  --header-h: calc(2 * clamp(1rem, 3.5vh, 2rem) + 2.375rem);
 }
 
 /* The way into a service: heading, then the two cards (or the logos) down to the bottom of the screen. */
@@ -863,15 +883,15 @@ li > .reel-screen {
   }
 }
 
-/* Branding: the logos as app icons, 3 × 2. */
+/* Branding: the logos as app icons, three to a row (--rows: how many rows). */
 .logo-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: clamp(0.75rem, 3vh, 1.75rem) clamp(0.75rem, 3vw, 2.5rem);
+  grid-template-rows: repeat(var(--rows, 2), minmax(0, 1fr));
+  gap: clamp(0.6rem, 2.2vh, 1.5rem) clamp(0.75rem, 3vw, 2.5rem);
   flex: 1;
   min-height: 0;
-  max-height: 26rem;
+  max-height: calc(var(--rows, 2) * 13rem);
   width: min(100%, 40rem);
   margin-top: clamp(1rem, 4vh, 2.5rem);
 }
@@ -910,6 +930,18 @@ li > .reel-screen {
   width: 68%;
 }
 
+/* A client's logo keeps its own ground: the colour it was drawn on. */
+.logo-tile__face--brand {
+  border-color: color-mix(in srgb, var(--face) 70%, var(--color-amber));
+  background: linear-gradient(160deg, var(--face), color-mix(in srgb, var(--face) 86%, #000));
+}
+
+.logo-tile__face--brand img {
+  width: 70%;
+  height: 70%;
+  object-fit: contain;
+}
+
 a.logo-tile:hover .logo-tile__face,
 a.logo-tile:focus-visible .logo-tile__face {
   transform: translateY(-6px) rotateX(8deg) scale(1.04);
@@ -917,9 +949,25 @@ a.logo-tile:focus-visible .logo-tile__face {
 }
 
 .logo-tile__name {
+  max-width: 100%;
   font-size: 0.8rem;
   line-height: 1.2rem;
   white-space: nowrap;
+}
+
+/* Narrow tiles (phones): long names take two lines, and the icon gives them the room. */
+@container (max-width: 10rem) {
+  .logo-tile__face {
+    width: min(100cqw, 100cqh - 2.9rem);
+  }
+
+  .logo-tile__name {
+    font-size: 0.72rem;
+    line-height: 1.05rem;
+    text-align: center;
+    white-space: normal;
+    text-wrap: balance;
+  }
 }
 
 .logo-tile--empty {
@@ -1149,6 +1197,11 @@ a.logo-tile:focus-visible .logo-tile__face {
 .profile__photo > * {
   position: absolute;
   inset: 0;
+}
+
+/* A wide, short box (a short screen) crops the photo: take it off the bottom, not off the head. */
+.profile__photo img {
+  object-position: 50% 10%;
 }
 
 .profile__words {

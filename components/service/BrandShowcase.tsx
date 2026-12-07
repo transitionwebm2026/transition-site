@@ -4,7 +4,6 @@ import { useRef, useState, type ReactNode } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { archivo, manrope } from '@/lib/fonts';
 import { getLenis } from '@/lib/scroll';
 import { useStore } from '@/lib/store';
 import { useLocale } from '@/lib/useLocale';
@@ -22,11 +21,16 @@ const VIEW = { tilt: 58, twist: -38, gap: 0.2 };
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (t: number) => t * t * (3 - 2 * t);
-const FONTS: Record<string, string> = { archivo: archivo.style.fontFamily, manrope: manrope.style.fontFamily };
+
+/** A dark ground takes light lines on the stationery; a light one, dark lines. */
+const isDark = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 128;
+};
 
 /**
- * The logo taken apart: its layers float one above another in 3D, drop into place one by one as the page scrolls,
- * and the finished stack swings round to face the visitor. The bottom layer is the base the others land on.
+ * The logo taken apart: its layers float one above another in 3D, drop one by one onto a card in the logo's own
+ * ground colour as the page scrolls, and the finished card swings round to face the visitor.
  */
 function LayerStage({ brand, heading }: { brand: Brand; heading: ReactNode }) {
   const { locale, t } = useLocale();
@@ -44,6 +48,16 @@ function LayerStage({ brand, heading }: { brand: Brand; heading: ReactNode }) {
     () => {
       if (reduced) return;
       const plates = gsap.utils.toArray<HTMLElement>('.stack-plate', stack.current);
+      const ground = stack.current!.querySelector<HTMLElement>('.stack-ground')!;
+      // Once it faces the visitor the card is flat, so it can take the stage whatever the logo's shape: a wide logo
+      // grows, a tall one shrinks to clear the title and the caption. (The card is the logo plus .stack-ground's margin.)
+      let grow = 1.12;
+      const measure = () => {
+        const s = stack.current!;
+        const stage = s.parentElement!;
+        const roomW = stage.clientWidth * (window.innerWidth >= 768 ? 0.56 : 0.92);
+        grow = Math.min(1.7, roomW / (s.offsetWidth * 1.16), (stage.clientHeight * 0.86) / (s.offsetHeight * 1.24));
+      };
       const render = (p: number) => {
         const flat = ease(clamp01((p - TURN[0]) / (TURN[1] - TURN[0])));
         const gap = stack.current!.offsetWidth * VIEW.gap;
@@ -51,6 +65,8 @@ function LayerStage({ brand, heading }: { brand: Brand; heading: ReactNode }) {
         const heights = plates.map((_, i) => (i ? (1 - ease(clamp01((p - landed(i) + span) / span))) * i * gap : 0));
         // Keep what is still floating centred in the stage.
         const middle = Math.max(...heights) / 2;
+        // The card stays just under the bottom layer.
+        ground.style.transform = `translateZ(${(-middle - 2).toFixed(1)}px)`;
         let docked = 0;
         plates.forEach((plate, i) => {
           const down = p >= landed(i) - 0.002;
@@ -60,7 +76,7 @@ function LayerStage({ brand, heading }: { brand: Brand; heading: ReactNode }) {
           plate.classList.toggle('is-docked', i ? down : flat > 0.5);
         });
         const drift = clamp01(p / TURN[0]) * 14;
-        stack.current!.style.transform = `rotateX(${VIEW.tilt * (1 - flat)}deg) rotateZ(${(VIEW.twist + drift) * (1 - flat)}deg) scale(${1 + 0.12 * flat})`;
+        stack.current!.style.transform = `rotateX(${VIEW.tilt * (1 - flat)}deg) rotateZ(${(VIEW.twist + drift) * (1 - flat)}deg) scale(${(1 + (grow - 1) * flat).toFixed(3)})`;
         setStep(Math.min(count - 1, docked + (p > DOCK[0] && docked < count - 1 ? 1 : 0)));
         setComplete(flat > 0.98);
       };
@@ -69,9 +85,13 @@ function LayerStage({ brand, heading }: { brand: Brand; heading: ReactNode }) {
         start: 'top top',
         end: 'bottom bottom',
         onUpdate: (self) => render(self.progress),
-        onRefresh: (self) => render(self.progress),
+        onRefresh: (self) => {
+          measure();
+          render(self.progress);
+        },
       });
       trigger.current = st;
+      measure();
       render(st.progress);
     },
     { scope: root, dependencies: [reduced, brand] },
@@ -87,7 +107,12 @@ function LayerStage({ brand, heading }: { brand: Brand; heading: ReactNode }) {
   };
 
   const plates = (
-    <div ref={stack} className={`stack ${complete ? 'is-complete' : ''}`} style={{ aspectRatio: `${brand.width} / ${brand.height}` }}>
+    <div
+      ref={stack}
+      className={`stack ${complete ? 'is-complete' : ''}`}
+      style={{ aspectRatio: `${brand.width} / ${brand.height}`, '--ground': brand.ground, '--brand': brand.colors[0].hex } as React.CSSProperties}
+    >
+      <div aria-hidden="true" className="stack-ground" />
       {brand.layers.map((l, i) => (
         <div key={l.src} className="stack-plate" style={{ '--glow': l.glow } as React.CSSProperties}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -97,12 +122,8 @@ function LayerStage({ brand, heading }: { brand: Brand; heading: ReactNode }) {
     </div>
   );
 
-  const title = (
-    <div className="relative z-10 mt-2 text-center">
-      <h2 className="display-wide text-lg font-semibold uppercase">{brand.name[locale]}</h2>
-      {brand.sample && <p className="text-xs text-muted">{t.sample}</p>}
-    </div>
-  );
+  // The heading above already names the brand; under it, what the brand is for.
+  const title = <p className="relative z-10 mt-1 text-center text-sm text-muted">{brand.field[locale]}</p>;
 
   if (reduced) {
     return (
@@ -158,11 +179,13 @@ function LayerStage({ brand, heading }: { brand: Brand; heading: ReactNode }) {
   );
 }
 
-/** The rest of the identity: colours, type, and the logo on things. */
+/** The rest of the identity: colours, lettering, and the logo on things, always on its own ground. */
 function Identity({ brand }: { brand: Brand }) {
   const { locale, t } = useLocale();
   const root = useRef<HTMLDivElement>(null);
-  const [dark, light, accent] = brand.colors.map((c) => c.hex);
+  const { ground } = brand;
+  const main = brand.colors[0].hex;
+  const rule = isDark(ground) ? 'rgb(255 255 255 / 0.18)' : 'rgb(0 0 0 / 0.14)';
 
   useGSAP(
     () => {
@@ -184,9 +207,9 @@ function Identity({ brand }: { brand: Brand }) {
   );
 
   const label = 'font-mono text-[11px] tracking-[0.35em] text-muted uppercase';
-  const img = (src: string, className: string, black = false) => (
+  const img = (src: string, className: string) => (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="" loading="lazy" className={className} style={black ? { filter: 'brightness(0)' } : undefined} />
+    <img src={src} alt="" loading="lazy" className={`object-contain ${className}`} />
   );
 
   return (
@@ -208,14 +231,14 @@ function Identity({ brand }: { brand: Brand }) {
 
       <section data-group>
         <h3 className={label}>{t.type}</h3>
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2">
-          {brand.fonts.map((f) => (
-            <li key={f.name} data-item className="holo-panel flex items-center gap-6 p-6">
-              <span lang="en" className="text-6xl font-bold" style={{ fontFamily: FONTS[f.family] ?? f.family }}>
-                Aa
+        <ul className={`mt-8 grid gap-4 ${brand.type.length > 1 ? 'sm:grid-cols-2' : 'mx-auto w-full max-w-md'}`}>
+          {brand.type.map((f) => (
+            <li key={f.specimen} data-item className="holo-panel flex flex-col overflow-hidden">
+              <span className="specimen" style={{ background: ground }}>
+                {img(f.specimen, 'max-h-full max-w-full')}
               </span>
-              <span>
-                <bdi className="block">{f.name}</bdi>
+              <span className="p-5">
+                <span className="block">{f.style[locale]}</span>
                 <span className="text-sm text-muted">{f.role[locale]}</span>
               </span>
             </li>
@@ -236,33 +259,36 @@ function Identity({ brand }: { brand: Brand }) {
             <>
               {/* Business card */}
               <li data-item className="mockup" aria-hidden="true">
-                <div className="grid aspect-[1.75] w-3/5 place-items-center rounded-lg [transform:rotateX(18deg)_rotateY(-24deg)_rotateZ(4deg)]" style={{ background: dark }}>
-                  {img(brand.logo, 'h-4/5')}
+                <div className="grid aspect-[1.75] w-3/5 place-items-center rounded-lg [transform:rotateX(18deg)_rotateY(-24deg)_rotateZ(4deg)]" style={{ background: ground }}>
+                  {img(brand.logo, 'h-3/5 w-4/5')}
                 </div>
               </li>
               {/* App icon */}
               <li data-item className="mockup" aria-hidden="true">
-                <div className="grid aspect-square w-[34%] place-items-center rounded-[26%] [transform:rotateY(22deg)_rotateX(8deg)]" style={{ background: accent }}>
-                  {img(brand.mark, 'w-3/4', true)}
+                <div
+                  className="grid aspect-square w-[34%] place-items-center rounded-[26%] [transform:rotateY(22deg)_rotateX(8deg)]"
+                  style={{ background: `linear-gradient(160deg, ${ground}, color-mix(in srgb, ${ground} 88%, ${main}))` }}
+                >
+                  {img(brand.icon, 'size-[70%]')}
                 </div>
               </li>
               {/* Letterhead */}
               <li data-item className="mockup" aria-hidden="true">
-                <div className="flex h-4/5 flex-col gap-[6%] p-[5%] [aspect-ratio:0.72] [transform:rotateX(14deg)_rotateY(20deg)_rotateZ(-5deg)]" style={{ background: light }}>
-                  {img(brand.mark, 'w-1/3', true)}
+                <div className="flex h-4/5 flex-col gap-[6%] p-[7%] [aspect-ratio:0.72] [transform:rotateX(14deg)_rotateY(20deg)_rotateZ(-5deg)]" style={{ background: ground }}>
+                  {img(brand.mark, 'h-[16%] w-1/3 object-left')}
                   {[80, 95, 88, 92, 60].map((w) => (
-                    <span key={w} className="h-[2.5%] rounded-full bg-black/15" style={{ width: `${w}%` }} />
+                    <span key={w} className="h-[2.5%] rounded-full" style={{ width: `${w}%`, background: rule }} />
                   ))}
-                  <span className="mt-auto h-[6%] w-full" style={{ background: accent }} />
+                  <span className="mt-auto h-[3%] w-full" style={{ background: main }} />
                 </div>
               </li>
               {/* Social post */}
               <li data-item className="mockup" aria-hidden="true">
                 <div
                   className="grid aspect-square h-3/4 place-items-center rounded-xl [transform:rotateY(-20deg)_rotateX(6deg)]"
-                  style={{ background: `radial-gradient(circle at 25% 20%, ${accent}, ${dark} 70%)` }}
+                  style={{ background: `radial-gradient(circle at 25% 20%, color-mix(in srgb, ${main} 30%, ${ground}), ${ground} 70%)` }}
                 >
-                  {img(brand.logo, 'w-3/4')}
+                  {img(brand.logo, 'size-3/4')}
                 </div>
               </li>
             </>
