@@ -34,6 +34,7 @@ import { bake2D } from '../utils/bake';
 import { timed } from '../utils/profile';
 import { cachedBuild, prebuild, releaseBuild, store } from '../utils/buildCache';
 import { runNow } from '../utils/slice';
+import { useBuildTier } from '../utils/useBuildTier';
 import { prepare } from '../utils/prepared';
 import { ringState } from './ringState';
 
@@ -106,8 +107,8 @@ const PREBUILD = ['moon-prebuild'];
 export const prepareMoon = () => prepare(prebuildMoon, PREBUILD);
 
 /**
- * At load, waits for the ground and its crater map (prepareMoon); Terrain then finds them in the cache. A later
- * change of tier builds them at once.
+ * At load, waits for the ground and its crater map (prepareMoon); Terrain then finds them in the cache. A later step
+ * down keeps them (see useBuildTier); only a step up builds them again, at once.
  */
 export function MoonPrebuild() {
   suspend(prebuildMoon, PREBUILD);
@@ -116,9 +117,9 @@ export function MoonPrebuild() {
 
 /** Lunar ground under the ring, lit by the low near-Sun light and by the hologram emitters. */
 function Terrain() {
-  const tier = useStore((s) => s.tier);
-  const segments = TERRAIN.segments[tier];
-  const detailSize = TERRAIN.detail.size[tier];
+  const { built } = useBuildTier();
+  const segments = TERRAIN.segments[built];
+  const detailSize = TERRAIN.detail.size[built];
   const { key: terrainKey, steps: terrain } = terrainBuild(segments);
   const { key: detailKey, steps: craters } = cratersBuild(detailSize);
   const geometry = useMemo(

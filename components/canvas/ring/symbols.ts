@@ -10,7 +10,7 @@ import {
   type BufferGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import type { SymbolKind } from '@/lib/content';
+import { SERVICES, type SymbolKind } from '@/lib/content';
 
 /**
  * Procedural service symbols, each fitting roughly inside a radius of 0.8. Returned as one merged surface plus
@@ -126,6 +126,19 @@ const BUILDERS: Record<SymbolKind, () => { surface: BufferGeometry; edges: Buffe
 export function buildSymbol(kind: SymbolKind) {
   return BUILDERS[kind]();
 }
+
+/** Every service's symbol, one per step (so the ring's preparation can spread them over several tasks). */
+export function* serviceSymbolSteps(): Generator<void, ReturnType<typeof buildSymbol>[]> {
+  const out: ReturnType<typeof buildSymbol>[] = [];
+  for (const s of SERVICES) {
+    out.push(buildSymbol(s.symbol));
+    yield;
+  }
+  return out;
+}
+
+/** Build-cache key of the service symbols (utils/buildCache.ts). */
+export const SYMBOLS_KEY = 'ring-symbols';
 
 /** Volumetric symbols spin; flat ones sway (a full turn would show them edge-on as a thin line). */
 export const SYMBOL_MOTION: Record<SymbolKind, 'spin' | 'sway'> = {

@@ -76,6 +76,8 @@ type State = {
   stage: string;
   /** Highest tier allowed: lowered when the scene crashed once and is retried lighter. */
   tierCap: Tier;
+  /** Still too slow at the lowest tier: post-processing is dropped for the rest of the visit. */
+  lean: boolean;
   dpr: number;
   reducedMotion: boolean;
   isTouch: boolean;
@@ -137,6 +139,7 @@ export const useStore = create<State & Actions>()((set, get) => ({
   fallbackReason: '',
   stage: 'idle',
   tierCap: 3,
+  lean: false,
   dpr: 1.5,
   reducedMotion: false,
   isTouch: false,

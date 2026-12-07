@@ -4,6 +4,12 @@ import { useEffect, useRef } from 'react';
 import { useStore } from '@/lib/store';
 import { PHASES, RING_SNAPS } from '@/lib/timeline';
 
+/** When a load mark was set, in ms from navigation ('…' until then). */
+const mark = (name: string) => {
+  const e = performance.getEntriesByName(name)[0];
+  return e ? Math.round(e.startTime) : '…';
+};
+
 /** `?debug` overlay: journey progress, phase, ring index, FPS, draw calls, tier. Updates via rAF, no React re-renders. */
 export default function DebugHud() {
   const debug = useStore((s) => s.debug);
@@ -26,12 +32,13 @@ export default function DebugHud() {
           `geo/tex   ${s.perf.geometries}/${s.perf.textures}`,
           `cam       ${s.perf.cam.slice(0, 3).join(', ')}`,
           `fov/asp   ${s.perf.cam[3]} / ${s.perf.cam[4]}`,
-          `tier      ${s.tier} (detected ${s.detectedTier})  dpr ${s.dpr}`,
+          `tier      ${s.tier} (detected ${s.detectedTier})  dpr ${s.dpr}${s.lean ? '  lean (no post)' : ''}`,
           `gpu       ${s.gpu || '…'}`,
           `static    ${s.fallbackReason || 'no (3D)'}`,
           `load      webgl ${s.webgl} entered ${s.entered} tierReady ${s.tierReady}`,
           `          assets ${s.assetsLoaded} live ${s.sceneLive}`,
           `stage     ${s.stage}`,
+          `ready     ${mark('scene-ready')} ms  complete ${mark('scene-complete')} ms`,
         ].join('\n');
       }
       if (bar.current) bar.current.style.transform = `scaleX(${s.progress})`;

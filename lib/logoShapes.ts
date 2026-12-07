@@ -16,8 +16,10 @@ export async function loadMarkShapes(): Promise<MarkShapes> {
  * Extruded, bevelled mark in world units, centred on the origin (front face toward +z), same size as the particle
  * logo. One geometry; `aBlade` marks the eight aperture blades (x = 1) with their outward direction from the
  * aperture centre (yz), so the shader can open the iris.
+ * A generator: it yields after each shape, so the build can be spread over several tasks (utils/slice.ts). Each shape
+ * is extruded on its own: the same triangles, in the same order, as extruding the body's shapes together.
  */
-export function buildLogoGeometry(data: MarkShapes) {
+export function* logoGeometrySteps(data: MarkShapes): Generator<void, BufferGeometry> {
   const toWorld = (arr: number[]) => {
     const pts: Vector2[] = [];
     for (let i = 0; i < arr.length; i += 2) {
@@ -26,8 +28,8 @@ export function buildLogoGeometry(data: MarkShapes) {
     return pts;
   };
   const { depth, bevel, iris } = LOGO3D;
-  const extrude = (shapes: Shape[]) =>
-    new ExtrudeGeometry(shapes, {
+  const extrude = (shape: Shape) =>
+    new ExtrudeGeometry(shape, {
       depth,
       bevelEnabled: true,
       bevelThickness: bevel.thickness,
@@ -39,32 +41,46 @@ export function buildLogoGeometry(data: MarkShapes) {
   const tag = (g: BufferGeometry, blade: number, dx: number, dy: number) => {
     const n = g.attributes.position.count;
     const a = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) a.set([blade, dx, dy], i * 3);
+    for (let i = 0; i < n; i++) {
+      a[i * 3] = blade;
+      a[i * 3 + 1] = dx;
+      a[i * 3 + 2] = dy;
+    }
     g.setAttribute('aBlade', new BufferAttribute(a, 3));
     return g;
   };
 
-  const body: Shape[] = [];
-  const parts: BufferGeometry[] = [];
-  const blades = new Set<number>(iris.blades);
-  data.shapes.forEach((s, i) => {
+  // The body (every shape but the blades) first, then the blades, each list in file order.
+  const body: BufferGeometry[] = [];
+  const blades: BufferGeometry[] = [];
+  const isBlade = new Set<number>(iris.blades);
+  for (let i = 0; i < data.shapes.length; i++) {
+    const s = data.shapes[i];
     const outer = toWorld(s.outer);
     const shape = new Shape(outer);
     shape.holes = s.holes.map((h) => new Path(toWorld(h)));
-    if (!blades.has(i)) {
-      body.push(shape);
-      return;
+    if (!isBlade.has(i)) body.push(tag(extrude(shape), 0, 0, 0));
+    else {
+      const cx = outer.reduce((sum, p) => sum + p.x, 0) / outer.length - APERTURE_WORLD.x;
+      const cy = outer.reduce((sum, p) => sum + p.y, 0) / outer.length - APERTURE_WORLD.y;
+      const len = Math.hypot(cx, cy) || 1;
+      blades.push(tag(extrude(shape), 1, cx / len, cy / len));
     }
-    const cx = outer.reduce((sum, p) => sum + p.x, 0) / outer.length - APERTURE_WORLD.x;
-    const cy = outer.reduce((sum, p) => sum + p.y, 0) / outer.length - APERTURE_WORLD.y;
-    const len = Math.hypot(cx, cy) || 1;
-    parts.push(tag(extrude([shape]), 1, cx / len, cy / len));
-  });
-  parts.unshift(tag(extrude(body), 0, 0, 0));
+    yield;
+  }
 
+  const parts = [...body, ...blades];
   const geometry = mergeGeometries(parts, false)!;
   parts.forEach((p) => p.dispose());
   geometry.translate(0, 0, -depth / 2);
   geometry.computeBoundingBox();
   return geometry;
+}
+
+/** The same, at once. */
+export function buildLogoGeometry(data: MarkShapes) {
+  const steps = logoGeometrySteps(data);
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
 }

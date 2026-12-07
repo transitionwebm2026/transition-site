@@ -13,9 +13,11 @@ export function cachedBuild<T>(key: string, build: () => T): T {
   return cache.get(key) as T;
 }
 
-/** The same cache, filled a piece at a time (loading). */
-export async function prebuild<T>(key: string, steps: () => Generator<unknown, T>): Promise<void> {
-  if (!cache.has(key)) cache.set(key, await runSliced(steps()));
+/** The same cache, filled a piece at a time (loading), `budget` ms at most per task. */
+export async function prebuild<T>(key: string, steps: () => Generator<unknown, T>, budget?: number): Promise<void> {
+  if (cache.has(key)) return;
+  const result = await runSliced(steps(), budget);
+  if (!cache.has(key)) cache.set(key, result);
 }
 
 /** The same cache, filled with a result built elsewhere (a worker). */

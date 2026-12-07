@@ -9,7 +9,9 @@ import { useStore } from '@/lib/store';
 import { RING, VISIBILITY, windowAlpha } from '@/lib/timeline';
 import { goToService } from '@/lib/transition';
 import { createHoloSet } from '../materials/holoMaterials';
-import { SYMBOL_MOTION, buildSymbol } from './symbols';
+import { SYMBOL_MOTION, SYMBOLS_KEY, serviceSymbolSteps } from './symbols';
+import { cachedBuild, prebuild, releaseBuild } from '../utils/buildCache';
+import { runNow } from '../utils/slice';
 import { useTitleTextures } from './titleTextures';
 import { ringState } from './ringState';
 
@@ -27,6 +29,9 @@ function fromHtmlControl(e: ThreeEvent<MouseEvent>) {
   return !!t?.closest?.('a, button, input, select, textarea, [role="button"]');
 }
 
+/** Builds the service symbols ahead of the ring mounting, one per task. */
+export const prepareRingSymbols = () => prebuild(SYMBOLS_KEY, serviceSymbolSteps);
+
 /**
  * Five holograms on a ring, facing the centre. The ring's own turn count (wheel/swipe/keys in the ring, buttons,
  * clicks — see useRingCarousel) or the service page drives the rotation; the front one is larger and brighter.
@@ -35,7 +40,8 @@ function fromHtmlControl(e: ThreeEvent<MouseEvent>) {
 export default function HologramRing() {
   const titles = useTitleTextures();
   const sets = useMemo(() => SERVICES.map((_, i) => createHoloSet(i * 1.37 + 0.5, titles[i])), [titles]);
-  const symbols = useMemo(() => SERVICES.map((s) => buildSymbol(s.symbol)), []);
+  // Prepared ahead, a symbol per task (prepareRingSymbols); built here at once only if that has not happened.
+  const symbols = useMemo(() => cachedBuild(SYMBOLS_KEY, () => runNow(serviceSymbolSteps())), []);
   const beamGeo = useMemo(() => {
     const { height, top, bottom } = HOLO.beam;
     const g = new CylinderGeometry(top, bottom, height, 48, 1, true);
@@ -51,6 +57,7 @@ export default function HologramRing() {
   useEffect(
     () => () => {
       sets.forEach((s) => s.dispose());
+      releaseBuild(SYMBOLS_KEY);
       symbols.forEach((s) => {
         s.surface.dispose();
         s.edges.dispose();

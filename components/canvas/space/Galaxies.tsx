@@ -4,13 +4,17 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Vector3, type Mesh } from 'three';
 import { GALAXIES } from '@/lib/space';
-import { useStore, type Tier } from '@/lib/store';
+import { useStore } from '@/lib/store';
+import { useBuildTier, type DrawTier } from '../utils/useBuildTier';
 import { VISIBILITY, windowAlpha } from '@/lib/timeline';
 import { createGalaxyMaterial } from '../materials/deepSpaceMaterials';
 import { CENTERED, instancedQuad } from '../utils/instancedQuad';
 
-function build(tier: Tier) {
-  const list = GALAXIES.list.filter((g) => tier >= g.minTier);
+/** The list is in minTier order, so a tier draws the first `drawn(tier)` of what was built. */
+const drawn = (t: DrawTier) => GALAXIES.list.filter((g) => t >= g.minTier).length;
+
+function build(top: DrawTier) {
+  const list = GALAXIES.list.filter((g) => top >= g.minTier);
   const center = new Float32Array(list.length * 3);
   const shape = new Float32Array(list.length * 4);
   const sizeBright = new Float32Array(list.length * 2);
@@ -30,11 +34,14 @@ function build(tier: Tier) {
 
 /** Distant galaxies: one clear spiral and a few faint smudges — the sense of depth beyond our own galaxy. */
 export default function Galaxies() {
-  const tier = useStore((s) => s.tier);
-  const geometry = useMemo(() => build(tier), [tier]);
+  const { tier, built } = useBuildTier();
+  const geometry = useMemo(() => build(built), [built]);
   const material = useMemo(createGalaxyMaterial, []);
   const mesh = useRef<Mesh>(null);
 
+  useEffect(() => {
+    geometry.instanceCount = drawn(tier);
+  }, [geometry, tier]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => () => material.dispose(), [material]);
 

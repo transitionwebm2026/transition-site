@@ -5,7 +5,8 @@ import { useFrame } from '@react-three/fiber';
 import { MathUtils, type Mesh, type PerspectiveCamera } from 'three';
 import { createRandom } from '@/lib/random';
 import { SHOOTING_STARS } from '@/lib/space';
-import { useStore, type Tier } from '@/lib/store';
+import { useStore } from '@/lib/store';
+import { useBuildTier, type DrawTier } from '../utils/useBuildTier';
 import { VISIBILITY, windowAlpha } from '@/lib/timeline';
 import { createShootingStarMaterial } from '../materials/deepSpaceMaterials';
 import { instancedQuad } from '../utils/instancedQuad';
@@ -18,9 +19,10 @@ const RIBBON: readonly [number, number][] = [
   [0, 1],
 ];
 
-function build(tier: Tier) {
+/** Built for `top`; a lower tier fires only the first emitters. */
+function build(top: DrawTier) {
   const S = SHOOTING_STARS;
-  const n = S.count[tier];
+  const n = S.count[top];
   const emitter = new Float32Array(n * 3);
   const rnd = createRandom(2024);
   for (let i = 0; i < n; i++) {
@@ -36,11 +38,14 @@ function build(tier: Tier) {
  * and cycle). Not shown with reduced motion.
  */
 export default function ShootingStars() {
-  const tier = useStore((s) => s.tier);
-  const geometry = useMemo(() => build(tier), [tier]);
+  const { tier, built } = useBuildTier();
+  const geometry = useMemo(() => build(built), [built]);
   const material = useMemo(createShootingStarMaterial, []);
   const mesh = useRef<Mesh>(null);
 
+  useEffect(() => {
+    geometry.instanceCount = SHOOTING_STARS.count[tier];
+  }, [geometry, tier]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => () => material.dispose(), [material]);
 

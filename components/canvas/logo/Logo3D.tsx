@@ -5,7 +5,7 @@ import { useFrame } from '@react-three/fiber';
 import { MathUtils, Vector3, type Group, type Mesh } from 'three';
 import { suspend } from 'suspend-react';
 import { LOGO3D, WORDMARK } from '@/lib/logo';
-import { buildLogoGeometry, loadMarkShapes } from '@/lib/logoShapes';
+import { buildLogoGeometry, loadMarkShapes, logoGeometrySteps } from '@/lib/logoShapes';
 import { useStore } from '@/lib/store';
 import { DIVE, VISIBILITY, easeInOutCubic, ramp, windowAlpha } from '@/lib/timeline';
 import { wordmarkAnchor } from '@/lib/wordmarkAnchor';
@@ -13,15 +13,25 @@ import { wordmarkAnchor } from '@/lib/wordmarkAnchor';
 const corner = new Vector3();
 import { createLogo3DMaterial, createMatcap } from '../materials/logo3dMaterial';
 import { timed } from '../utils/profile';
-import { cachedBuild, releaseBuild } from '../utils/buildCache';
+import { cachedBuild, prebuild, releaseBuild } from '../utils/buildCache';
 import { prepare } from '../utils/prepared';
 
 const easeInOut = (t: number) => t * t * (3 - 2 * t);
 
 const SHAPES = ['mark-shapes'];
 
-/** Fetches the mark's outlines ahead of the logo mounting (see utils/prepared.ts). */
-export const prepareLogo3D = () => prepare(loadMarkShapes, SHAPES);
+/**
+ * The mark's outlines, then its geometry built a shape at a time (a few ms per task: it may run while the entrance is
+ * still opening). Logo3D then finds the geometry in the build cache.
+ */
+async function loadAndBuild() {
+  const data = await loadMarkShapes();
+  await prebuild('logo-3d', () => logoGeometrySteps(data), 6);
+  return data;
+}
+
+/** Fetches and builds the logo ahead of it mounting (see utils/prepared.ts). */
+export const prepareLogo3D = () => prepare(loadAndBuild, SHAPES);
 
 /**
  * The 3D logo: materialises out of the gathered dust, turns to face the camera, sways gently with the pointer
@@ -29,7 +39,7 @@ export const prepareLogo3D = () => prepare(loadMarkShapes, SHAPES);
  * a real iris and the camera flies through. It also places the HTML wordmark under itself (lib/wordmarkAnchor.ts).
  */
 export default function Logo3D() {
-  const data = suspend(loadMarkShapes, SHAPES);
+  const data = suspend(loadAndBuild, SHAPES);
   const geometry = useMemo(() => cachedBuild('logo-3d', () => timed('logo-3d', () => buildLogoGeometry(data))), [data]);
   const matcap = useMemo(() => createMatcap(), []);
   const material = useMemo(() => createLogo3DMaterial(matcap), [matcap]);

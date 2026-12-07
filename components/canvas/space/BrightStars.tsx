@@ -5,7 +5,8 @@ import { useFrame } from '@react-three/fiber';
 import { Color, Vector3, type Mesh } from 'three';
 import { createRandom } from '@/lib/random';
 import { BRIGHT_STARS, STARS } from '@/lib/space';
-import { useStore, type Tier } from '@/lib/store';
+import { useStore } from '@/lib/store';
+import { useBuildTier, type DrawTier } from '../utils/useBuildTier';
 import { VISIBILITY, windowAlpha } from '@/lib/timeline';
 import { createBrightStarMaterial } from '../materials/deepSpaceMaterials';
 import { CENTERED, instancedQuad } from '../utils/instancedQuad';
@@ -13,9 +14,12 @@ import { CENTERED, instancedQuad } from '../utils/instancedQuad';
 /** Telescope spikes all share one orientation in a real photograph. */
 const SPIKE_ANGLE = 0.14;
 
-function build(tier: Tier) {
+/** Built for `top`; heroes first, then the rest in order, so a lower tier draws the first `drawn(tier)`. */
+const drawn = (t: DrawTier) => BRIGHT_STARS.heroes.length + BRIGHT_STARS.count[t];
+
+function build(top: DrawTier) {
   const B = BRIGHT_STARS;
-  const n = B.count[tier];
+  const n = B.count[top];
   const total = n + B.heroes.length;
   const center = new Float32Array(total * 3);
   const star = new Float32Array(total * 4);
@@ -26,11 +30,14 @@ function build(tier: Tier) {
 
   const place = (i: number, tx: number, ty: number, size: number, brightness: number) => {
     d.set(tx, ty, -1).normalize().multiplyScalar(B.radius);
-    center.set([d.x, d.y, d.z], i * 3);
-    star.set([size, brightness, SPIKE_ANGLE, rnd.next()], i * 4);
+    d.toArray(center, i * 3);
+    star[i * 4] = size;
+    star[i * 4 + 1] = brightness;
+    star[i * 4 + 2] = SPIKE_ANGLE;
+    star[i * 4 + 3] = rnd.next();
     // Bright stars lean white / blue-white / warm white (the reddest ones are rarely the brightest).
     const c = palette[rnd.weighted([0.3, 0.35, 0.25, 0.1, 0])];
-    color.set([c.r, c.g, c.b], i * 3);
+    c.toArray(color, i * 3);
   };
 
   B.heroes.forEach((h, i) => place(i, h.at[0], h.at[1], h.size, h.brightness));
@@ -53,11 +60,14 @@ function build(tier: Tier) {
 
 /** The brightest stars, with diffraction spikes — what makes the sky read as a telescope photograph. */
 export default function BrightStars() {
-  const tier = useStore((s) => s.tier);
-  const geometry = useMemo(() => build(tier), [tier]);
+  const { tier, built } = useBuildTier();
+  const geometry = useMemo(() => build(built), [built]);
   const material = useMemo(createBrightStarMaterial, []);
   const mesh = useRef<Mesh>(null);
 
+  useEffect(() => {
+    geometry.instanceCount = drawn(tier);
+  }, [geometry, tier]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => () => material.dispose(), [material]);
 

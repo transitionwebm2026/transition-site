@@ -15,13 +15,13 @@ import {
 } from 'three';
 import { MARK_IMAGE } from '@/lib/logo';
 import { PALETTE } from '@/lib/palette';
-import { SHOTS } from '@/lib/timeline';
+import { PHASES, SHOTS } from '@/lib/timeline';
 import { BACKDROP_FPS, useStore } from '@/lib/store';
 import BakeWarmup, { prepareBakes } from './BakeWarmup';
 import CameraRig from './CameraRig';
 import DeviceTier from './DeviceTier';
 import Effects from './Effects';
-import { compilePasses } from './precompilePasses';
+import { compilePasses, post } from './precompilePasses';
 import DebugProbe from './DebugProbe';
 import SoundDirector from './SoundDirector';
 import { SPACE_STAGES } from './space/SpaceScene';
@@ -32,6 +32,7 @@ import DiveScene from './dive/DiveScene';
 import InnerWorld from './ring/InnerWorld';
 import { MoonPrebuild, prepareMoon } from './ring/MoonSurface';
 import { prepareTitleTextures } from './ring/titleTextures';
+import { prepareRingSymbols } from './ring/HologramRing';
 import { nextTask, slicer } from './utils/slice';
 
 // Performance marks for scripts/vitals.mjs: chunk evaluated → canvas created → scene ready.
@@ -49,27 +50,66 @@ const STAGES: ReactElement[] = [
 
 /** Parts that render a GPU bake as they mount (the sky, the nebula clouds, the Earth): they need the bake programs. */
 const BAKES = new Set(['sky', 'far', 'inner']);
-const bakes = (i: number) => BAKES.has(String(STAGES[i].key));
+const keyOf = (i: number) => String(STAGES[i].key);
+const bakes = (i: number) => BAKES.has(keyOf(i));
+
+/**
+ * The opening: what the first view shows, and what the first scroll needs at once (the icons burst into the dust that
+ * gathers into the logo). The rest (the dive, the Moon, the ring) is only seen from the dive on.
+ */
+const OPENING = new Set(['sky', 'far', 'stars', 'meteors', 'logo', 'particles']);
+const opening = (i: number) => OPENING.has(keyOf(i));
+const OPENING_PARTS = [...STAGES.keys()].filter(opening);
+
+/** Scrolled this far (half way to the dive), the parts still missing are built without waiting between them. */
+const HURRY_AT = PHASES.find((p) => p.id === 'dive')!.start / 2;
 
 /**
  * What a part needs before it can mount without suspending: fetches, the logo sampling, the Moon's ground, the ring's
- * title panels. They all start together when the shutter has opened (the fetch at once), and run while other parts
- * mount, instead of one after another.
+ * title panels. Run while other parts mount, instead of one after another.
  */
 const PREPARE: Record<string, () => Promise<unknown>> = {
   logo: prepareLogo3D,
   particles: prepareLogoSamples,
   moon: prepareMoon,
   // The ground under the ring is the Moon's: without it, it would be built at once, in one long task.
-  inner: () => Promise.all([prepareMoon(), prepareTitleTextures()]),
+  inner: () => Promise.all([prepareMoon(), prepareTitleTextures(), prepareRingSymbols()]),
 };
-const prepareOf = (i: number) => PREPARE[String(STAGES[i].key)];
+const prepareOf = (i: number) => PREPARE[keyOf(i)];
+/**
+ * Preparations that may run while the entrance is still opening: in a worker (the Moon's ground) or in slices of a few
+ * ms (the logo's geometry and its dust). The rest is main-thread work in longer slices: once the shutter is open.
+ */
+const EARLY_PREPARE = new Set(['logo', 'particles', 'moon']);
 
 /**
- * Mounting order, among the parts that are ready: the CPU-only parts first, while the GPU driver is still compiling
- * the bake programs in parallel (BakeWarmup), then the parts that bake.
+ * Mounting order, among the parts that are ready: the opening's parts first, and in each group the CPU-only parts
+ * before the parts that bake (the GPU driver is still compiling the bake programs meanwhile: BakeWarmup).
  */
-const ORDER = [...STAGES.keys()].sort((a, b) => Number(bakes(a)) - Number(bakes(b)));
+const ORDER = [...STAGES.keys()].sort(
+  (a, b) => Number(!opening(a)) - Number(!opening(b)) || Number(bakes(a)) - Number(bakes(b)),
+);
+
+/**
+ * Whether the scene may start running once the opening is in, the rest following while it runs. Opt-in (`?early`),
+ * for testing on real phones: in emulation (CPU ×4) it showed the scene no sooner, and building the later parts while
+ * the icons fly cost them frames (15 → 21 frames over 50 ms in the first 5 s). Even then only on the home journey near
+ * its top (a service page opens on the ring), and only where shader programs compile in the background
+ * (KHR_parallel_shader_compile): without it a program compiling while frames run would hold them up.
+ */
+function canStartEarly(gl: WebGLRenderer) {
+  const s = useStore.getState();
+  if (!new URLSearchParams(window.location.search).has('early')) return false;
+  if (s.shotMode || s.off.has('precompile') || s.mode !== 'journey' || s.progress > HURRY_AT) return false;
+  return gl.extensions.has('KHR_parallel_shader_compile');
+}
+
+/** Resolves after `n` frames have been drawn (and the task that drew the last one has ended). */
+const afterFrames = (n: number) =>
+  new Promise<void>((resolve) => {
+    const step = () => (--n > 0 ? requestAnimationFrame(step) : setTimeout(resolve, 0));
+    requestAnimationFrame(step);
+  });
 
 // The mark's outlines and image are small downloads: start them with the scene's code (the image only warms the cache).
 if (typeof window !== 'undefined') {
@@ -91,9 +131,7 @@ function Mounted({ fn }: { fn: () => void }) {
  * compileAsync also returns a promise that resolves once every program is ready.
  */
 function asFrameRenders<T>(gl: WebGLRenderer, compile: () => T): T {
-  const s = useStore.getState();
-  const viaComposer = s.tier > 1 && !s.off.has('post');
-  const target = viaComposer ? new WebGLRenderTarget(1, 1, { type: HalfFloatType, depthBuffer: false }) : null;
+  const target = post.composer ? new WebGLRenderTarget(1, 1, { type: HalfFloatType, depthBuffer: false }) : null;
   const prev = gl.getRenderTarget();
   gl.setRenderTarget(target);
   const result = compile();
@@ -103,12 +141,50 @@ function asFrameRenders<T>(gl: WebGLRenderer, compile: () => T): T {
   return result;
 }
 
+type Program = { getUniforms(): unknown; getAttributes(): unknown };
+
+/**
+ * First uses are synchronous round trips to the GPU — texture uploads, and each program's uniform and attribute
+ * locations. Done here in short slices, for everything in the scene (what was done already costs nothing), rather
+ * than inside a frame.
+ */
+async function firstUses(gl: WebGLRenderer, scene: Object3D, cancelled: () => boolean) {
+  const programs = new Set<Program>();
+  const textures = new Set<Texture>();
+  scene.traverse((o) => {
+    const m = (o as Mesh).material;
+    for (const mat of Array.isArray(m) ? m : m ? [m] : []) {
+      const program = (gl.properties.get(mat) as { currentProgram?: Program }).currentProgram;
+      if (program) programs.add(program);
+      for (const u of Object.values((mat as ShaderMaterial).uniforms ?? {})) {
+        const t = u.value as Texture | null;
+        if (t?.isTexture && t.image && !t.isRenderTargetTexture) textures.add(t);
+      }
+    }
+  });
+  const rest = slicer();
+  for (const texture of textures) {
+    if (cancelled()) return;
+    gl.initTexture(texture);
+    await rest();
+  }
+  for (const program of programs) {
+    if (cancelled()) return;
+    program.getUniforms();
+    program.getAttributes();
+    await rest();
+  }
+}
+
 /**
  * Builds the scene one part per task instead of all at once (which froze the page for seconds on phones). A part
  * mounts once what it needs is prepared, so none of them suspends; its shader compile starts as soon as it is in, so
- * the GPU compiles while the CPU builds the next. Then it waits for every program it will ever need — the dive, the
- * Moon, the holograms, still hidden — and only then starts the render loop: no frame ever waits on a compile, at load
- * or in the middle of the dive.
+ * the GPU compiles while the CPU builds the next. The render loop starts once every program the frames need is
+ * compiled: no frame ever waits on a compile.
+ *
+ * With `?early` (see canStartEarly) the scene starts once the opening is in (the sky, the stars, the icons and the
+ * logo they turn into): the dive, the Moon and the ring follow while it runs, one part every few frames, each
+ * compiled before it is ever seen.
  */
 function Stages() {
   const gl = useThree((s) => s.gl);
@@ -117,14 +193,44 @@ function Stages() {
   const ready = useStore((s) => s.tierReady);
   // The shader compile (BakeWarmup) starts as soon as the canvas exists; the CPU builds wait for the shutter to open.
   const entered = useStore((s) => s.entered || s.shotMode);
+  const live = useStore((s) => s.sceneLive);
+  const hurry = useStore((s) => s.mode !== 'journey' || s.progress > HURRY_AT);
+  const [split] = useState(() => canStartEarly(gl));
+  /** Start before the later parts are in. */
+  const early = split && !hurry;
   /** The bake programs are compiled. */
   const [warm, setWarm] = useState(false);
   /** Parts whose data is ready, and parts that have mounted. */
   const [prepared, setPrepared] = useState<ReadonlySet<number>>(() => new Set());
   const [mounted, setMounted] = useState<ReadonlySet<number>>(() => new Set());
   const done = warm && mounted.size === STAGES.length;
-  // One part mounts at a time: the first in order that is prepared (and, if it bakes, has its bake programs).
-  const mounting = entered ? ORDER.find((i) => !mounted.has(i) && prepared.has(i) && (warm || !bakes(i))) : undefined;
+  const openingDone = warm && OPENING_PARTS.every((i) => mounted.has(i));
+  // Latched: once the start is under way it is not called off when `early` changes.
+  const starting = useRef(false);
+  if (done || (openingDone && early)) starting.current = true;
+  const start = starting.current;
+  /** Every part is in (read when the start completes), and everything compiled and warmed up (no more to do). */
+  const allIn = useRef(done);
+  allIn.current = done;
+  const complete = useRef(false);
+  /**
+   * Parts that have mounted but are not in `mounted` yet (it is updated a task or a few frames later). They must stay
+   * rendered: otherwise a part prepared meanwhile, earlier in the order, would take the slot, unmount this one, and it
+   * would mount (and bake) a second time.
+   */
+  const landed = useRef(new Set<number>());
+  // One part mounts at a time: the first in order that is prepared (and, if it bakes, has its bake programs). While
+  // the scene starts early, the later parts wait for it to run.
+  const mounting = entered
+    ? ORDER.find(
+        (i) =>
+          !mounted.has(i) &&
+          !landed.current.has(i) &&
+          prepared.has(i) &&
+          (warm || !bakes(i)) &&
+          (opening(i) || !early || live),
+      )
+    : undefined;
   const precompile = !useStore.getState().off.has('precompile');
 
   useEffect(() => {
@@ -144,82 +250,69 @@ function Stages() {
     if (!ready) return;
     let gone = false;
     STAGES.forEach((_, i) => {
-      // The Moon builds in a worker: it can start during the entrance. The rest is main-thread work: after it.
-      if (!entered && STAGES[i].key !== 'moon') return;
+      if (!entered && !EARLY_PREPARE.has(keyOf(i))) return;
+      // Starting early: the later parts' main-thread work waits until the scene runs.
+      if (early && !live && !opening(i) && keyOf(i) !== 'moon') return;
       const job = prepareOf(i)?.() ?? Promise.resolve();
-      void job.then(() => !gone && setPrepared((s) => new Set(s).add(i)));
+      void job.then(() => !gone && setPrepared((s) => (s.has(i) ? s : new Set(s).add(i))));
     });
     return () => {
       gone = true;
     };
-  }, [ready, entered]);
+  }, [ready, entered, early, live]);
 
   // Profiling (scripts/vitals.mjs --profile): from when a part starts mounting until it has.
   const since = useRef(0);
   if (mounting !== undefined && since.current === 0) since.current = performance.now();
   const onMounted = (i: number) => {
-    performance.measure(`part ${String(STAGES[i].key)}`, { start: since.current, end: performance.now() });
+    landed.current.add(i);
+    performance.measure(`part ${keyOf(i)}`, { start: since.current, end: performance.now() });
     since.current = 0;
-    void nextTask().then(() => {
-      setMounted((s) => {
-        const next = new Set(s).add(i);
-        useStore.setState({ stage: `built ${next.size}/${STAGES.length}` });
+    // While the scene runs, a few frames between parts, so their builds never land in the same frame.
+    const s = useStore.getState();
+    const paced = s.sceneLive && !(s.mode !== 'journey' || s.progress > HURRY_AT);
+    void (paced ? afterFrames(2) : nextTask()).then(() => {
+      setMounted((m) => {
+        const next = new Set(m).add(i);
+        const label = useStore.getState().sceneLive ? 'running; built' : 'built';
+        useStore.setState({ stage: `${label} ${next.size}/${STAGES.length}` });
         return next;
       });
-      // Start this part's programs compiling now (no waiting here: plain compile, no polling).
-      if (precompile) asFrameRenders(gl, () => gl.compile(scene, camera));
+      // Start this part's programs compiling now (no waiting here: plain compile, no polling). Not while the scene
+      // runs: each call walks every material in the scene, and the later parts are compiled together once all are in.
+      if (precompile && !useStore.getState().sceneLive) asFrameRenders(gl, () => gl.compile(scene, camera));
     });
   };
 
+  // The start: every program the frames will use compiled, first uses done, then the render loop.
   useEffect(() => {
-    if (!done) return;
+    if (!start) return;
     let cancelled = false;
     const run = async () => {
+      const all = allIn.current;
       performance.mark('scene-mounted');
       useStore.setState({ stage: 'compiling shaders' });
-      const s = useStore.getState();
-      if (!s.off.has('precompile')) {
+      if (precompile) {
         const compiled = asFrameRenders(gl, () => gl.compileAsync(scene, camera));
-        const target = s.tier > 1 && !s.off.has('post') ? new WebGLRenderTarget(1, 1, { type: HalfFloatType, depthBuffer: false }) : null;
+        const target = post.composer ? new WebGLRenderTarget(1, 1, { type: HalfFloatType, depthBuffer: false }) : null;
         const passes = target ? compilePasses(gl, target) : null;
         await Promise.race([Promise.all([compiled, passes]), new Promise((resolve) => setTimeout(resolve, 8000))]);
         target?.dispose();
-        // First uses are synchronous round trips to the GPU — texture uploads, and each program's uniform and
-        // attribute locations. Do them now, in short slices, rather than all inside the first frame.
-        type Program = { getUniforms(): unknown; getAttributes(): unknown };
-        const programs = new Set<Program>();
-        const textures = new Set<Texture>();
-        scene.traverse((o) => {
-          const m = (o as Mesh).material;
-          for (const mat of Array.isArray(m) ? m : m ? [m] : []) {
-            const program = (gl.properties.get(mat) as { currentProgram?: Program }).currentProgram;
-            if (program) programs.add(program);
-            for (const u of Object.values((mat as ShaderMaterial).uniforms ?? {})) {
-              const t = u.value as Texture | null;
-              if (t?.isTexture && t.image && !t.isRenderTargetTexture) textures.add(t);
-            }
-          }
-        });
         useStore.setState({ stage: 'uploading textures/programs' });
-        const rest = slicer();
-        for (const texture of textures) {
-          gl.initTexture(texture);
-          await rest();
-        }
-        for (const program of programs) {
-          program.getUniforms();
-          program.getAttributes();
-          await rest();
-        }
+        await firstUses(gl, scene, () => cancelled);
       }
       if (cancelled) return;
       useStore.setState({ stage: 'starting frames' });
+      // Everything was in: nothing left to finish once it runs.
+      complete.current = all;
       // The camera and every damped value start where the page already is.
       useStore.setState((v) => ({ sceneLive: true, snapId: v.snapId + 1 }));
       requestAnimationFrame(() =>
         requestAnimationFrame(() => {
           performance.mark('scene-ready');
           performance.measure('first-frames', 'scene-mounted', 'scene-ready');
+          if (all) performance.mark('scene-complete');
+          useStore.setState({ stage: all ? 'complete' : 'running; building the rest' });
           // The intro drift runs from the moment the scene can be seen.
           if (useStore.getState().shotMode) useStore.setState({ assetsLoaded: true, started: true, startedAt: -1e6 });
           else useStore.setState({ assetsLoaded: true, startedAt: performance.now() / 1000 });
@@ -230,7 +323,29 @@ function Stages() {
     return () => {
       cancelled = true;
     };
-  }, [done, gl, scene, camera]);
+  }, [start, gl, scene, camera, precompile]);
+
+  // Started early: once the later parts are in too, their programs are compiled in the background (each part's compile
+  // began as it mounted) and their first uses done in slices, long before the dive shows them.
+  useEffect(() => {
+    if (!done || !live || complete.current) return;
+    let cancelled = false;
+    const finish = async () => {
+      if (precompile) {
+        useStore.setState({ stage: 'compiling the rest' });
+        await Promise.race([asFrameRenders(gl, () => gl.compileAsync(scene, camera)), new Promise((r) => setTimeout(r, 8000))]);
+        await firstUses(gl, scene, () => cancelled);
+      }
+      if (cancelled) return;
+      complete.current = true;
+      performance.mark('scene-complete');
+      useStore.setState({ stage: 'complete (started early)' });
+    };
+    void finish();
+    return () => {
+      cancelled = true;
+    };
+  }, [done, live, gl, scene, camera, precompile]);
 
   if (!ready) return null;
   return (
@@ -238,7 +353,7 @@ function Stages() {
       {/* Holds the bake programs until the bakes have used them. */}
       {warm && <BakeWarmup done={done} />}
       {STAGES.map((stage, i) =>
-        mounted.has(i) || i === mounting ? (
+        mounted.has(i) || landed.current.has(i) || i === mounting ? (
           <Suspense key={i} fallback={null}>
             {stage}
             <Mounted fn={() => onMounted(i)} />

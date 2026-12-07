@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { BufferGeometry, Color, Float32BufferAttribute, Vector3, type Group } from 'three';
 import { useStore, type Tier } from '@/lib/store';
+import { useBuildTier, type DrawTier } from '../utils/useBuildTier';
 import { createRandom } from '@/lib/random';
 import { DUST, NEBULA_BAND, STARS } from '@/lib/space';
 import { VISIBILITY, windowAlpha } from '@/lib/timeline';
@@ -11,28 +12,35 @@ import { PALETTE } from '@/lib/palette';
 import { createStarMaterial } from '../materials/starMaterial';
 
 type Layer = {
-  count: number;
+  count: Record<Tier, number>;
   radius: readonly [number, number];
   size: readonly [number, number];
   atten: number;
   band?: boolean;
 };
 
+const LAYERS: Layer[] = [
+  { count: STARS.far.count, radius: STARS.far.radius, size: STARS.far.size, atten: 0 },
+  // The Milky Way: far stars concentrated around the galactic band.
+  { count: STARS.band.count, radius: STARS.far.radius, size: STARS.far.size, atten: 0, band: true },
+  // Mid-layer sizes are in "pixels at depth = scale".
+  { count: STARS.mid.count, radius: STARS.mid.radius, size: STARS.mid.size, atten: 1 },
+];
+
+/** How many stars a tier draws: the first ones of the buffer (see buildStars). */
+const starsAt = (t: DrawTier) => LAYERS.reduce((s, l) => s + l.count[t], 0);
+
 /** Band axes: the band is the circle dot(d, n) = offset; t1/t2 span its plane. */
 const bandN = new Vector3(...NEBULA_BAND.normal).normalize();
 const bandT1 = new Vector3().crossVectors(bandN, new Vector3(0, 0, 1)).normalize();
 const bandT2 = new Vector3().crossVectors(bandN, bandT1);
 
-function buildStars(tier: Tier) {
-  const t = (tier === 0 ? 1 : tier) as Tier;
-  const layers: Layer[] = [
-    { count: STARS.far.count[t], radius: STARS.far.radius, size: STARS.far.size, atten: 0 },
-    // The Milky Way: far stars concentrated around the galactic band.
-    { count: STARS.band.count[t], radius: STARS.far.radius, size: STARS.far.size, atten: 0, band: true },
-    // Mid-layer sizes are in "pixels at depth = scale".
-    { count: STARS.mid.count[t], radius: STARS.mid.radius, size: STARS.mid.size, atten: 1 },
-  ];
-  const total = layers.reduce((s, l) => s + l.count, 0);
+/**
+ * Stars for `top` and every tier below it, in tier order: the lowest tier's stars of every layer first, then what
+ * the next tier adds. A lower tier draws only the start of the buffer, so stepping down rebuilds nothing.
+ */
+function buildStars(top: DrawTier) {
+  const total = starsAt(top);
   const pos = new Float32Array(total * 3);
   const col = new Float32Array(total * 3);
   const size = new Float32Array(total);
@@ -44,38 +52,46 @@ function buildStars(tier: Tier) {
 
   const d = new Vector3();
   let i = 0;
-  for (const l of layers) {
-    for (let k = 0; k < l.count; k++, i++) {
-      const r = rnd.range(l.radius[0], l.radius[1]);
-      if (l.band) {
-        // Around the band circle, Gaussian across it (Box–Muller).
-        const g = Math.sqrt(-2 * Math.log(1 - rnd.next())) * Math.cos(2 * Math.PI * rnd.next());
-        const h = Math.max(-0.95, Math.min(0.95, NEBULA_BAND.offset + g * NEBULA_BAND.width * STARS.band.spread));
-        const th = rnd.next() * Math.PI * 2;
-        const s = Math.sqrt(1 - h * h);
-        d.copy(bandT1).multiplyScalar(Math.cos(th) * s).addScaledVector(bandT2, Math.sin(th) * s).addScaledVector(bandN, h);
-      } else {
-        const th = rnd.next() * Math.PI * 2;
-        const ph = Math.acos(2 * rnd.next() - 1);
-        d.set(Math.sin(ph) * Math.cos(th), Math.sin(ph) * Math.sin(th), Math.cos(ph));
+  for (let t = 1; t <= top; t++) {
+    for (const l of LAYERS) {
+      const n = l.count[t as DrawTier] - (t > 1 ? l.count[(t - 1) as DrawTier] : 0);
+      for (let k = 0; k < n; k++, i++) {
+        const r = rnd.range(l.radius[0], l.radius[1]);
+        if (l.band) {
+          // Around the band circle, Gaussian across it (Box–Muller).
+          const g = Math.sqrt(-2 * Math.log(1 - rnd.next())) * Math.cos(2 * Math.PI * rnd.next());
+          const h = Math.max(-0.95, Math.min(0.95, NEBULA_BAND.offset + g * NEBULA_BAND.width * STARS.band.spread));
+          const th = rnd.next() * Math.PI * 2;
+          const s = Math.sqrt(1 - h * h);
+          d.copy(bandT1).multiplyScalar(Math.cos(th) * s).addScaledVector(bandT2, Math.sin(th) * s).addScaledVector(bandN, h);
+        } else {
+          const th = rnd.next() * Math.PI * 2;
+          const ph = Math.acos(2 * rnd.next() - 1);
+          d.set(Math.sin(ph) * Math.cos(th), Math.sin(ph) * Math.sin(th), Math.cos(ph));
+        }
+        pos[i * 3] = d.x * r;
+        pos[i * 3 + 1] = d.y * r;
+        pos[i * 3 + 2] = d.z * r;
+        const c = palette[rnd.weighted(STARS.colorWeights)];
+        col[i * 3] = c.r;
+        col[i * 3 + 1] = c.g;
+        col[i * 3 + 2] = c.b;
+        // Power-law brightness: mostly faint, a few bright enough to bloom. Band stars are mostly faint.
+        const b = Math.pow(rnd.next(), l.band ? 9 : 6);
+        bright[i] = (l.band ? 0.42 : 0.55) + b * 2.6;
+        size[i] = (l.size[0] + (l.size[1] - l.size[0]) * Math.pow(rnd.next(), 3)) * (l.atten ? STARS.mid.radius[0] : 1);
+        atten[i] = l.atten;
+        tw[i * 2] = rnd.range(0.4, 2.2);
+        tw[i * 2 + 1] = rnd.range(0, Math.PI * 2);
       }
-      pos.set([d.x * r, d.y * r, d.z * r], i * 3);
-      const c = palette[rnd.weighted(STARS.colorWeights)];
-      col.set([c.r, c.g, c.b], i * 3);
-      // Power-law brightness: mostly faint, a few bright enough to bloom. Band stars are mostly faint.
-      const b = Math.pow(rnd.next(), l.band ? 9 : 6);
-      bright[i] = (l.band ? 0.42 : 0.55) + b * 2.6;
-      size[i] = (l.size[0] + (l.size[1] - l.size[0]) * Math.pow(rnd.next(), 3)) * (l.atten ? STARS.mid.radius[0] : 1);
-      atten[i] = l.atten;
-      tw.set([rnd.range(0.4, 2.2), rnd.range(0, Math.PI * 2)], i * 2);
     }
   }
   return toGeometry(pos, col, size, bright, atten, tw);
 }
 
-function buildDust(tier: Tier) {
-  const t = (tier === 0 ? 1 : tier) as Tier;
-  const n = DUST.count[t];
+/** Motes for `top`; they are all alike, so a lower tier draws the first DUST.count[tier]. */
+function buildDust(top: DrawTier) {
+  const n = DUST.count[top];
   const pos = new Float32Array(n * 3);
   const col = new Float32Array(n * 3);
   const size = new Float32Array(n);
@@ -86,12 +102,15 @@ function buildDust(tier: Tier) {
   const rnd = createRandom(4242);
   const { min, max } = DUST.box;
   for (let i = 0; i < n; i++) {
-    pos.set([rnd.range(min[0], max[0]), rnd.range(min[1], max[1]), rnd.range(min[2], max[2])], i * 3);
+    for (let k = 0; k < 3; k++) pos[i * 3 + k] = rnd.range(min[k], max[k]);
     const c = warm[rnd.weighted([0.5, 0.3, 0.2])];
-    col.set([c.r, c.g, c.b], i * 3);
+    col[i * 3] = c.r;
+    col[i * 3 + 1] = c.g;
+    col[i * 3 + 2] = c.b;
     size[i] = rnd.range(DUST.size[0], DUST.size[1]);
     bright[i] = rnd.range(0.08, 0.28);
-    tw.set([rnd.range(0.2, 0.6), rnd.range(0, Math.PI * 2)], i * 2);
+    tw[i * 2] = rnd.range(0.2, 0.6);
+    tw[i * 2 + 1] = rnd.range(0, Math.PI * 2);
   }
   return toGeometry(pos, col, size, bright, atten, tw);
 }
@@ -116,14 +135,18 @@ function toGeometry(
 
 /** Far + mid star layers (one draw call) and a near layer of warm dust motes for foreground parallax. */
 export default function Starfield() {
-  const tier = useStore((s) => s.tier);
+  const { tier, built } = useBuildTier();
   const group = useRef<Group>(null);
   const dustGroup = useRef<Group>(null);
-  const stars = useMemo(() => buildStars(tier), [tier]);
-  const dust = useMemo(() => buildDust(tier), [tier]);
+  const stars = useMemo(() => buildStars(built), [built]);
+  const dust = useMemo(() => buildDust(built), [built]);
   const starMat = useMemo(() => createStarMaterial({ scale: 1, softness: 5, twinkle: 0.35 }), []);
   const dustMat = useMemo(() => createStarMaterial({ scale: DUST.scale, softness: 1.6, twinkle: 0.4 }), []);
 
+  useEffect(() => {
+    stars.setDrawRange(0, starsAt(tier));
+    dust.setDrawRange(0, DUST.count[tier]);
+  }, [stars, dust, tier]);
   useEffect(() => () => stars.dispose(), [stars]);
   useEffect(() => () => dust.dispose(), [dust]);
   useEffect(

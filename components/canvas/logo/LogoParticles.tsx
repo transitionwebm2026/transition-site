@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { BufferGeometry, Float32BufferAttribute, type Points } from 'three';
-import { useStore, type Tier } from '@/lib/store';
+import { useStore } from '@/lib/store';
+import { useBuildTier } from '../utils/useBuildTier';
 import { ASSEMBLY, LOGO3D } from '@/lib/logo';
 import type { LogoSamples } from '@/lib/logoSampler';
 import { createRandom } from '@/lib/random';
@@ -28,9 +29,15 @@ function buildGeometry(samples: LogoSamples) {
     const z = rnd.range(-1, 1);
     const a = rnd.next() * Math.PI * 2;
     const r = Math.sqrt(1 - z * z);
-    burst.set([r * Math.cos(a), r * Math.sin(a), z, B.distance[0] + (B.distance[1] - B.distance[0]) * Math.pow(rnd.next(), B.skew)], i * 4);
+    burst[i * 4] = r * Math.cos(a);
+    burst[i * 4 + 1] = r * Math.sin(a);
+    burst[i * 4 + 2] = z;
+    burst[i * 4 + 3] = B.distance[0] + (B.distance[1] - B.distance[0]) * Math.pow(rnd.next(), B.skew);
     // Control offset (a gentle swirl on the way into the mark) + which icon this particle comes from.
-    ctrl.set([rnd.range(-curve.x, curve.x), rnd.range(-curve.y, curve.y), rnd.range(curve.z[0], curve.z[1]), rnd.next()], i * 4);
+    ctrl[i * 4] = rnd.range(-curve.x, curve.x);
+    ctrl[i * 4 + 1] = rnd.range(-curve.y, curve.y);
+    ctrl[i * 4 + 2] = rnd.range(curve.z[0], curve.z[1]);
+    ctrl[i * 4 + 3] = rnd.next();
     delay[i] = rnd.range(d.min, d.max);
     size[i] = rnd.range(particleSize[0], particleSize[1]);
     seed[i] = rnd.next();
@@ -53,16 +60,16 @@ function buildGeometry(samples: LogoSamples) {
  * completely — the logo stays solid from there on, through the dive.
  */
 export default function LogoParticles() {
-  const tier = useStore((s) => s.tier);
-  const samples = useLogoSamples();
+  const { tier, built } = useBuildTier();
+  const samples = useLogoSamples(built);
   const points = useRef<Points>(null);
   const geometry = useMemo(() => buildGeometry(samples), [samples]);
   const material = useMemo(() => createLogoParticlesMaterial(), []);
   const tracker = useMemo(createAssembleTracker, []);
 
-  // Tiering draws a prefix of the (randomly ordered) samples — no rebuild.
+  // Sampled for the highest tier seen; a lower one draws a prefix of the (randomly ordered) samples — no rebuild.
   useEffect(() => {
-    geometry.setDrawRange(0, ASSEMBLY.particles.count[tier as Tier]);
+    geometry.setDrawRange(0, ASSEMBLY.particles.count[tier]);
   }, [geometry, tier]);
 
   useEffect(

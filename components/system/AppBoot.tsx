@@ -43,9 +43,14 @@ export default function AppBoot() {
           explosionOrigins.hold = E;
         },
         state: () => {
-          const { progress, phase, ringIndex, ringTurn, tier, detectedTier, gpu, dpr, perf, mode, serviceIndex } =
-            useStore.getState();
-          return { progress, phase, ringIndex, ringTurn, tier, detectedTier, gpu, dpr, perf, mode, serviceIndex };
+          const s = useStore.getState();
+          const { progress, phase, ringIndex, ringTurn, tier, detectedTier, gpu, dpr, perf, mode, serviceIndex } = s;
+          // Load flags too, for the load-timing scripts.
+          const { webgl, mounting, started, entered, tierReady, sceneLive, assetsLoaded, stage } = s;
+          return {
+            ...{ progress, phase, ringIndex, ringTurn, tier, detectedTier, gpu, dpr, perf, mode, serviceIndex },
+            ...{ webgl, mounting, started, entered, tierReady, sceneLive, assetsLoaded, stage },
+          };
         },
       };
     }

@@ -164,10 +164,14 @@ void main() {
     vec2 auv = vec2((cell.x + iuv.x) / uGrid.x, 1.0 - (cell.y + 1.0 - iuv.y) / uGrid.y);
     float icon = texture2D(uAtlas, auv).a * inside;
     // Crumbling: each bit is gone once its grain has left; the bits about to go glow a little warmer (not white).
-    float td = crumbleAt(clamp(iuv, 0.0, 1.0), vSeed);
-    float gone = smoothstep(td - 0.015, td, vE);
-    float ember = smoothstep(td - 0.09, td - 0.015, vE) * step(0.0001, vE);
-    icon *= 1.0 - gone;
+    // Before the explosion nothing is gone or glowing (every bit breaks off at e >= uCrumble.x > 0), so the noise
+    // is only worked out on the glyph, once it has begun: most frames, on a phone, skip it.
+    float ember = 0.0;
+    if (vE >= 0.0001 && icon > 0.0) {
+      float td = crumbleAt(clamp(iuv, 0.0, 1.0), vSeed);
+      ember = smoothstep(td - 0.09, td - 0.015, vE);
+      icon *= 1.0 - smoothstep(td - 0.015, td, vE);
+    }
     // Round window for the halo only — the icon itself is never faded at its corners (that clipped square glyphs).
     col = vColor * halo * (1.0 - smoothstep(0.0, 0.2, vE)) * smoothstep(1.0, 0.72, sqrt(r2))
         + mix(hot, vColor * 1.2, ember) * icon * (1.5 + ember * 0.6);
