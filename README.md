@@ -342,7 +342,8 @@ is its page address.
 | `/services/systems/<category>` | "Coming soon" |
 | `/contact` | WhatsApp, phone, and a form that writes the WhatsApp message |
 
-- **Videos** are portrait (9:16). Put files in `public/videos/` and set `src` (and `poster`).
+- **Videos** are portrait (9:16). Re-encode each to H.264 720p into `public/work/<client>/` with a frame of it as the
+  poster, and set `src` and `poster`; the raw files stay in their own folder under `public/`, kept out of git.
 - **Profiles:** `photo` and `designs` are images under `public/work/`.
 - **Brands:** drop the logo in `public/logos/` (kept out of git), describe how it splits into layers in
   `scripts/brand-assets.mjs`, and run `node scripts/brand-assets.mjs <id>`. It writes the layers, logo, mark, gallery

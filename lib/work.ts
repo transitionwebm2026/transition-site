@@ -9,8 +9,8 @@
  *   node scripts/site-shots.mjs <shots> <url>.
  * - Social profiles (the doctors / clients): `photo` and `designs` are image paths under /public (e.g. /work/a.jpg),
  *   `url` links to the page. Each has its own page: /services/social-media/<category>/<id>.
- * - Videos: all portrait (9:16). `src` is a file under /public/videos or a full URL (mp4 / webm); `poster` is its
- *   still image. Each has its own page, to send to someone: /services/media-production/<category>/<id>.
+ * - Videos: all portrait (9:16). `src` is an mp4 under /public/work/<client> (re-encoded to H.264 720p; the raw files
+ *   stay in their own folder, kept out of git) or a full URL; `poster` is its still image. Each has its own page, to send to someone: /services/media-production/<category>/<id>.
  * - Ids are the address of a page: lowercase letters, digits and dashes, and keep them once shared.
  */
 import type { Locale } from './i18n';
@@ -52,9 +52,6 @@ export type Profile = {
 
 const text = (en: string, ar: string): Text => ({ en, ar });
 
-const videos = (count: number): readonly Video[] =>
-  Array.from({ length: count }, (_, i) => ({ id: `video-${i + 1}`, title: text(`Video ${i + 1}`, `فيديو ${i + 1}`) }));
-
 const STATS = [
   { label: text('Followers', 'المتابعين'), value: '—' },
   { label: text('Reach', 'الوصول'), value: '—' },
@@ -66,21 +63,6 @@ const STORY = [
   text('The content plan: what we posted, how often, and why.', 'خطة المحتوى: نشرنا إيه، وكل قد إيه، وليه.'),
   text('What changed: the results we can show.', 'إيه اللي اتغير: النتائج اللي نقدر نعرضها.'),
 ];
-
-/** PLACEHOLDER profiles: replace each with a real one (name, field, words, photo, designs, videos). */
-const profile = (id: string, name: Text, field: Text, about: Text): Profile => ({
-  id,
-  name,
-  field,
-  about,
-  platforms: ['instagram', 'facebook', 'tiktok'],
-  designs: [],
-  videos: videos(4),
-  stats: STATS,
-  story: STORY,
-});
-
-const six = <T>(make: (n: number) => T) => Array.from({ length: 6 }, (_, i) => make(i + 1));
 
 /** A client's video: `/work/<folder>/<id>.mp4` (re-encoded to H.264 720p) with a frame of it as `<id>.webp`. */
 const clientVideo = (folder: string, id: string, en: string, ar: string): Video => ({
@@ -246,21 +228,125 @@ const B_ACTIVE: Profile = {
   story: STORY,
 };
 
+/** Mass Building: files in /public/work/mass-building (its raw d2 was a copy of d1, so it has six designs). */
+const MASS_BUILDING_VIDEOS: readonly Video[] = [
+  clientVideo('mass-building', 'window-size', "Three things to check before you sign off a window's size", '3 حاجات لازم تراجعها قبل ما تعتمد مقاس الشباك'),
+  clientVideo('mass-building', 'glass-type', "Choosing glass isn't just about looks", 'اختيار نوع الزجاج مش قرار شكلي'),
+  clientVideo('mass-building', 'glass-handrails', 'Two ways to fix glass handrails: spigots or a U-channel', 'طريقتين لتثبيت درابزين الزجاج: Spigot ولا U-Channel'),
+  clientVideo('mass-building', 'aluminium-windows', "Before you choose aluminium windows, don't just ask the price", 'قبل ما تختار شبابيك الألمنيوم متسألش على السعر بس'),
+  clientVideo('mass-building', 'shower-enclosure', 'A framed or a frameless shower?', 'شاور Framed ولا Frameless؟'),
+];
+
+const MASS_BUILDING: Profile = {
+  id: 'mass-building',
+  name: text('Mass Building', 'Mass Building'),
+  field: text('Façades, aluminium & glass', 'واجهات وألومنيوم وزجاج'),
+  about: text(
+    'Façades, aluminium and glass for buildings, among them projects in the New Administrative Capital. We run its pages: designs that show its finished projects, and videos that explain what to check before choosing windows, glass, handrails or a shower.',
+    'Mass Building للواجهات والألومنيوم والزجاج، ومن مشاريعها مباني في العاصمة الإدارية الجديدة. إحنا بنشغّل صفحاتها: تصميمات بتعرض مشاريعها، وفيديوهات بتشرح تراجع إيه قبل ما تختار الشبابيك أو الزجاج أو الدرابزين أو الشاور.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/mass-building/photo.webp',
+  designs: designsOf('mass-building', 6),
+  videos: MASS_BUILDING_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
+/** STEPS nursery: files in /public/work/steps. */
+const STEPS_VIDEOS: readonly Video[] = [
+  clientVideo('steps', 'front-gate-tour', 'A tour of the nursery, from the front gate in', 'جولة في الحضانة من أول البوابة'),
+  clientVideo('steps', 'little-world', 'A little world, a big experience', 'عالم صغير وتجربة كبيرة'),
+  clientVideo('steps', 'made-with-care', 'Everything here was designed with care', 'كل حاجة هنا متصممة بعناية'),
+  clientVideo('steps', 'learning-by-trying', 'Learning by trying, with friends', 'بيتعلموا بالتجربة ومع أصحابهم'),
+  clientVideo('steps', 'from-arrival', 'Your child with us, from the moment they arrive', 'طفلك معانا من لحظة ما يوصل'),
+];
+
+const STEPS: Profile = {
+  id: 'steps',
+  name: text('STEPS', 'STEPS'),
+  field: text('Nursery', 'حضانة'),
+  about: text(
+    'STEPS, a nursery: "Little Minds. Bright Futures." We run its pages: designs for its activities and days, and videos that take parents round the nursery and through a child’s day in it.',
+    'STEPS حضانة شعارها "Little Minds. Bright Futures". إحنا بنشغّل صفحاتها: تصميمات لأنشطتها وأيامها، وفيديوهات بتاخد الأهالي جولة جوه الحضانة وفي يوم الطفل فيها.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/steps/photo.webp',
+  designs: designsOf('steps', 5),
+  videos: STEPS_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
+/** HAGGAG Design Studio (also in branding): files in /public/work/hagag. The videos don't name the designer, so neither do we. */
+const HAGGAG_VIDEOS: readonly Video[] = [
+  clientVideo('hagag', 'aida-in-russia', 'A story from Aida in Russia', 'حكاية من أوبرا عايدة في روسيا'),
+  clientVideo('hagag', 'designer-to-director', 'Can a set designer become a director?', 'هل ممكن مصمم الديكور يبقى مخرج؟'),
+  clientVideo('hagag', 'beyond-the-opera', 'Shows beyond the Opera House stage', 'عروض خارج خشبة الأوبرا'),
+  clientVideo('hagag', 'july-23-set', 'The set for the 23 July Revolution celebration', 'ديكور حفلة ثورة 23 يوليو'),
+  clientVideo('hagag', 'aida-99', 'Aida 99', 'أوبرا عايدة 99'),
+];
+
+const HAGGAG_PROFILE: Profile = {
+  id: 'haggag-design-studio',
+  name: text('HAGGAG Design Studio', 'HAGGAG Design Studio'),
+  field: text('Stage & set design', 'تصميم الديكور المسرحي'),
+  about: text(
+    'A stage and set design studio: sets for operas, concerts and celebrations, from the Opera House stage to the Pyramids. We run its pages: designs that show its stages, and videos in which the studio’s designer tells the stories behind them.',
+    'استوديو تصميم ديكور مسرحي: ديكورات أوبرا وحفلات واحتفالات، من خشبة دار الأوبرا لحد الأهرامات. إحنا بنشغّل صفحاته: تصميمات بتعرض مسارحه، وفيديوهات بيحكي فيها مصمم الاستوديو حكايات أعماله.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/hagag/photo.webp',
+  designs: designsOf('hagag', 5),
+  videos: HAGGAG_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
 export const PROFILES: Record<Category, readonly Profile[]> = {
   medical: [BIALY, HETTA, MOKADEM, AYMAN, SAMY, B_ACTIVE],
-  others: six((n) =>
-    profile(
-      `client-${n}`,
-      text(`Client ${n}`, `العميل ${n}`),
-      text('Business field', 'مجال العمل'),
-      text('A few words about the client: the business, and what we do for the page.', 'كلمتين عن العميل: المجال، وإحنا بنعمل إيه في الصفحة.'),
-    ),
-  ),
+  others: [MASS_BUILDING, STEPS, HAGGAG_PROFILE],
+};
+
+/**
+ * Ladyqueen Dermatological Laboratory's products, presented by Dr. Amira Al-Naggar (consultant dermatologist, as the
+ * videos introduce her). Only in media production. Files in /public/work/ladyqueen, made from /public/videos/1-3.mp4.
+ */
+const LADYQUEEN_VIDEOS: readonly Video[] = [
+  clientVideo('ladyqueen', 'pigmentation', "Pigmentation: Ladyqueen's whitening foaming cleanser", 'التصبغات: غسول ليدي كوين الرغوي المفتّح'),
+  clientVideo('ladyqueen', 'under-eye', 'Puffiness and fine lines under the eyes: Revive Eye Cream', 'انتفاخات وخطوط تحت العين: كريم Revive للعين'),
+  clientVideo('ladyqueen', 'moisturiser', 'Does every skin type need a moisturiser?', 'هل كل أنواع البشرة بتحتاج مرطب؟'),
+];
+
+/** One of a profile's videos, by id (a wrong id fails the build rather than leaving a gap). */
+const pick = (list: readonly Video[], id: string): Video => {
+  const video = list.find((v) => v.id === id);
+  if (!video) throw new Error(`No video "${id}"`);
+  return video;
 };
 
 export const VIDEOS: Record<Category, readonly Video[]> = {
-  medical: [...BIALY_VIDEOS, ...HETTA_VIDEOS, ...MOKADEM_VIDEOS, ...AYMAN_VIDEOS, ...SAMY_VIDEOS, ...B_ACTIVE_VIDEOS],
-  others: videos(6),
+  // One video from each doctor; Ladyqueen's open the list, sit in its middle and close it.
+  medical: [
+    LADYQUEEN_VIDEOS[0],
+    pick(BIALY_VIDEOS, 'custom-abutment'),
+    pick(HETTA_VIDEOS, 'thyroid-without-surgery'),
+    pick(MOKADEM_VIDEOS, 'therapy-or-surgery'),
+    LADYQUEEN_VIDEOS[1],
+    pick(AYMAN_VIDEOS, 'tumors-podcast'),
+    pick(SAMY_VIDEOS, 'meet-the-doctor'),
+    pick(B_ACTIVE_VIDEOS, 'leg-shaking'),
+    LADYQUEEN_VIDEOS[2],
+  ],
+  // Two from each client, mixed so that no client has two in a row.
+  others: [
+    pick(MASS_BUILDING_VIDEOS, 'window-size'),
+    pick(STEPS_VIDEOS, 'front-gate-tour'),
+    pick(HAGGAG_VIDEOS, 'designer-to-director'),
+    pick(MASS_BUILDING_VIDEOS, 'shower-enclosure'),
+    pick(STEPS_VIDEOS, 'learning-by-trying'),
+    pick(HAGGAG_VIDEOS, 'aida-99'),
+  ],
 };
 
 /**

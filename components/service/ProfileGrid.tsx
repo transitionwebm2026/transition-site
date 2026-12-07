@@ -39,7 +39,7 @@ export default function ProfileGrid({ profiles, category }: { profiles: readonly
   );
 
   return (
-    <ul ref={root} className={`badges badges--${category}`}>
+    <ul ref={root} className={`badges badges--${category}`} style={{ '--rows': Math.ceil(profiles.length / 3) } as React.CSSProperties}>
       {profiles.map((p) => (
         <li key={p.id}>
           <Link href={itemPath(locale, 'social-media', category, p.id)} className="badge">

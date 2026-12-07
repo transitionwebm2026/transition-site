@@ -10,14 +10,15 @@ const offset = (i: number, at: number, count: number) => {
   return d > count / 2 ? d - count : d;
 };
 
-const Icon = ({ path }: { path: string }) => (
-  <svg aria-hidden="true" viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+const Icon = ({ path, className = 'size-3.5' }: { path: string; className?: string }) => (
+  <svg aria-hidden="true" viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <path d={path} />
   </svg>
 );
 
 /**
- * A turning carousel: the front item large, its neighbours standing back on both sides. It moves on by itself
+ * A carousel: the front item large in the middle, its neighbours smaller and dimmed on both sides, an arrow at each
+ * side. It moves on by itself
  * (not while hovered, focused, off screen, paused, or with reduced motion), and by arrows, swipe or a click on a
  * neighbour. Items that report their own end (videos) call `next` instead of being timed.
  */
@@ -85,63 +86,67 @@ export default function Carousel({
       onPointerLeave={() => setHeld(false)}
     >
       <h2 className="carousel__title">{title}</h2>
-      <div
-        dir="ltr"
-        className="carousel__stage"
-        style={{ '--ratio': ratio } as React.CSSProperties}
-        onPointerDown={(e) => {
-          press.current = e.clientX;
-          swiped.current = false;
-        }}
-        onPointerUp={(e) => {
-          const dx = press.current === null ? 0 : e.clientX - press.current;
-          press.current = null;
-          swiped.current = Math.abs(dx) > 8;
-          if (Math.abs(dx) > 40) turn(dx < 0 ? 1 : -1);
-        }}
-        onPointerCancel={() => (press.current = null)}
-      >
-        {Array.from({ length: count }, (_, i) => {
-          const d = offset(i, at, count);
-          const active = d === 0;
-          return (
-            <div
-              key={i}
-              className={`carousel__item ${active ? 'is-active' : ''} ${active && onOpen ? 'can-open' : ''} ${Math.abs(d) > 1 ? 'is-hidden' : ''}`}
-              style={{ '--d': d, '--a': Math.abs(d) } as React.CSSProperties}
-              inert={!active && Math.abs(d) > 1}
-              onClick={(e) => {
-                if (swiped.current) return;
-                if (!active) setAt(i);
-                // The item's own buttons (a video's sound) keep their click.
-                else if (onOpen && !(e.target as HTMLElement).closest('button')) onOpen(i, e.currentTarget);
-              }}
-            >
-              {children(i, { active: active && seen, near: Math.abs(d) <= 1 && seen, playing: auto && !hold, next: () => turn(1) })}
-              {active && onOpen && (
-                <button
-                  type="button"
-                  className="carousel__open"
-                  aria-label={`${t.enlarge}: ${title} ${i + 1}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onOpen(i, e.currentTarget.parentElement!);
-                  }}
-                >
-                  <Icon path="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />
-                </button>
-              )}
-            </div>
-          );
-        })}
-      </div>
-      <div dir="ltr" className="carousel__controls">
-        <button type="button" onClick={() => turn(-1)} aria-label={t.previous}>
-          <Icon path="m14.5 6-6 6 6 6" />
-        </button>
-        <button type="button" onClick={() => turn(1)} aria-label={t.next}>
-          <Icon path="m9.5 6 6 6-6 6" />
-        </button>
+      {/* Left to right in both languages: the previous item is on the left, the next on the right, like the arrows. */}
+      <div dir="ltr" className="carousel__body">
+        <div
+          className="carousel__stage"
+          style={{ '--ratio': ratio } as React.CSSProperties}
+          onPointerDown={(e) => {
+            press.current = e.clientX;
+            swiped.current = false;
+          }}
+          onPointerUp={(e) => {
+            const dx = press.current === null ? 0 : e.clientX - press.current;
+            press.current = null;
+            swiped.current = Math.abs(dx) > 8;
+            if (Math.abs(dx) > 40) turn(dx < 0 ? 1 : -1);
+          }}
+          onPointerCancel={() => (press.current = null)}
+        >
+          {Array.from({ length: count }, (_, i) => {
+            const d = offset(i, at, count);
+            const active = d === 0;
+            return (
+              <div
+                key={i}
+                className={`carousel__item ${active ? 'is-active' : ''} ${active && onOpen ? 'can-open' : ''} ${Math.abs(d) > 1 ? 'is-hidden' : ''}`}
+                style={{ '--d': d, '--a': Math.abs(d) } as React.CSSProperties}
+                inert={!active && Math.abs(d) > 1}
+                onClick={(e) => {
+                  if (swiped.current) return;
+                  if (!active) setAt(i);
+                  // The item's own buttons (a video's sound) keep their click.
+                  else if (onOpen && !(e.target as HTMLElement).closest('button')) onOpen(i, e.currentTarget);
+                }}
+              >
+                {children(i, { active: active && seen, near: Math.abs(d) <= 1 && seen, playing: auto && !hold, next: () => turn(1) })}
+                {active && onOpen && (
+                  <button
+                    type="button"
+                    className="carousel__open"
+                    aria-label={`${t.enlarge}: ${title} ${i + 1}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onOpen(i, e.currentTarget.parentElement!);
+                    }}
+                  >
+                    <Icon path="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        {count > 1 && (
+          <>
+            <button type="button" className="carousel__arrow carousel__arrow--prev" onClick={() => turn(-1)} aria-label={t.previous}>
+              <Icon path="m14.5 6-6 6 6 6" className="size-[1.15rem]" />
+            </button>
+            <button type="button" className="carousel__arrow carousel__arrow--next" onClick={() => turn(1)} aria-label={t.next}>
+              <Icon path="m9.5 6 6 6-6 6" className="size-[1.15rem]" />
+            </button>
+          </>
+        )}
       </div>
     </section>
   );

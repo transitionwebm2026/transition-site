@@ -1007,6 +1007,15 @@ a.logo-tile:focus-visible .logo-tile__face {
   min-height: 0;
 }
 
+/* Two to a row on phones: an odd one out sits in the middle of the last row. */
+@media (max-width: 767px) {
+  .badges li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 0.375rem);
+  }
+}
+
 .badge {
   position: relative;
   display: flex;
@@ -1114,12 +1123,13 @@ a.logo-tile:focus-visible .logo-tile__face {
     min-height: 36rem;
   }
 
+  /* Three to a row; --rows (set by ProfileGrid) is how many rows there are. */
   .badges {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(var(--rows, 2), minmax(0, 1fr));
     flex: 1;
     min-height: 0;
-    max-height: 34rem;
+    max-height: calc(var(--rows, 2) * 17rem);
     gap: 1rem 1.25rem;
   }
 
@@ -1268,7 +1278,7 @@ a.logo-tile:focus-visible .logo-tile__face {
     min-height: 0;
   }
 
-  /* The title and controls move to the sides, so the items get the whole height of the panel. */
+  /* The title moves to the corner, so the items get the whole height of the panel. */
   .profile__work .carousel__title {
     position: absolute;
     z-index: 20;
@@ -1278,16 +1288,6 @@ a.logo-tile:focus-visible .logo-tile__face {
 
   .profile__work .carousel__stage {
     margin-block: 0;
-  }
-
-  .profile__work .carousel__controls {
-    position: absolute;
-    z-index: 20;
-    flex-direction: column;
-    gap: 0.1rem;
-    top: 50%;
-    right: 0.4rem;
-    translate: 0 -50%;
   }
 }
 
@@ -1314,19 +1314,29 @@ a.logo-tile:focus-visible .logo-tile__face {
   text-align: center;
 }
 
+/* The stage and the two arrows over it. */
+.carousel__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
 .carousel__stage {
   position: relative;
   flex: 1;
   min-height: 0;
   margin-block: 0.35rem;
   container-type: size;
-  perspective: 900px;
   touch-action: pan-y;
   user-select: none;
 }
 
+/* Flat, in a row: the front item in the middle; each neighbour --s of its size, a gap away, dimmed. */
 .carousel__item {
   --w: min(100cqh * var(--ratio), 64cqw);
+  --s: 0.84;
   position: absolute;
   top: 50%;
   left: 50%;
@@ -1337,12 +1347,16 @@ a.logo-tile:focus-visible .logo-tile__face {
   border-radius: 0.8rem;
   background: #0d0b1a;
   cursor: pointer;
-  transform: translate(-50%, -50%) translateX(calc(var(--d) * var(--w) * 0.78)) translateZ(calc(var(--a) * -160px)) rotateY(calc(var(--d) * -24deg));
-  opacity: calc(1 - var(--a) * 0.5);
+  transform: translate(-50%, -50%) translateX(calc(var(--d) * (var(--w) * (1 + var(--s)) / 2 + 0.9rem))) scale(calc(1 - var(--a) * (1 - var(--s))));
+  opacity: calc(1 - var(--a) * 0.55);
   z-index: calc(10 - var(--a));
   transition:
     transform 0.7s var(--ease-expo-out),
     opacity 0.7s;
+}
+
+.carousel__item:not(.is-active):not(.is-hidden):hover {
+  opacity: 0.75;
 }
 
 .carousel__item.is-active {
@@ -1553,28 +1567,55 @@ a.logo-tile:focus-visible .logo-tile__face {
   }
 }
 
-.carousel__controls {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  color: var(--color-muted);
-}
-
-.carousel__controls button {
+/* One arrow at each side, centred on the items: previous on the left, next on the right. */
+.carousel__arrow {
+  position: absolute;
+  z-index: 20;
+  top: 50%;
   display: grid;
   place-items: center;
-  width: 1.9rem;
-  height: 1.9rem;
-  border-radius: 50%;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 1px solid rgb(244 236 225 / 0.22);
+  border-radius: 999px;
+  background: rgb(7 6 13 / 0.62);
+  backdrop-filter: blur(8px);
   color: var(--color-ink);
+  cursor: pointer;
+  translate: 0 -50%;
+  transition:
+    border-color 0.3s,
+    color 0.3s,
+    background-color 0.3s,
+    scale 0.3s var(--ease-expo-out);
 }
 
-.carousel__controls button:hover {
+.carousel__arrow--prev {
+  left: 0.4rem;
+}
+
+.carousel__arrow--next {
+  right: 0.4rem;
+}
+
+.carousel__arrow:hover,
+.carousel__arrow:focus-visible {
+  scale: 1.08;
+  border-color: var(--color-amber);
+  background: rgb(255 180 92 / 0.12);
   color: var(--color-amber);
-  background: var(--color-line);
+}
+
+.carousel__arrow:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 2px;
+}
+
+@media (width < 48rem) {
+  .carousel__arrow {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
 }
 
 .design-empty {
