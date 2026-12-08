@@ -13,7 +13,6 @@ import RouterBridge from '@/components/system/RouterBridge';
 import { CONTACT, getContent } from '@/lib/content';
 import { SITE_URL, companyDescription } from '@/lib/seo';
 import type { Locale } from '@/lib/i18n';
-import { archivo, manrope, mono } from '@/lib/fonts';
 
 /** Defaults for the whole language; each page adds its own address and share card (lib/seo.ts). */
 export const siteMetadata = (locale: Locale): Metadata => {
@@ -46,9 +45,11 @@ export const siteViewport: Viewport = {
   colorScheme: 'dark',
 };
 
-export default function RootDocument({ locale, children }: { locale: Locale; children: React.ReactNode }) {
+type Props = { locale: Locale; fontClass?: string; children: React.ReactNode };
+
+export default function RootDocument({ locale, fontClass, children }: Props) {
   return (
-    <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} className={`${archivo.variable} ${manrope.variable} ${mono.variable}`}>
+    <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} className={fontClass}>
       <body className="bg-void font-sans text-ink antialiased">
         <AppBoot />
         <RouterBridge />

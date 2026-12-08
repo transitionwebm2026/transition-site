@@ -6,6 +6,13 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // The floating dev badge shows up in visual-verification screenshots.
   devIndicators: false,
+  experimental: {
+    // The stylesheet (~16 KB) goes inside the HTML, so the first paint does not wait on a second request.
+    inlineCss: true,
+    // Keep the English @font-face rules in their own piece (free once inlined): merged into the shared stylesheet they
+    // made Arabic pages preload fonts they never use.
+    cssChunking: { type: 'graph', requestCost: 0 },
+  },
   async redirects() {
     // Branding used to be split into medical / others like the rest.
     return ['', '/ar'].map((base) => ({
