@@ -1264,7 +1264,7 @@ a.logo-tile:focus-visible .logo-tile__face {
     min-height: 0;
   }
 
-  /* Past six: four to a row, so they still fit in two (each spans 2 of 8 columns, so a row of three can be centred). */
+  /* Past six: four to a row (each spans 2 of 8 columns, so a last row of three can be centred). */
   .badges:has(> li:nth-child(7)) {
     grid-template-columns: repeat(8, minmax(0, 1fr));
     width: min(100%, 76rem);
@@ -1275,8 +1275,27 @@ a.logo-tile:focus-visible .logo-tile__face {
     grid-column: span 2;
   }
 
-  .badges:has(> li:last-child:nth-child(7)) > li:nth-child(5) {
+  .badges:has(> li:nth-child(7)) > li:nth-child(4n + 1):nth-last-child(3) {
     grid-column: 2 / span 2;
+  }
+
+  /* Past eight there are three rows: the page grows and scrolls rather than squeezing them into one screen. */
+  .badges-page:has(.badges > li:nth-child(9)) {
+    height: auto;
+    min-height: 100svh;
+  }
+
+  .badges:has(> li:nth-child(9)) {
+    flex: none;
+    grid-template-rows: none;
+    grid-auto-rows: minmax(15.5rem, auto);
+    max-height: none;
+  }
+
+  /* ...so there is room for full-size photos on short screens too. */
+  .badges:has(> li:nth-child(9)) .badge__portrait {
+    width: 6.5rem;
+    margin-bottom: 0.9rem;
   }
 
   /* Short screens: less air, so two rows still fit. */

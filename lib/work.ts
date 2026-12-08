@@ -257,6 +257,106 @@ const GAMAL: Profile = {
   story: STORY,
 };
 
+/** Dr. Sameh A. Kassem: files in /public/work/sameh-qassem. His title is as his videos show it. */
+const SAMEH_VIDEOS: readonly Video[] = [
+  clientVideo('sameh-qassem', 'headache-and-sight', 'Can a simple headache cost you your sight?', 'ممكن صداع بسيط يضيّع النظر؟'),
+  clientVideo('sameh-qassem', 'back-pain-warning-signs', 'Not every back pain is dangerous: the signs that are', 'مش كل وجع ضهر خطر: العلامات اللي متستناش'),
+  clientVideo('sameh-qassem', 'sciatica', 'Sciatica: what your nerve is telling you', 'عرق النسا: العصب بيقولك إيه؟'),
+  clientVideo('sameh-qassem', 'back-pain-infection', 'Back pain that needs an antibiotic, not a painkiller', 'ألم ضهر محتاج مضاد حيوي مش مسكّن'),
+  clientVideo('sameh-qassem', 'selective-rhizotomy', 'Selective rhizotomy for stiff, spastic muscles', 'القطع الانتقائي لجذور الأعصاب في تيبّس العضلات'),
+];
+
+const SAMEH: Profile = {
+  id: 'dr-sameh-kassem',
+  name: text('Dr. Sameh A. Kassem', 'د. سامح علي قاسم'),
+  field: text('Brain & nerve surgery', 'جراحة المخ والأعصاب'),
+  about: text(
+    'Consultant and lecturer of brain and nerve surgery at Kasr Al Ainy, Cairo University’s Faculty of Medicine. We run his pages: the designs, and videos in which he explains headaches, back and nerve pain, and the signs that need a doctor.',
+    'استشاري ومدرس جراحة المخ والأعصاب بكلية طب القصر العيني. إحنا بنشغّل صفحاته: التصميمات، وفيديوهات بيشرح فيها الصداع وآلام الضهر والأعصاب، والعلامات اللي محتاجة دكتور.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/sameh-qassem/photo.webp',
+  designs: designsOf('sameh-qassem', 5),
+  videos: SAMEH_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
+/** Joint Clinic · Dr. Ibrahim Gado: files in /public/work/joint-clinic. Its photo is the clinic's logo. One design so far. */
+const JOINT_VIDEOS: readonly Video[] = [
+  clientVideo('joint-clinic', 'robotic-knee-replacement', 'Knee replacement with a robot', 'تغيير مفصل الركبة باستخدام الروبوت'),
+  clientVideo('joint-clinic', 'robot-where-from', 'Robotic joint replacement: where did the idea come from?', 'تغيير المفصل بالروبوت: الفكرة جت منين؟'),
+  clientVideo('joint-clinic', 'knee-clicking', 'Is a clicking knee a warning sign?', 'طقطقة الركبة علامة خطورة؟'),
+  clientVideo('joint-clinic', 'cruciate-ligament', 'All about the cruciate ligament', 'كل حاجة عن الرباط الصليبي'),
+  clientVideo('joint-clinic', 'three-knee-problems', 'Three problems that happen in the knee', '3 مشاكل بتحصل في الركبة'),
+];
+
+const JOINT: Profile = {
+  id: 'dr-ibrahim-gado',
+  name: text('Dr. Ibrahim Gado', 'د. إبراهيم جادو'),
+  field: text('Orthopaedics & joint replacement · Joint Clinic', 'جراحة العظام والمفاصل الصناعية · Joint Clinic'),
+  about: text(
+    'Joint Clinic, with Dr. Ibrahim Gado, consultant in orthopaedic and joint replacement surgery: knee problems, ligaments, and joint replacement with a robot. We run the clinic’s pages: the designs, and videos in which the doctor explains each of them.',
+    'Joint Clinic مع د. إبراهيم جادو، استشاري جراحة العظام والمفاصل الصناعية: مشاكل الركبة والأربطة، وتغيير المفصل بالروبوت. إحنا بنشغّل صفحات العيادة: التصميمات، وفيديوهات الدكتور بيشرح فيها كل ده.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/joint-clinic/photo.webp',
+  designs: designsOf('joint-clinic', 1),
+  videos: JOINT_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
+/** Osteo Vision: files in /public/work/osteo-vision. Nothing names its instructor, so neither do we; photo = logo. */
+const OSTEO_VIDEOS: readonly Video[] = [
+  clientVideo('osteo-vision', 'sacroiliac-joint', 'Is it really a disc? The sacroiliac joint', 'غضروف ولا مفصل الـ Sacroiliac؟'),
+  clientVideo('osteo-vision', 'beyond-sciatica', "What if the problem isn't sciatica?", 'ولو المشكلة مش عرق النسا؟'),
+  clientVideo('osteo-vision', 'iliacus-release', 'Releasing the iliacus muscle', 'إزاي تفك عضلة الـ Iliacus؟'),
+  clientVideo('osteo-vision', 'lumbar-manipulation', 'Manipulating the lumbar spine', 'الـ Manipulation للفقرات القطنية'),
+  clientVideo('osteo-vision', 'lumbar-and-cervical', 'The lumbar and cervical spine course', 'كورس الفقرات القطنية والعنقية'),
+];
+
+const OSTEO: Profile = {
+  id: 'osteo-vision',
+  name: text('Osteo Vision', 'Osteo Vision'),
+  field: text('Osteopathy courses', 'كورسات الأستيوباثي'),
+  about: text(
+    'Osteo Vision teaches osteopathy in hands-on courses for practitioners: the spine, the pelvis, the joints and the skull. We run its pages: designs for its courses, and videos in which its instructor explains a technique or a case.',
+    'Osteo Vision بتقدّم كورسات أستيوباثي عملية للمتخصصين: العمود الفقري والحوض والمفاصل والجمجمة. إحنا بنشغّل صفحاتها: تصميمات الكورسات، وفيديوهات المحاضر بيشرح فيها تكنيك أو حالة.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/osteo-vision/photo.webp',
+  designs: designsOf('osteo-vision', 6),
+  videos: OSTEO_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
+/** El Nahar Center: files in /public/work/elnahar. Several of its team present the videos; photo = logo. */
+const NAHAR_VIDEOS: readonly Video[] = [
+  clientVideo('elnahar', 'after-gastric-sleeve', 'After a gastric sleeve: why does the weight come back?', 'بعد التكميم: ليه الوزن بيرجع تاني؟'),
+  clientVideo('elnahar', 'weight-loss-injections', 'Weight-loss injections: know the difference first', 'حقن التخسيس: اعرف الفرق الأول'),
+  clientVideo('elnahar', 'burn-boosting-food', 'Food and drinks that raise your burn rate', 'مشروبات وأكل تزوّد الحرق'),
+  clientVideo('elnahar', 'stubborn-areas', "Eating right, but some areas won't shift?", 'بتاكلي مظبوط ولسه في مناطق مش بتستجيب؟'),
+  clientVideo('elnahar', 'ramadan-fatigue', 'Why do we feel tired and sleepy in Ramadan?', 'ليه بنحس بالتعب والنعاس في رمضان؟'),
+];
+
+const EL_NAHAR: Profile = {
+  id: 'el-nahar-center',
+  name: text('El Nahar Center', 'مركز النهار'),
+  field: text('Nutrition, body shaping & recovery', 'التغذية ونحت الجسم والـ Recovery'),
+  about: text(
+    'El Nahar Center: nutrition and weight loss, body-shaping devices, cupping and recovery sessions. We run the centre’s pages: the designs, and videos in which its team answers questions about food, weight and the body.',
+    'مركز النهار: التغذية وإنقاص الوزن، وأجهزة نحت الجسم، والحجامة وجلسات الـ Recovery. إحنا بنشغّل صفحات المركز: التصميمات، وفيديوهات فريق المركز بيجاوب فيها على أسئلة الأكل والوزن والجسم.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/elnahar/photo.webp',
+  designs: designsOf('elnahar', 5),
+  videos: NAHAR_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
 /** Mass Building: files in /public/work/mass-building (its raw d2 was a copy of d1, so it has six designs). */
 const MASS_BUILDING_VIDEOS: readonly Video[] = [
   clientVideo('mass-building', 'window-size', "Three things to check before you sign off a window's size", '3 حاجات لازم تراجعها قبل ما تعتمد مقاس الشباك'),
@@ -333,7 +433,7 @@ const HAGGAG_PROFILE: Profile = {
 };
 
 export const PROFILES: Record<Category, readonly Profile[]> = {
-  medical: [BIALY, HETTA, MOKADEM, AYMAN, SAMY, B_ACTIVE, GAMAL],
+  medical: [BIALY, HETTA, MOKADEM, AYMAN, SAMY, B_ACTIVE, GAMAL, SAMEH, JOINT, OSTEO, EL_NAHAR],
   others: [MASS_BUILDING, STEPS, HAGGAG_PROFILE],
 };
 
@@ -355,17 +455,21 @@ const pick = (list: readonly Video[], id: string): Video => {
 };
 
 export const VIDEOS: Record<Category, readonly Video[]> = {
-  // One video from each doctor; Ladyqueen's open the list, sit in its middle and close it.
+  // One video from each medical client; Ladyqueen's open the list, sit in its middle and close it.
   medical: [
     LADYQUEEN_VIDEOS[0],
     pick(BIALY_VIDEOS, 'custom-abutment'),
     pick(HETTA_VIDEOS, 'thyroid-without-surgery'),
     pick(MOKADEM_VIDEOS, 'therapy-or-surgery'),
-    LADYQUEEN_VIDEOS[1],
     pick(AYMAN_VIDEOS, 'tumors-podcast'),
+    pick(JOINT_VIDEOS, 'robotic-knee-replacement'),
+    LADYQUEEN_VIDEOS[1],
     pick(SAMY_VIDEOS, 'meet-the-doctor'),
     pick(B_ACTIVE_VIDEOS, 'leg-shaking'),
     pick(GAMAL_VIDEOS, 'coronary-surgery-or-stents'),
+    pick(SAMEH_VIDEOS, 'headache-and-sight'),
+    pick(OSTEO_VIDEOS, 'sacroiliac-joint'),
+    pick(NAHAR_VIDEOS, 'after-gastric-sleeve'),
     LADYQUEEN_VIDEOS[2],
   ],
   // Two from each client, mixed so that no client has two in a row.
