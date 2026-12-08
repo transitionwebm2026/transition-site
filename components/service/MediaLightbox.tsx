@@ -7,6 +7,7 @@ import { getLenis } from '@/lib/scroll';
 import { useStore } from '@/lib/store';
 import { useLocale } from '@/lib/useLocale';
 import type { Video } from '@/lib/work';
+import { trackAudible } from '@/lib/videoSound';
 import Img from '../ui/Img';
 
 export type LightboxItem = { kind: 'image'; src: string; alt: string } | { kind: 'video'; video: Video };
@@ -211,6 +212,10 @@ export default function MediaLightbox({
                 poster={asset(item.video.poster)}
                 controls
                 playsInline
+                ref={(v) => () => void (v && trackAudible(v, true))}
+                onPlay={(e) => trackAudible(e.currentTarget)}
+                onPause={(e) => trackAudible(e.currentTarget)}
+                onVolumeChange={(e) => trackAudible(e.currentTarget)}
                 className="size-full bg-black object-contain"
                 onLoadedMetadata={(e) => {
                   const v = e.currentTarget;

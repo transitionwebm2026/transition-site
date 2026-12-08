@@ -49,6 +49,7 @@ class SoundEngine {
   private layers: Record<'space' | 'pad' | 'rush' | 'moon', Layer> | null = null;
   private wanted = false;
   private hidden = false;
+  private ducked = false;
   private debug: SoundDebug | null = null;
 
   /** True while sound is audible: the score skips all work otherwise. */
@@ -72,7 +73,14 @@ class SoundEngine {
     if (!this.ctx) this.build();
     if (this.hidden) return;
     void this.ctx!.resume();
-    this.fade(MASTER, 1.4);
+    this.fade(this.ducked ? 0 : MASTER, 1.4);
+  }
+
+  /** Steps back (silent) while a video is being heard, and returns after. */
+  duck(on: boolean) {
+    if (on === this.ducked) return;
+    this.ducked = on;
+    if (this.wanted && !this.hidden && this.ctx) this.fade(on ? 0 : MASTER, 0.5);
   }
 
   disable() {

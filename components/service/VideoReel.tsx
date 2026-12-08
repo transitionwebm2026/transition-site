@@ -1,21 +1,25 @@
 'use client';
 
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { itemPath } from '@/lib/routes';
+import { getLenis } from '@/lib/scroll';
 import { useStore } from '@/lib/store';
 import { useLocale } from '@/lib/useLocale';
 import type { Category, Video } from '@/lib/work';
 import ShareButton from '../ui/ShareButton';
-import VideoPlayer from './VideoPlayer';
+import VideoPoster, { useVideoPopup } from './VideoPoster';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 /** Scroll distance per video, in viewport heights. */
 const STEP_VH = 85;
+/** Touch: the finger travel (px) that counts as a swipe, and how long the move to the next video takes (s). */
+const SWIPE_MIN = 40;
+const SWIPE_SECONDS = 0.6;
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /**
@@ -37,17 +41,18 @@ function place(el: HTMLElement, d: number) {
   el.style.zIndex = String(100 - Math.round(d * 10));
 }
 
-function Screen({ video, index, active, near }: { video: Video; index: number; active: boolean; near: boolean }) {
+function Screen(poster: React.ComponentProps<typeof VideoPoster>) {
   return (
-    <div className={`reel-screen ${active ? 'is-active' : ''}`}>
-      <VideoPlayer video={video} index={index} active={active} near={near} />
+    <div className={`reel-screen ${poster.active ? 'is-active' : ''}`}>
+      <VideoPoster {...poster} />
     </div>
   );
 }
 
 /**
  * The video library: the page scroll flies through the videos one by one, each arriving out of depth to the front
- * of the frame, where it plays. Reduced motion: a plain list.
+ * of the frame, where its play button opens it large. On touch screens one swipe moves exactly one video. Reduced
+ * motion: a plain list.
  */
 export default function VideoReel({ videos, category, heading }: { videos: readonly Video[]; category: Category; heading: ReactNode }) {
   const { locale, t } = useLocale();
@@ -64,6 +69,20 @@ export default function VideoReel({ videos, category, heading }: { videos: reado
   const reduced = useStore((s) => s.reducedMotion);
   const root = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
+  const trigger = useRef<ScrollTrigger | null>(null);
+
+  /** Where the page sits when video `i` is in front. */
+  const scrollOf = (i: number) => {
+    const st = trigger.current!;
+    return st.start + ((st.end - st.start) * i) / Math.max(1, videos.length - 1);
+  };
+  // Closed on another video (the popup's arrows): the reel goes there too.
+  const { show, popup } = useVideoPopup(videos, (i) => {
+    if (reduced || i === active) return;
+    const lenis = getLenis();
+    if (lenis) lenis.scrollTo(scrollOf(i), { immediate: true, force: true });
+    else window.scrollTo({ top: scrollOf(i), behavior: 'instant' });
+  });
 
   useGSAP(
     () => {
@@ -81,10 +100,75 @@ export default function VideoReel({ videos, category, heading }: { videos: reado
         onUpdate: (self) => render(self.progress),
         onRefresh: (self) => render(self.progress),
       });
+      trigger.current = st;
       render(st.progress);
     },
     { scope: root, dependencies: [reduced, videos] },
   );
+
+  // Touch: a flick's momentum used to fly past several videos. Inside the reel the finger no longer drags the page;
+  // lifting it after a swipe moves to the next (or previous) video. Past the last one the page scrolls as usual.
+  useEffect(() => {
+    if (reduced || videos.length < 2) return;
+    const last = videos.length - 1;
+    let start: Touch | null = null;
+    /** Whether the reel has taken this touch (null: not decided yet). */
+    let mine: boolean | null = null;
+    let from = 0;
+    let dy = 0;
+    let busyUntil = 0;
+
+    const go = (i: number) => {
+      busyUntil = performance.now() + SWIPE_SECONDS * 1000;
+      const y = scrollOf(i);
+      const lenis = getLenis();
+      if (lenis) lenis.scrollTo(y, { duration: SWIPE_SECONDS, lock: true, force: true, easing: (p) => 1 - (1 - p) ** 3 });
+      else window.scrollTo({ top: y, behavior: 'smooth' });
+    };
+
+    const onStart = (e: TouchEvent) => {
+      // Not while the popup is open over the reel.
+      start = e.touches.length === 1 && !(e.target as Element).closest('dialog') ? e.touches[0] : null;
+      mine = null;
+      dy = 0;
+    };
+    const onMove = (e: TouchEvent) => {
+      const st = trigger.current;
+      if (!start || !st || e.touches.length !== 1) return;
+      dy = start.clientY - e.touches[0].clientY;
+      if (mine === null) {
+        const dx = start.clientX - e.touches[0].clientX;
+        if (!dx && !dy) return;
+        const at = ((window.scrollY - st.start) / (st.end - st.start)) * last;
+        // Just below the reel, a swipe back goes to the last video rather than flying up through them.
+        from = at > last + 0.02 ? last + 1 : Math.round(at);
+        const inReach = dy > 0 ? at < last - 0.02 : at > 0.02 && window.scrollY - st.end < window.innerHeight;
+        mine = performance.now() < busyUntil || (Math.abs(dy) >= Math.abs(dx) && inReach);
+      }
+      if (!mine) return;
+      e.preventDefault();
+      e.stopPropagation(); // Lenis would cancel the move under way.
+    };
+    const onEnd = () => {
+      if (start && mine && Math.abs(dy) >= SWIPE_MIN && performance.now() >= busyUntil) {
+        go(Math.min(last, Math.max(0, from + Math.sign(dy))));
+      }
+      start = null;
+    };
+    const onCancel = () => (start = null);
+
+    window.addEventListener('touchstart', onStart, { capture: true, passive: true });
+    window.addEventListener('touchmove', onMove, { capture: true, passive: false });
+    window.addEventListener('touchend', onEnd, { capture: true, passive: true });
+    window.addEventListener('touchcancel', onCancel, { capture: true, passive: true });
+    return () => {
+      window.removeEventListener('touchstart', onStart, { capture: true });
+      window.removeEventListener('touchmove', onMove, { capture: true });
+      window.removeEventListener('touchend', onEnd, { capture: true });
+      window.removeEventListener('touchcancel', onCancel, { capture: true });
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduced, videos]);
 
   if (reduced) {
     return (
@@ -93,12 +177,13 @@ export default function VideoReel({ videos, category, heading }: { videos: reado
         <ol className="mx-auto mt-10 flex max-w-3xl flex-col items-center gap-10">
           {videos.map((v, i) => (
             <li key={i} className="flex w-full flex-col items-center gap-3">
-              <Screen video={v} index={i} active near />
+              <Screen video={v} index={i} active onOpen={show} />
               <p>{v.title[locale]}</p>
               {links(v)}
             </li>
           ))}
         </ol>
+        {popup}
       </div>
     );
   }
@@ -108,10 +193,11 @@ export default function VideoReel({ videos, category, heading }: { videos: reado
       {/* Phones: the video takes the screen under the header, with only its two links under it (globals.css). */}
       <div className="reel-stage sticky top-0 flex h-svh flex-col overflow-hidden pt-[var(--header-h)] md:pb-4">
         <div className="max-md:sr-only">{heading}</div>
-        <div className="relative min-h-0 flex-1 [perspective:1200px] [transform-style:preserve-3d]">
+        {/* Not a touch target: sharing the front screen's 3D plane, it swallowed taps on the video's buttons. */}
+        <div className="pointer-events-none relative min-h-0 flex-1 [perspective:1200px] [transform-style:preserve-3d]">
           {videos.map((v, i) => (
             <div key={i} data-i={i} className="reel-slot">
-              <Screen video={v} index={i} active={i === active} near={Math.abs(i - active) <= 1} />
+              <Screen video={v} index={i} active={i === active} still={Math.abs(i - active) <= 1} onOpen={show} />
             </div>
           ))}
         </div>
@@ -126,6 +212,7 @@ export default function VideoReel({ videos, category, heading }: { videos: reado
           {active < videos.length - 1 && <p className="text-xs text-ink/60 max-md:hidden">{t.scrollForMore}</p>}
         </div>
       </div>
+      {popup}
     </div>
   );
 }
