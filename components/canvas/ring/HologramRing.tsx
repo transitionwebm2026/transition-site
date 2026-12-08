@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef } from 'react';
-import { useFrame, type ThreeEvent } from '@react-three/fiber';
+import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { CylinderGeometry, MathUtils, type Group } from 'three';
 import { SERVICES } from '@/lib/content';
 import { EMPHASIS, HOLO, STEP, angleDiff } from '@/lib/ring';
@@ -16,6 +16,12 @@ import { useTitleTextures } from './titleTextures';
 import { ringState } from './ringState';
 
 const lerp = MathUtils.lerp;
+
+/**
+ * Small screens (below Tailwind's `md`): the hologram's fine effects turn to haze there, so the symbol is steadier and
+ * brighter against a fainter beam, and its name is HTML text instead (components/home/RingOverlay.tsx).
+ */
+const SMALL = { width: 768, flat: 0.85, surface: 0.42, lines: 1.6, beam: 0.5 };
 
 /** Holograms only react in the ring phase of the journey (the group is invisible elsewhere, but raycasts still hit). */
 function interactive() {
@@ -39,6 +45,7 @@ export const prepareRingSymbols = () => prebuild(SYMBOLS_KEY, serviceSymbolSteps
  */
 export default function HologramRing() {
   const titles = useTitleTextures();
+  const small = useThree((s) => s.size.width < SMALL.width);
   const sets = useMemo(() => SERVICES.map((_, i) => createHoloSet(i * 1.37 + 0.5, titles[i])), [titles]);
   // Prepared ahead, a symbol per task (prepareRingSymbols); built here at once only if that has not happened.
   const symbols = useMemo(() => cachedBuild(SYMBOLS_KEY, () => runNow(serviceSymbolSteps())), []);
@@ -93,11 +100,14 @@ export default function HologramRing() {
 
       set.shared.uTime.value += dt;
       set.shared.uScan.value = 1 + hover * EMPHASIS.hoverScan;
-      set.shared.uGlitch.value = s.reducedMotion ? 0 : lerp(EMPHASIS.glitch[0], EMPHASIS.glitch[1], hover);
-      set.intensity.surface.value = k;
-      set.intensity.lines.value = k;
-      set.intensity.panel.value = k;
-      set.intensity.beam.value = lerp(EMPHASIS.beam[0], EMPHASIS.beam[1], front) * vis * (active ? 0.55 : 1);
+      set.shared.uGlitch.value = s.reducedMotion || small ? 0 : lerp(EMPHASIS.glitch[0], EMPHASIS.glitch[1], hover);
+      set.shared.uFlat.value = small ? SMALL.flat : 0;
+      // The filled faces stack up to a white blot there; the drawn lines carry the shape.
+      set.intensity.surface.value = small ? k * SMALL.surface : k;
+      set.intensity.lines.value = small ? k * SMALL.lines : k;
+      set.intensity.panel.value = small ? 0 : k;
+      set.intensity.beam.value =
+        lerp(EMPHASIS.beam[0], EMPHASIS.beam[1], front) * vis * (active ? 0.55 : 1) * (small ? SMALL.beam : 1);
       // On a service page the emitter disc sits behind the content on portrait screens — keep it low.
       set.intensity.disc.value = lerp(0.5, 1, front) * vis * (active ? 0.35 : 1);
       set.panelOpacity.value = state.current.panel;

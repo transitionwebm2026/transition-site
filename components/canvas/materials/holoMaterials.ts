@@ -25,14 +25,14 @@ export type HoloSet = {
   panel: ShaderMaterial;
   beam: ShaderMaterial;
   disc: ShaderMaterial;
-  shared: { uTime: U<number>; uGlitch: U<number>; uScan: U<number>; uSeed: U<number> };
+  shared: { uTime: U<number>; uGlitch: U<number>; uScan: U<number>; uSeed: U<number>; uFlat: U<number> };
   intensity: { surface: U<number>; lines: U<number>; panel: U<number>; beam: U<number>; disc: U<number> };
   panelOpacity: U<number>;
   dispose: () => void;
 };
 
 export function createHoloSet(seed: number, titleMap: Texture): HoloSet {
-  const shared = { uTime: { value: 0 }, uGlitch: { value: 0.2 }, uScan: { value: 1 }, uSeed: { value: seed } };
+  const shared = { uTime: { value: 0 }, uGlitch: { value: 0.2 }, uScan: { value: 1 }, uSeed: { value: seed }, uFlat: { value: 0 } };
   const intensity = {
     surface: { value: 1 },
     lines: { value: 1 },

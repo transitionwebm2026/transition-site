@@ -551,6 +551,28 @@ html[lang='ar'] * {
   background: linear-gradient(135deg, rgb(255 180 92 / 0.22), rgb(125 155 255 / 0.12) 55%, transparent);
 }
 
+/* Phones: the front hologram's name (components/home/RingOverlay.tsx), with a dark halo against the beam and ground. */
+.ring-name {
+  margin-bottom: 0.9rem;
+  font-size: clamp(1.25rem, 6.4vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: #fff;
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 0.95),
+    0 0 14px rgb(0 0 0 / 0.85);
+}
+
+/* Short screens: the name must stay under the symbol. */
+@media (max-height: 740px) {
+  .ring-name {
+    margin-bottom: 0.4rem;
+    font-size: 1.05rem;
+  }
+}
+
 /* Video library (components/service/VideoReel.tsx). */
 .reel-slot {
   position: absolute;

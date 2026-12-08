@@ -27,11 +27,12 @@ float flickerAt() {
 
 const scanCommon = /* glsl */ `
 uniform float uScan;   // scan speed multiplier
+uniform float uFlat;   // 0…1: how far the stripes are evened out (small screens read them as blur)
 float scanlines(float y) {
   float fine = 0.62 + 0.38 * sin(y * 120.0 - uTime * uScan * 7.0);
   float band = smoothstep(0.0, 0.12, fract(y * 0.35 - uTime * uScan * 0.18)) *
                (1.0 - smoothstep(0.12, 0.2, fract(y * 0.35 - uTime * uScan * 0.18)));
-  return fine + band * 0.9;
+  return mix(fine + band * 0.9, 1.0, uFlat);
 }
 `;
 

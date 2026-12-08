@@ -59,6 +59,10 @@ export default function RingOverlay() {
         aria-hidden={!active}
         className={`${fade} ${active ? 'pointer-events-auto' : ''} absolute bottom-[calc(clamp(5.5rem,13vh,7.5rem)+4rem)] left-[clamp(1rem,5vw,5rem)] max-w-[26rem] pr-4 md:bottom-[calc(clamp(1.25rem,5vh,3rem)+7.5rem)]`}
       >
+        {/* Phones: the hologram's name as real text, sharp at the screen's own resolution (the 3D one is hidden). */}
+        <p key={`${service.slug}-name`} aria-hidden="true" className="ring-name rise-in display-wide md:hidden">
+          {service.title}
+        </p>
         <p className="font-mono text-[11px] tracking-[0.35em] text-amber uppercase">
           <bdi dir="ltr">
             {pad(index + 1)} <span className="text-muted">/ {pad(services.length)}</span>
@@ -110,9 +114,9 @@ export default function RingOverlay() {
       */}
       <nav
         aria-label={t.allServices}
-        className={`${fade} focus-within:opacity-100 ${active ? 'pointer-events-auto' : ''} absolute max-md:inset-x-0 max-md:bottom-[calc(clamp(1.25rem,5vh,3rem)+0.9rem)] max-md:left-[7.5rem] md:top-1/2 md:right-[clamp(1rem,5vw,5rem)] md:-translate-y-1/2`}
+        className={`${fade} focus-within:opacity-100 ${active ? 'pointer-events-auto' : ''} absolute max-md:bottom-[calc(clamp(1.25rem,5vh,3rem)+0.9rem)] max-md:right-[4.5rem] max-md:left-[7.5rem] md:top-1/2 md:right-[clamp(1rem,5vw,5rem)] md:-translate-y-1/2`}
       >
-        <ol className="flex gap-4 md:flex-col md:items-end md:gap-3 md:rtl:items-start">
+        <ol className="flex gap-4 max-md:justify-center md:flex-col md:items-end md:gap-3 md:rtl:items-start">
           {services.map((s, i) => (
             <li key={s.slug}>
               <Link

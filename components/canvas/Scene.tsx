@@ -384,11 +384,18 @@ function Ticker({ fps }: { fps: number }) {
   return null;
 }
 
+/** Pixel ratio of the services ring on touch screens, by quality tier. */
+const RING_DPR = { low: 1.75, high: 2 };
+
 /** After a page change the scene draws every frame this long (the camera settling at its hologram), then throttles. */
 const SETTLE_MS = 1500;
 
 export default function Scene() {
   const tierDpr = useStore((s) => s.dpr);
+  // On phones the symbols are thin lines: at the flight's pixel ratio they blur. The services ring is drawn finer
+  // (the switch happens under the flash). Struggling phones too: the ring is a still, light scene.
+  const sharp = useStore((s) => s.isTouch && s.mode === 'journey' && s.phase === 'ring');
+  const sharpDpr = useStore((s) => (s.tier >= 2 ? RING_DPR.high : RING_DPR.low));
   const probe = useStore((s) => s.debug || s.shotMode);
   const live = useStore((s) => s.sceneLive);
   const backdrop = useStore((s) => (s.shotMode ? 0 : s.backdrop));
@@ -400,7 +407,8 @@ export default function Scene() {
     return () => window.clearTimeout(timer);
   }, [backdrop]);
   // The pages deeper down cover the backdrop almost entirely: no need for more pixels than CSS ones.
-  const dpr = backdrop && backdrop <= BACKDROP_FPS.deep ? Math.min(tierDpr, 1) : tierDpr;
+  const flightDpr = sharp ? Math.max(tierDpr, Math.min(sharpDpr, window.devicePixelRatio || 1)) : tierDpr;
+  const dpr = backdrop && backdrop <= BACKDROP_FPS.deep ? Math.min(tierDpr, 1) : flightDpr;
   const first = SHOTS[0];
 
   return (
