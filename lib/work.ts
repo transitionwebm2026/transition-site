@@ -282,7 +282,7 @@ const SAMEH: Profile = {
   story: STORY,
 };
 
-/** Joint Clinic · Dr. Ibrahim Gado: files in /public/work/joint-clinic. Its photo is the clinic's logo. One design so far. */
+/** Joint Clinic · Dr. Ibrahim Gado: files in /public/work/joint-clinic. Its photo is the clinic's logo. */
 const JOINT_VIDEOS: readonly Video[] = [
   clientVideo('joint-clinic', 'robotic-knee-replacement', 'Knee replacement with a robot', 'تغيير مفصل الركبة باستخدام الروبوت'),
   clientVideo('joint-clinic', 'robot-where-from', 'Robotic joint replacement: where did the idea come from?', 'تغيير المفصل بالروبوت: الفكرة جت منين؟'),
@@ -301,7 +301,7 @@ const JOINT: Profile = {
   ),
   platforms: ['instagram', 'facebook', 'tiktok'],
   photo: '/work/joint-clinic/photo.webp',
-  designs: designsOf('joint-clinic', 1),
+  designs: designsOf('joint-clinic', 5),
   videos: JOINT_VIDEOS,
   stats: STATS,
   story: STORY,
