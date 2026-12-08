@@ -229,6 +229,34 @@ const B_ACTIVE: Profile = {
   story: STORY,
 };
 
+/**
+ * Dr. Gamal Mansour · Hybrid Hearts (also in branding): files in /public/work/gamal-mansour. The title is as the first
+ * video shows it. Dr. Rami Sabry speaks in some of the videos too. Designs are 4:5.
+ */
+const GAMAL_VIDEOS: readonly Video[] = [
+  clientVideo('gamal-mansour', 'coronary-surgery-or-stents', 'Coronary arteries: why surgery and not stents?', 'الشرايين التاجية: ليه جراحة مش دعامات؟'),
+  clientVideo('gamal-mansour', 'keyhole-valve-repair', 'Repairing heart valves through a small incision', 'إصلاح صمامات القلب من فتحة صغيرة'),
+  clientVideo('gamal-mansour', 'inside-heart-surgery', 'Heart surgery is more than an operation', 'جراحة القلب مش مجرد عملية'),
+  clientVideo('gamal-mansour', 'aorta-narrowing', 'A narrowed aorta: catheter or surgery?', 'ضيق الشريان الأورطي: قسطرة ولا جراحة؟'),
+  clientVideo('gamal-mansour', 'children-heart-defects', "Children's heart defects, with smaller wounds", 'عيوب القلب عند الأطفال بجروح أصغر'),
+];
+
+const GAMAL: Profile = {
+  id: 'dr-gamal-mansour',
+  name: text('Dr. Gamal Mansour', 'د. جمال منصور'),
+  field: text('Endoscopic & hybrid heart surgery · Hybrid Hearts', 'جراحات القلب بالمنظار والهجينة · Hybrid Hearts'),
+  about: text(
+    "Hybrid Hearts, with Dr. Gamal Mansour, consultant in endoscopic and hybrid heart surgery: coronary arteries, valve repair through small incisions, and children's heart defects. We run the pages: the designs, and videos in which Dr. Gamal and Dr. Rami Sabry explain each condition and operation.",
+    'Hybrid Hearts مع د. جمال منصور، استشاري جراحات القلب بالمنظار والجراحات الهجينة: الشرايين التاجية، وإصلاح الصمامات من فتحة صغيرة، وعيوب القلب عند الأطفال. إحنا بنشغّل الصفحات: التصميمات، وفيديوهات د. جمال ود. رامي صبري بيشرحوا فيها كل حالة وكل عملية.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/gamal-mansour/photo.webp',
+  designs: designsOf('gamal-mansour', 5),
+  videos: GAMAL_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
 /** Mass Building: files in /public/work/mass-building (its raw d2 was a copy of d1, so it has six designs). */
 const MASS_BUILDING_VIDEOS: readonly Video[] = [
   clientVideo('mass-building', 'window-size', "Three things to check before you sign off a window's size", '3 حاجات لازم تراجعها قبل ما تعتمد مقاس الشباك'),
@@ -305,7 +333,7 @@ const HAGGAG_PROFILE: Profile = {
 };
 
 export const PROFILES: Record<Category, readonly Profile[]> = {
-  medical: [BIALY, HETTA, MOKADEM, AYMAN, SAMY, B_ACTIVE],
+  medical: [BIALY, HETTA, MOKADEM, AYMAN, SAMY, B_ACTIVE, GAMAL],
   others: [MASS_BUILDING, STEPS, HAGGAG_PROFILE],
 };
 
@@ -337,6 +365,7 @@ export const VIDEOS: Record<Category, readonly Video[]> = {
     pick(AYMAN_VIDEOS, 'tumors-podcast'),
     pick(SAMY_VIDEOS, 'meet-the-doctor'),
     pick(B_ACTIVE_VIDEOS, 'leg-shaking'),
+    pick(GAMAL_VIDEOS, 'coronary-surgery-or-stents'),
     LADYQUEEN_VIDEOS[2],
   ],
   // Two from each client, mixed so that no client has two in a row.

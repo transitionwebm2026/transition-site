@@ -14,7 +14,7 @@ import { whenStarted } from './ServiceShell';
 
 gsap.registerPlugin(useGSAP);
 
-/** The pages we run, as six crew badges: photo in its orbit, name, field, platforms. Each opens the profile. */
+/** The pages we run, as crew badges: photo in its orbit, name, field, platforms. Each opens the profile. */
 export default function ProfileGrid({ profiles, category }: { profiles: readonly Profile[]; category: Category }) {
   const { locale, t } = useLocale();
   const root = useRef<HTMLUListElement>(null);
@@ -39,7 +39,7 @@ export default function ProfileGrid({ profiles, category }: { profiles: readonly
   );
 
   return (
-    <ul ref={root} className={`badges badges--${category}`} style={{ '--rows': Math.ceil(profiles.length / 3) } as React.CSSProperties}>
+    <ul ref={root} className={`badges badges--${category}`} style={{ '--rows': Math.ceil(profiles.length / (profiles.length > 6 ? 4 : 3)) } as React.CSSProperties}>
       {profiles.map((p) => (
         <li key={p.id}>
           <Link href={itemPath(locale, 'social-media', category, p.id)} className="badge">

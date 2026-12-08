@@ -1103,7 +1103,7 @@ a.logo-tile:focus-visible .logo-tile__face {
   background: rgb(13 11 26 / 0.5);
 }
 
-/* Social profiles: six crew badges, filling the screen on a computer. */
+/* Social profiles: crew badges, filling the screen on a computer. */
 .badges-page {
   display: flex;
   flex-direction: column;
@@ -1184,6 +1184,9 @@ a.logo-tile:focus-visible .logo-tile__face {
   position: relative;
   width: clamp(4.25rem, 13vh, 6.5rem);
   aspect-ratio: 1;
+  /* A circle: without these the 4:5 photo stretches the box into an oval. */
+  flex: none;
+  min-height: 0;
   margin-bottom: 0.7rem;
 }
 
@@ -1259,6 +1262,21 @@ a.logo-tile:focus-visible .logo-tile__face {
 
   .badge {
     min-height: 0;
+  }
+
+  /* Past six: four to a row, so they still fit in two (each spans 2 of 8 columns, so a row of three can be centred). */
+  .badges:has(> li:nth-child(7)) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    width: min(100%, 76rem);
+    column-gap: 0.75rem;
+  }
+
+  .badges:has(> li:nth-child(7)) > li {
+    grid-column: span 2;
+  }
+
+  .badges:has(> li:last-child:nth-child(7)) > li:nth-child(5) {
+    grid-column: 2 / span 2;
   }
 
   /* Short screens: less air, so two rows still fit. */
