@@ -357,6 +357,160 @@ const EL_NAHAR: Profile = {
   story: STORY,
 };
 
+/** Dr. Ahmed Borhamy: files in /public/work/borhamy. His title is as his logo shows it; his designs are square; photo = logo. */
+const BORHAMY_VIDEOS: readonly Video[] = [
+  clientVideo('borhamy', 'rhinoplasty-operation', 'Rhinoplasty: inside the operation', 'عملية تجميل الأنف: إيه اللي بيحصل جوّه العملية؟'),
+  clientVideo('borhamy', 'rhinoplasty-precision', 'Why rhinoplasty is a precision operation', 'ليه عملية الأنف عملية دقيقة جدًا؟'),
+  clientVideo('borhamy', 'eyelid-lift', 'Eyelid lift: removing the sagging', 'رفع الجفن: إزالة الترهل في الجفن'),
+  clientVideo('borhamy', 'thigh-liposuction', 'Liposuction and tightening: the thigh', 'الشفط والشد: منطقة الفخذ'),
+  clientVideo('borhamy', 'doctor-talk', 'In conversation with Dr. Ahmed Borhamy', 'حوار مع د. أحمد برهامي'),
+];
+
+const BORHAMY: Profile = {
+  id: 'dr-ahmed-borhamy',
+  name: text('Dr. Ahmed Borhamy', 'د. أحمد برهامي'),
+  field: text('Plastic surgery', 'جراحة التجميل'),
+  about: text(
+    'Dr. Ahmed Borhamy, plastic surgery consultant: rhinoplasty, eyelid lifts, liposuction and body contouring. We run his pages: before-and-after designs, and videos in which he explains each operation.',
+    'د. أحمد برهامي، استشاري جراحة التجميل: عمليات الأنف، ورفع الجفن، والشفط ونحت الجسم. إحنا بنشغّل صفحاته: تصميمات قبل وبعد، وفيديوهات بيشرح فيها كل عملية.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/borhamy/photo.webp',
+  designs: designsOf('borhamy', 5),
+  designRatio: 1,
+  videos: BORHAMY_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
+/** Dr. Ahmed Hamdy Haggag (not the HAGGAG Design Studio): files in /public/work/hamdy-haggag. Designs are 4:5. */
+const HAMDY_VIDEOS: readonly Video[] = [
+  clientVideo('hamdy-haggag', 'disc-without-surgery', 'Is a disc behind your symptoms? Most cases improve without surgery', 'هل الأعراض اللي عندك سببها الغضروف؟ أغلب الحالات بتتحسن من غير عملية'),
+  clientVideo('hamdy-haggag', 'hydrocephalus', 'Hydrocephalus: the signs and the complications', 'الاستسقاء الدماغي: الأعراض والمضاعفات'),
+  clientVideo('hamdy-haggag', 'sacroiliac-joint', 'Pain in the sacroiliac joint', 'ألم المفصل العجزي الحرقفي'),
+  clientVideo('hamdy-haggag', 'spinal-canal-stenosis', 'Spinal canal stenosis: is it always an operation?', 'ضيق القناة العصبية: هل لازم عملية؟'),
+  clientVideo('hamdy-haggag', 'meningocele', 'Meningocele: what it is and what it affects', 'القيلة السحائية: إيه هي وبتأثر على إيه؟'),
+];
+
+const HAMDY: Profile = {
+  id: 'dr-ahmed-hamdy-haggag',
+  name: text('Dr. Ahmed Hamdy Haggag', 'د. أحمد حمدي حجاج'),
+  field: text('Brain, nerve & spine surgery', 'جراحة المخ والأعصاب والعمود الفقري'),
+  about: text(
+    'Dr. Ahmed Hamdy Haggag, consultant of brain, nerve and spine surgery: discs, spinal stenosis, hydrocephalus and nerve conditions. We run his pages: the designs, and videos in which he explains each condition and when an operation is really needed.',
+    'د. أحمد حمدي حجاج، استشاري جراحات المخ والأعصاب والعمود الفقري: الغضروف وضيق القناة العصبية والاستسقاء الدماغي وأمراض الأعصاب. إحنا بنشغّل صفحاته: التصميمات، وفيديوهات بيشرح فيها كل حالة ومتى تحتاج عملية فعلاً.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/hamdy-haggag/photo.webp',
+  designs: designsOf('hamdy-haggag', 5),
+  videos: HAMDY_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
+/** Dr. Mostafa El-Menshawy: files in /public/work/menshawy. His title is as his videos show it; designs are 4:5; photo = his logo. */
+const MENSHAWY_VIDEOS: readonly Video[] = [
+  clientVideo('menshawy', 'spinal-injury-bladder', 'Can a spinal injury change how you control your bladder?', 'إصابة في العمود الفقري ممكن تغيّر طريقة تحكمك في التبول'),
+  clientVideo('menshawy', 'varicocele', 'Varicocele: what it is and who gets it', 'دوالي الخصية: إيه هي ومين بتصيبه؟'),
+  clientVideo('menshawy', 'testicle-size', 'Testicle size: what is normal and what needs a check-up', 'حجم الخصية: إيه الطبيعي وإيه اللي محتاج كشف؟'),
+  clientVideo('menshawy', 'penile-curvature', 'Curvature of the penis: causes and treatment', 'انحناء القضيب: الأسباب والعلاج'),
+  clientVideo('menshawy', 'male-sexual-weakness', 'Male sexual weakness: weight, medication and hormones', 'الضعف الجنسي عند الرجال: الوزن والأدوية والهرمونات'),
+];
+
+const MENSHAWY: Profile = {
+  id: 'dr-mostafa-el-menshawy',
+  name: text('Dr. Mostafa El-Menshawy', 'د. مصطفى المنشاوي'),
+  field: text('Andrology & urology', 'الذكورة والمسالك البولية'),
+  about: text(
+    'Dr. Mostafa El-Menshawy, consultant of urinary tract surgery and andrology: bladder control, varicocele, testicular conditions and male sexual health. We run his pages: the designs, and videos in which he explains each condition and its treatment.',
+    'د. مصطفى المنشاوي، استشاري جراحة المسالك البولية وأمراض الذكورة: التحكم في التبول، والدوالي، وأمراض الخصية، والصحة الجنسية للرجال. إحنا بنشغّل صفحاته: التصميمات، وفيديوهات بيشرح فيها كل حالة وعلاجها.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/menshawy/photo.webp',
+  designs: designsOf('menshawy', 5),
+  videos: MENSHAWY_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
+/** Dr. Ahmed Abdelsattar: files in /public/work/abdelsattar. Designs are 4:5 (d1, d3 and d5 came at a low resolution). */
+const ABDELSATTAR_VIDEOS: readonly Video[] = [
+  clientVideo('abdelsattar', 'chatbot-hand-pain', 'Pain in your hand? Ask a doctor, not a chatbot', 'وجع في إيدك؟ اسأل دكتور مش شات بوت'),
+  clientVideo('abdelsattar', 'carpal-tunnel', 'Carpal tunnel: what is happening inside the wrist', 'النفق الرسغي: إيه اللي بيحصل جوّه الرسغ؟'),
+  clientVideo('abdelsattar', 'arm-nerve-injuries', 'Nerve injuries in the arm and hand', 'إصابات الأعصاب في الدراع واليد'),
+  clientVideo('abdelsattar', 'nerve-problems-simply', 'Nerve problems in the hand, simply explained', 'مشاكل أعصاب اليد ببساطة'),
+  clientVideo('abdelsattar', 'nerve-entrapment', 'Nerve entrapment: prevention, and when treatment is not enough', 'اختناق العصب: الوقاية، ولو العلاج ما نفعش'),
+];
+
+const ABDELSATTAR: Profile = {
+  id: 'dr-ahmed-abdelsattar',
+  name: text('Dr. Ahmed Abdelsattar', 'د. أحمد عبد الستار'),
+  field: text('Orthopaedics & hand surgery', 'جراحة العظام واليد'),
+  about: text(
+    'Dr. Ahmed Abdelsattar, orthopaedic consultant focused on the hand and wrist: nerves, tendons, injuries and recovery after surgery. We run his pages: the designs, and videos in which he explains each condition and its treatment.',
+    'د. أحمد عبد الستار، استشاري جراحة العظام، متخصص في اليد والرسغ: الأعصاب والأوتار والإصابات والتعافي بعد الجراحة. إحنا بنشغّل صفحاته: التصميمات، وفيديوهات بيشرح فيها كل حالة وعلاجها.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/abdelsattar/photo.webp',
+  designs: designsOf('abdelsattar', 5),
+  videos: ABDELSATTAR_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
+/**
+ * White Dental: files in /public/work/white-dental. Its designs are square (d2–d4 came at 526 px); its photo is the team's.
+ */
+const WHITE_DENTAL_VIDEOS: readonly Video[] = [
+  clientVideo('white-dental', 'ai-in-dentistry', 'Artificial intelligence in dentistry', 'الذكاء الاصطناعي في طب الأسنان'),
+  clientVideo('white-dental', 'smile-makeover-visit', 'A smile makeover: a patient’s visit', 'تجميل الابتسامة: زيارة مريض للعيادة'),
+  clientVideo('white-dental', 'implants-body-acceptance', 'Dental implants: making sure the body accepts them', 'زراعة الأسنان: إزاي نتأكد إن الجسم هيتقبّلها'),
+  clientVideo('white-dental', 'full-mouth-rehabilitation', 'Rebuilding a worn-down smile: before and after', 'إعادة بناء ابتسامة متآكلة: قبل وبعد'),
+  clientVideo('white-dental', 'veneers-smile-design', 'Veneers and your smile design', 'الفينير وتصميم ابتسامتك'),
+];
+
+const WHITE_DENTAL: Profile = {
+  id: 'white-dental',
+  name: text('White Dental', 'White Dental'),
+  field: text('Dental clinics', 'عيادات أسنان'),
+  about: text(
+    'White Dental, a team of dentists with two branches in Cairo: implants, veneers, smile design and full-mouth rehabilitation. We run the clinic’s pages: videos in which its doctors explain each treatment.',
+    'White Dental، فريق أطباء أسنان بفرعين في القاهرة: زراعة الأسنان والفينير وتصميم الابتسامة وإعادة تأهيل الفم بالكامل. إحنا بنشغّل صفحات العيادة: فيديوهات بيشرح فيها أطباؤها كل علاج.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/white-dental/photo.webp',
+  designs: designsOf('white-dental', 4),
+  designRatio: 1,
+  videos: WHITE_DENTAL_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
+/** Dr. Ahmed Lymona: files in /public/work/lymona. His title is as his videos show it. Designs are 4:5 (d1, d2 and d4 came at a low resolution). */
+const LYMONA_VIDEOS: readonly Video[] = [
+  clientVideo('lymona', 'breast-tumour-surgery-first', 'Breast tumours: when does the operation come first?', 'أورام الثدي: إمتى نبدأ بالجراحة؟'),
+  clientVideo('lymona', 'clot-in-the-lung', 'A clot in the lung and cancer', 'جلطة الرئة ومرضى الأورام'),
+  clientVideo('lymona', 'choosing-where-to-be-treated', 'Where to be treated: care, nursing and services', 'تتعالج فين؟ الرعاية والتمريض والخدمات'),
+  clientVideo('lymona', 'early-detection', 'Tumours caught in their early stages', 'اكتشاف الأورام في مراحلها الأولى'),
+  clientVideo('lymona', 'chemo-before-surgery', 'Chemotherapy before surgery, and conservative breast surgery', 'الكيماوي قبل الجراحة والجراحات التحفظية في الثدي'),
+];
+
+const LYMONA: Profile = {
+  id: 'dr-ahmed-lymona',
+  name: text('Dr. Ahmed Lymona', 'د. أحمد ليمونة'),
+  field: text('Surgical oncology', 'جراحة الأورام'),
+  about: text(
+    'Dr. Ahmed Lymona, lecturer and consultant of surgical oncology at the National Cancer Institute, Cairo University: breast tumours, early detection, and what decides the type of operation. We run his pages: the designs, and videos in which he explains each case in plain words.',
+    'د. أحمد ليمونة، مدرس واستشاري جراحة الأورام بالمعهد القومي للأورام جامعة القاهرة: أورام الثدي، والاكتشاف المبكر، وإيه اللي بيحدد نوع العملية. إحنا بنشغّل صفحاته: التصميمات، وفيديوهات بيشرح فيها كل حالة بكلام بسيط.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/lymona/photo.webp',
+  designs: designsOf('lymona', 5),
+  videos: LYMONA_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
 /** Mass Building: files in /public/work/mass-building (its raw d2 was a copy of d1, so it has six designs). */
 const MASS_BUILDING_VIDEOS: readonly Video[] = [
   clientVideo('mass-building', 'window-size', "Three things to check before you sign off a window's size", '3 حاجات لازم تراجعها قبل ما تعتمد مقاس الشباك'),
@@ -433,7 +587,7 @@ const HAGGAG_PROFILE: Profile = {
 };
 
 export const PROFILES: Record<Category, readonly Profile[]> = {
-  medical: [BIALY, HETTA, MOKADEM, AYMAN, SAMY, B_ACTIVE, GAMAL, SAMEH, JOINT, OSTEO, EL_NAHAR],
+  medical: [BIALY, HETTA, MOKADEM, AYMAN, SAMY, B_ACTIVE, GAMAL, SAMEH, JOINT, OSTEO, EL_NAHAR, BORHAMY, HAMDY, MENSHAWY, ABDELSATTAR, WHITE_DENTAL, LYMONA],
   others: [MASS_BUILDING, STEPS, HAGGAG_PROFILE],
 };
 
@@ -470,6 +624,12 @@ export const VIDEOS: Record<Category, readonly Video[]> = {
     pick(SAMEH_VIDEOS, 'headache-and-sight'),
     pick(OSTEO_VIDEOS, 'sacroiliac-joint'),
     pick(NAHAR_VIDEOS, 'after-gastric-sleeve'),
+    pick(BORHAMY_VIDEOS, 'eyelid-lift'),
+    pick(HAMDY_VIDEOS, 'spinal-canal-stenosis'),
+    pick(MENSHAWY_VIDEOS, 'varicocele'),
+    pick(ABDELSATTAR_VIDEOS, 'carpal-tunnel'),
+    pick(WHITE_DENTAL_VIDEOS, 'veneers-smile-design'),
+    pick(LYMONA_VIDEOS, 'early-detection'),
     LADYQUEEN_VIDEOS[2],
   ],
   // Two from each client, mixed so that no client has two in a row.

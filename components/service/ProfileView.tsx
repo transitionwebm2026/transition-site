@@ -38,6 +38,9 @@ export default function ProfileView({ index, category, id }: { index: number; ca
     if (open && index !== open.index) setShown({ list: open.list, index });
     setOpen(null);
   };
+  /** A client with only designs, or only videos, shows just that panel, not an empty one. */
+  const showVideos = profile.videos.length > 0;
+  const showDesigns = profile.designs.length > 0 || !showVideos;
   const designItems = profile.designs.map((src, i) => ({ kind: 'image' as const, src, alt: `${t.design} ${i + 1} — ${name}` }));
   const videoItems = profile.videos.filter((v) => v.src).map((video) => ({ kind: 'video' as const, video }));
 
@@ -59,70 +62,84 @@ export default function ProfileView({ index, category, id }: { index: number; ca
                 <p className="mt-1 text-sm text-amber">{profile.field[locale]}</p>
                 <p className="mt-2 text-sm leading-relaxed text-ink/80">{profile.about[locale]}</p>
                 {profile.url && (
-                  <a href={profile.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm text-amber underline">
+                  <a
+                    href={profile.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 inline-block text-sm text-amber underline"
+                  >
                     {t.visitPage}
                   </a>
                 )}
               </div>
             </article>
 
-            <div className="profile__work">
-              <Carousel
-                title={t.designs}
-                count={designs}
-                ratio={designRatio}
-                hold={open !== null}
-                show={shown?.list === 'designs' ? shown : undefined}
-                onOpen={
-                  designItems.length
-                    ? (index, el) =>
-                        setOpen({ list: 'designs', index, from: el.getBoundingClientRect(), still: el.querySelector('img')?.currentSrc })
-                    : undefined
-                }
-              >
-                {(i) =>
-                  profile.designs[i] ? (
-                    <Img
-                      src={profile.designs[i]}
-                      sizes={DESIGN_SIZES}
-                      alt={`${t.design} ${i + 1} — ${name}`}
-                      draggable={false}
-                      loading={i === 0 ? 'eager' : 'lazy'}
-                      className="size-full object-cover"
+            <div className={showDesigns && showVideos ? 'profile__work' : 'profile__work profile__work--single'}>
+              {showDesigns && (
+                <Carousel
+                  title={t.designs}
+                  count={designs}
+                  ratio={designRatio}
+                  hold={open !== null}
+                  show={shown?.list === 'designs' ? shown : undefined}
+                  onOpen={
+                    designItems.length
+                      ? (index, el) =>
+                          setOpen({ list: 'designs', index, from: el.getBoundingClientRect(), still: el.querySelector('img')?.currentSrc })
+                      : undefined
+                  }
+                >
+                  {(i) =>
+                    profile.designs[i] ? (
+                      <Img
+                        src={profile.designs[i]}
+                        sizes={DESIGN_SIZES}
+                        alt={`${t.design} ${i + 1} — ${name}`}
+                        draggable={false}
+                        loading={i === 0 ? 'eager' : 'lazy'}
+                        className="size-full object-cover"
+                      />
+                    ) : (
+                      <div className="design-empty" style={{ '--hue': `${(i * 53 + 200) % 360}` } as React.CSSProperties}>
+                        {t.design} {i + 1}
+                      </div>
+                    )
+                  }
+                </Carousel>
+              )}
+              {showVideos && (
+                <Carousel
+                  title={t.videos}
+                  count={profile.videos.length}
+                  ratio={9 / 16}
+                  interval={4500}
+                  selfTimed={(i) => Boolean(profile.videos[i].src)}
+                  hold={open !== null}
+                  show={shown?.list === 'videos' ? shown : undefined}
+                  onOpen={
+                    videoItems.length === profile.videos.length
+                      ? (index, el) =>
+                          setOpen({
+                            list: 'videos',
+                            index,
+                            from: el.getBoundingClientRect(),
+                            startAt: el.querySelector('video')?.currentTime,
+                          })
+                      : undefined
+                  }
+                >
+                  {(i, { active, near, around, playing, next }) => (
+                    <VideoPlayer
+                      video={profile.videos[i]}
+                      index={i}
+                      active={active && !open}
+                      near={near}
+                      still={around}
+                      onEnded={playing ? next : undefined}
                     />
-                  ) : (
-                    <div className="design-empty" style={{ '--hue': `${(i * 53 + 200) % 360}` } as React.CSSProperties}>
-                      {t.design} {i + 1}
-                    </div>
-                  )
-                }
-              </Carousel>
-              <Carousel
-                title={t.videos}
-                count={profile.videos.length}
-                ratio={9 / 16}
-                interval={4500}
-                selfTimed={(i) => Boolean(profile.videos[i].src)}
-                hold={open !== null}
-                show={shown?.list === 'videos' ? shown : undefined}
-                onOpen={
-                  videoItems.length === profile.videos.length
-                    ? (index, el) =>
-                        setOpen({ list: 'videos', index, from: el.getBoundingClientRect(), startAt: el.querySelector('video')?.currentTime })
-                    : undefined
-                }
-              >
-                {(i, { active, near, around, playing, next }) => (
-                  <VideoPlayer
-                    video={profile.videos[i]}
-                    index={i}
-                    active={active && !open}
-                    near={near}
-                    still={around}
-                    onEnded={playing ? next : undefined}
-                  />
-                )}
-              </Carousel>
+                  )}
+                </Carousel>
+              )}
             </div>
           </div>
         </div>

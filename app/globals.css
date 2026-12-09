@@ -1433,6 +1433,11 @@ a.logo-tile:focus-visible .logo-tile__face {
     grid-template-rows: minmax(0, 1fr) minmax(0, 1.15fr);
   }
 
+  /* Only designs or only videos: the one panel takes the whole column. */
+  .profile__work--single {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
   .profile__work .carousel,
   .profile__work .carousel:last-child {
     height: auto;
