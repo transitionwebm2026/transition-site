@@ -14,6 +14,10 @@ import NebulaBackdrop from '../static/NebulaBackdrop';
 const loadScene = () => import('./Scene');
 const Scene = dynamic(loadScene, { ssr: false });
 
+// The GPU check runs in a worker (nothing to download): ask as soon as this code runs, without waiting for hydration.
+// The answer is only acted on in the effect below, so the first render matches the server's.
+if (typeof window !== 'undefined') void canRun3D();
+
 /** WebGL gone for good (lost context, crashed scene): show the static pages instead of a frozen one. */
 const dropScene = (reason: string) =>
   useStore.setState({ webgl: false, tier: 0, assetsLoaded: true, sceneLive: false, fallbackReason: reason });
@@ -134,7 +138,8 @@ export default function Experience() {
   }, []);
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
+    // The large viewport height, not `inset-0`: it does not change as a phone's address bar slides away.
+    <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-0 h-lvh">
       {(webgl === false || !ready) && <NebulaBackdrop />}
       {webgl && entered && (
         <SceneBoundary>

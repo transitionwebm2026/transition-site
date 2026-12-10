@@ -121,7 +121,7 @@ npm start          # http://localhost:3000
 | `npm run build` | Create an optimised production build |
 | `npm start` | Serve the production build |
 | `npm run typecheck` | Type-check the whole project (`tsc --noEmit`) |
-| `npm run images` | Make the smaller copies and versions of new or changed pictures (see [Service pages](#service-pages)) |
+| `npm run images` | Make the smaller copies and versions of new or changed pictures, and the versions of videos (see [Service pages](#service-pages)) |
 | `npm run shoot -- --name <run>` | Capture screenshots of the journey into `.shots/<run>/` (see [Quality assurance](#quality-assurance)) |
 
 ## Architecture
@@ -286,6 +286,7 @@ The project includes a Playwright-based QA suite that drives a real browser thro
 | `node scripts/vitals.mjs [--url] [--profile]` | FCP, LCP, CLS, the load timeline and JS size. With `--profile`, each load step. |
 | `node scripts/fps.mjs [--progress] [--cpu 4] [--tier 1]` | Steady-state FPS per device profile |
 | `node scripts/hitch-check.mjs [--tier 2]` | Worst frame times on a first visit, which catch shader-compile hitches |
+| `node scripts/scroll-check.mjs [--only mobile] [--early]` | The journey scrolled with a wheel and with a finger: frame pacing, canvas resizes, and how long the page glides |
 | `node scripts/intro-check.mjs [--width 390] [--slowmo 5]` | The entrance: FPS while the hero word converges, and its final state |
 | `node scripts/flow.mjs [--ring 2] [--reduced]` | Hover, click, service page, then back to the same hologram |
 | `node scripts/nav-check.mjs` | Every navigation path, failing on any page error |
@@ -358,3 +359,5 @@ is its page address.
   before every build): it writes smaller copies (`<name>.w<width>.webp`) and records each picture's size, version
   and main colour in `lib/images.json`. Pages show them through `components/ui/Img.tsx`, so a phone downloads the
   copy its screen needs, and the versioned URLs are cached by browsers for a year.
+- **Videos** under `public/work/` are H.264 MP4 (720×1280, at most 30 fps, `+faststart`). `npm run images` records
+  their version too, so they are cached the same way.

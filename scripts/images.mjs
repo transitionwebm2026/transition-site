@@ -5,7 +5,8 @@
 // For each <name>.webp it writes <name>.w<W>.webp at the widths in LADDER below the picture's own, and records
 // [width, height, version, widths, colour] in lib/images.json, which components/ui/Img.tsx and lib/img.ts read.
 // Run it after adding or replacing a picture; pictures that have not changed are skipped. Video posters (a .webp
-// beside an .mp4 of the same name) only get a version: a <video> poster cannot pick a size.
+// beside an .mp4 of the same name) only get a version: a <video> poster cannot pick a size. So do the videos, as
+// [0, 0, version, []]: a replaced video gets a new URL, and an unchanged one is never asked for again.
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
@@ -37,12 +38,14 @@ try {
 const before = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, 'utf8')) : {};
 const sources = [];
 const variants = [];
+const videos = [];
 const walk = (dir) => {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) walk(path);
     else if (VARIANT.test(entry.name)) variants.push(path);
     else if (entry.name.endsWith('.webp')) sources.push(path);
+    else if (entry.name.endsWith('.mp4')) videos.push(path);
     else if (/\.(png|jpe?g|gif|avif)$/i.test(entry.name)) console.warn(`images: ${path} is not webp; convert it.`);
   }
 };
@@ -90,6 +93,11 @@ await Promise.all(
   }),
 );
 
+for (const file of videos) {
+  const key = '/' + relative(ROOT, file).split(sep).join('/');
+  manifest[key] = [0, 0, createHash('sha1').update(readFileSync(file)).digest('hex').slice(0, 8), []];
+}
+
 // Copies whose picture is gone, or that its width no longer calls for.
 let removed = 0;
 for (const file of variants) {
@@ -105,4 +113,4 @@ for (const file of variants) {
 const keys = Object.keys(manifest).sort();
 const json = `{\n${keys.map((k) => `  ${JSON.stringify(k)}: ${JSON.stringify(manifest[k])}`).join(',\n')}\n}\n`;
 if (json !== (existsSync(MANIFEST) ? readFileSync(MANIFEST, 'utf8') : '')) writeFileSync(MANIFEST, json);
-console.log(`images: ${keys.length} pictures, ${made} copies made, ${removed} removed.`);
+console.log(`images: ${keys.length - videos.length} pictures and ${videos.length} videos, ${made} copies made, ${removed} removed.`);

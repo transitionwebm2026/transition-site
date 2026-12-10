@@ -15,8 +15,8 @@ export default function SmoothScroll() {
     const lenis = new Lenis({
       autoRaf: false,
       smoothWheel: !reduced,
-      lerp: 0.075, // heavy, weightless feel
-      wheelMultiplier: 0.9,
+      lerp: 0.125, // light: the page follows the wheel closely and settles in about half a second
+      wheelMultiplier: 1,
       touchMultiplier: 1.1,
     });
     setLenis(lenis);

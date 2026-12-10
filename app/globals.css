@@ -103,6 +103,17 @@ p {
   color: #7d9bff;
 }
 
+/* Blending the copies into the moving canvas behind them costs a frame's worth of GPU: not while scrolling away. */
+.exposure.is-leaving .exposure-ghost {
+  mix-blend-mode: normal;
+}
+
+/* Without the additive blend the copies would cover the ivory word: keep it on top, their colours around its edges. */
+.exposure.is-leaving .exposure-core {
+  position: relative;
+  z-index: 1;
+}
+
 /* Composited only while moving. */
 .exposure-letter.is-live .exposure-ghost {
   will-change: transform, opacity, filter;

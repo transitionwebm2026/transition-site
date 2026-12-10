@@ -95,7 +95,7 @@ export default function VideoPlayer({
     <>
       <video
         ref={player}
-        src={near ? video.src : undefined}
+        src={near ? asset(video.src) : undefined}
         poster={still ? asset(video.poster) : undefined}
         loop={!onEnded}
         onEnded={onEnded}

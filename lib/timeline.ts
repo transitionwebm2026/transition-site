@@ -82,10 +82,11 @@ export const RING = {
 export const JOURNEY_END = RING.start;
 
 /**
- * Height of the scroll track in viewport heights (scrollable distance = trackVh − 100). The journey used to span
- * 900vh for progress 0…1; the same pace per scene for 0…JOURNEY_END.
+ * Height of the scroll track in viewport heights (scrollable distance = trackVh − 100). VH_PER_JOURNEY is what a
+ * progress of 1 takes: lower = less scrolling to get through each scene.
  */
-export const TRACK_VH = Math.round(100 + 900 * JOURNEY_END);
+const VH_PER_JOURNEY = 750;
+export const TRACK_VH = Math.round(100 + VH_PER_JOURNEY * JOURNEY_END);
 
 /**
  * Legacy mapping of progress past the ring start to a hologram (0…count−1), from when the ring was scrolled.

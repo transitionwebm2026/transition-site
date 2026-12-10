@@ -208,7 +208,7 @@ export default function MediaLightbox({
             ) : (
               <video
                 key={item.video.id}
-                src={item.video.src}
+                src={asset(item.video.src)}
                 poster={asset(item.video.poster)}
                 controls
                 playsInline

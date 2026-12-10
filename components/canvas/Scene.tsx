@@ -385,16 +385,29 @@ function Ticker({ fps }: { fps: number }) {
 }
 
 /** Pixel ratio of the services ring on touch screens, by quality tier. */
-const RING_DPR = { low: 1.75, high: 2 };
+const RING_DPR = { low: 1.5, high: 2 };
+/** The ring is drawn finer once the scroll has come to rest there: resizing the canvas mid-scroll is a visible hitch. */
+const SHARPEN_AFTER_MS = 450;
+/** Still too slow at the lowest tier (`lean`): this share of its pixel ratio. */
+const LEAN_DPR = 0.8;
 
 /** After a page change the scene draws every frame this long (the camera settling at its hologram), then throttles. */
 const SETTLE_MS = 1500;
 
 export default function Scene() {
-  const tierDpr = useStore((s) => s.dpr);
+  const lean = useStore((s) => s.lean);
+  const tierDpr = useStore((s) => (s.lean ? s.dpr * LEAN_DPR : s.dpr));
   // On phones the symbols are thin lines: at the flight's pixel ratio they blur. The services ring is drawn finer
-  // (the switch happens under the flash). Struggling phones too: the ring is a still, light scene.
-  const sharp = useStore((s) => s.isTouch && s.mode === 'journey' && s.phase === 'ring');
+  // once the scroll has come to rest there. Struggling phones too (not `lean` ones): the ring is a still, light scene.
+  const inRing = useStore((s) => s.isTouch && s.mode === 'journey' && s.phase === 'ring');
+  const [rested, setRested] = useState(false);
+  useEffect(() => {
+    setRested(false);
+    if (!inRing) return;
+    const timer = window.setTimeout(() => setRested(true), SHARPEN_AFTER_MS);
+    return () => window.clearTimeout(timer);
+  }, [inRing]);
+  const sharp = inRing && rested && !lean;
   const sharpDpr = useStore((s) => (s.tier >= 2 ? RING_DPR.high : RING_DPR.low));
   const probe = useStore((s) => s.debug || s.shotMode);
   const live = useStore((s) => s.sceneLive);

@@ -10,7 +10,8 @@ import { createRandom } from '@/lib/random';
  *   up to white, so each letter flares as it locks into focus, then the ivory core settles in.
  * - Pointer (fine pointers only): letters near the cursor drift slightly out of focus, splitting into their colours.
  * - Idle: every few seconds one letter glitches out of register and back (the brief's rose/teal fringe).
- * - Scroll: the word loses focus and dissolves into its colours as the icons explode.
+ * - Scroll: the word splits into its colours and dissolves as the icons explode (without blur or blending: those
+ *   are redrawn every frame over the moving canvas, which cost frames).
  *
  * One owner writes the styles (a GSAP ticker callback); tweens only move plain numbers. Nothing is written on a
  * frame where nothing changed.
@@ -53,6 +54,8 @@ export const EXPOSURE = {
   /** Scroll exit: how far the copies fly apart and how much the word widens. */
   outSpread: 1.3,
   outWiden: 0.07,
+  /** Opacity of each copy as the word leaves (blended normally then, so three copies stack rather than add up). */
+  outAlpha: 0.42,
 };
 
 type Ghost = { el: HTMLElement; dx: number; dy: number; tilt: number; scale: number };
@@ -194,11 +197,12 @@ export function createExposure(root: HTMLElement, opts: { blurScale?: number; po
       0.85,
       flare * smooth(0, 0.1, t) * (1 - smooth(0.42, 0.85, t)) +
         0.5 * h +
-        0.7 * smooth(0, 0.2, out) * (1 - smooth(0.3, 0.85, out)),
+        EXPOSURE.outAlpha * smooth(0, 0.2, out) * (1 - smooth(0.3, 0.85, out)),
     );
     const coreAlpha = smooth(0.22, 0.6, t) * (1 - 0.3 * h) * (1 - smooth(0.05, 0.6, out));
     const spread = scatter + EXPOSURE.hoverSplit * h + EXPOSURE.outSpread * Math.pow(out, 1.3);
-    const blur = (scatter * EXPOSURE.blur + out * 10) * blurScale;
+    // Leaving on scroll there is no blur: filtering thirty layers every frame over the canvas dropped frames.
+    const blur = scatter * EXPOSURE.blur * blurScale;
     const halo = EXPOSURE.halo * smooth(0.22, 0.42, t) * (1 - smooth(0.48, 0.8, t)) * blurScale;
     const grow = scatter + out * 0.6;
 
@@ -271,6 +275,8 @@ export function createExposure(root: HTMLElement, opts: { blurScale?: number; po
       const v = clamp01(p);
       if (v === out) return;
       out = v;
+      // Plain compositing while the word leaves (globals.css).
+      root.classList.toggle('is-leaving', v > 0);
       dirty = true;
       pointer.dirty = true;
     },

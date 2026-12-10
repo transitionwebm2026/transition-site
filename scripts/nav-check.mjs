@@ -52,7 +52,8 @@ async function nudge(page) {
   const { page, errors } = await visit('/');
   await page.getByRole('button', { name: 'Services' }).click();
   await page.waitForTimeout(4500);
-  await page.getByRole('button', { name: /back to start/ }).click();
+  // The logo ("Transition — back to start"), not the corner button that carries the same words in the ring.
+  await page.getByRole('button', { name: /— back to start/ }).click();
   await page.waitForTimeout(3500);
   const s = await state(page);
   check('home logo → start of the journey', s.p < 0.005, JSON.stringify(s));
@@ -63,7 +64,8 @@ async function nudge(page) {
   await page.locator('nav[aria-label="All services"] a').nth(1).click();
   await page.waitForTimeout(3500);
   check('ring list → service page', (await state(page)).path === '/services/media-production');
-  await page.getByRole('link', { name: /^All services$/ }).click();
+  // The header's back pill ("Back: All services" to screen readers).
+  await page.getByRole('link', { name: /All services$/ }).click();
   const ms = await arrived(page);
   const back = await state(page);
   check('"All services" → same hologram', back.path === '/' && back.ring === 1, `${JSON.stringify(back)} in ${ms} ms`);
@@ -73,13 +75,13 @@ async function nudge(page) {
   await page.close();
 }
 
-// 3. Service page opened directly → "Back to the ring".
+// 3. Service page opened directly → the header's back pill ("Back: All services") → the ring.
 {
   const { page, errors } = await visit('/services/media-production');
-  await page.getByRole('link', { name: /Back to the ring/ }).click();
+  await page.getByRole('link', { name: /All services$/ }).click();
   const ms = await arrived(page);
   const back = await state(page);
-  check('direct service → "Back to the ring" → its hologram', back.path === '/' && back.ring === 1, `${JSON.stringify(back)} in ${ms} ms`);
+  check('direct service → "All services" → its hologram', back.path === '/' && back.ring === 1, `${JSON.stringify(back)} in ${ms} ms`);
   const after = await nudge(page);
   check('…and a scroll turns the ring (page stays there)', after.p >= 0.549 && after.ring === 2, JSON.stringify(after));
   check('no page errors (direct service → ring)', errors.length === 0, errors.join(' | '));

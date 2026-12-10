@@ -25,8 +25,8 @@ const nextConfig: NextConfig = {
     return [
       { source: '/brand/:path*', headers: immutable },
       { source: '/gpu-benchmarks/:path*', headers: immutable },
-      // Pictures are linked with their version (?v=, lib/img.ts): a new picture gets a new URL, so the old one can be
-      // kept for good. Videos and anything linked without it keep the default (checked on every visit).
+      // Pictures and videos are linked with their version (?v=, lib/img.ts): a new file gets a new URL, so the old one
+      // can be kept for good. Anything linked without it keeps the default (checked on every visit).
       { source: '/work/:path*', has: [{ type: 'query', key: 'v' }], headers: immutable },
     ];
   },

@@ -7,7 +7,8 @@ import { useStore } from '@/lib/store';
  * Runtime tier adjustment by drei's PerformanceMonitor (the initial tier comes from detectTier.ts).
  * Phones and tablets only ever step down: their frame rate swings with heat and battery saver, and stepping back up
  * would only invite the next step down — each one a change of pixel ratio in the middle of the flight.
- * Still too slow at the lowest tier: post-processing goes too (`lean`), once.
+ * Still too slow at the lowest tier: fewer pixels again (`lean`), once. Post-processing is never removed mid-visit:
+ * every shader would recompile on the spot, freezing the scroll.
  */
 export default function DeviceTier() {
   const stepTier = useStore((s) => s.stepTier);

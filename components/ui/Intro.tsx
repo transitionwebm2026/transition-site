@@ -8,9 +8,9 @@ import { useStore } from '@/lib/store';
 import { useLocale } from '@/lib/useLocale';
 
 /** The iris: number of blades, how far it turns while opening (rad) and how long it takes (s). */
-const IRIS = { blades: 7, turn: 0.95, duration: 1.5 };
+const IRIS = { blades: 7, turn: 0.95, duration: 1 };
 /** How long the closed shutter is seen turning before it opens (ms). */
-const WAIT = 350;
+const WAIT = 120;
 
 /**
  * The iris as SVG paths, in screen pixels: the black field with a regular polygon cut out (`field`, even-odd),

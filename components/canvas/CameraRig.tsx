@@ -120,9 +120,9 @@ export default function CameraRig() {
       look.copy(lookTarget);
       camera.fov = sample.fov;
     } else {
-      easing.damp3(camera.position, pos, 0.35, delta);
-      easing.damp3(look, lookTarget, 0.3, delta);
-      camera.fov = MathUtils.damp(camera.fov, sample.fov, 4, delta);
+      easing.damp3(camera.position, pos, 0.22, delta);
+      easing.damp3(look, lookTarget, 0.19, delta);
+      camera.fov = MathUtils.damp(camera.fov, sample.fov, 6, delta);
     }
     camera.lookAt(look);
     camera.updateProjectionMatrix();

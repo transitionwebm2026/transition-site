@@ -76,7 +76,7 @@ type State = {
   stage: string;
   /** Highest tier allowed: lowered when the scene crashed once and is retried lighter. */
   tierCap: Tier;
-  /** Still too slow at the lowest tier: post-processing is dropped for the rest of the visit. */
+  /** Still too slow at the lowest tier: the scene is drawn on fewer pixels for the rest of the visit. */
   lean: boolean;
   dpr: number;
   reducedMotion: boolean;
@@ -101,6 +101,15 @@ type Actions = {
 };
 
 export const DPR_BY_TIER: Record<Tier, number> = { 0: 1, 1: 1, 2: 1.5, 3: 2 };
+
+/**
+ * The most pixels the 3D is drawn with, by tier. A pixel ratio alone is not enough: a laptop at 150% scaling, or a
+ * large screen, would draw two to three million pixels on integrated graphics (Intel UHD: 30–40 fps at 1920×1080,
+ * 50–60 at 1440×900, so tier 2, where integrated graphics are capped, gets about 1440×900's worth). The HTML on top
+ * stays sharp; only the 3D is drawn a little softer. Phones stay well under it; tier 3 (dedicated GPUs) hardly ever
+ * reaches it.
+ */
+const PIXELS_BY_TIER: Record<Tier, number> = { 0: 1.1e6, 1: 1.1e6, 2: 1.4e6, 3: 6e6 };
 
 /**
  * Frame rate of the scene behind service pages (`backdrop`): a service's own page keeps its hologram turning smoothly,
@@ -170,8 +179,10 @@ export const useStore = create<State & Actions>()((set, get) => ({
   },
 
   setTier: (tier) => {
-    const deviceDpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
-    set({ tier, dpr: Math.min(DPR_BY_TIER[tier], deviceDpr) });
+    const server = typeof window === 'undefined';
+    const deviceDpr = server ? 1 : window.devicePixelRatio || 1;
+    const budget = server ? 1 : Math.sqrt(PIXELS_BY_TIER[tier] / Math.max(1, window.innerWidth * window.innerHeight));
+    set({ tier, dpr: Math.min(DPR_BY_TIER[tier], deviceDpr, Math.max(0.75, budget)) });
   },
 
   stepTier: (dir) => {
