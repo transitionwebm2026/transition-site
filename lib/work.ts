@@ -511,6 +511,87 @@ const LYMONA: Profile = {
   story: STORY,
 };
 
+/** Al Fawzy Dental: files in /public/work/alfawzy. Designs are 4:5; its photo is its logo (the raw logo is only 160 px). */
+const ALFAWZY_VIDEOS: readonly Video[] = [
+  clientVideo('alfawzy', 'podcast-conversation', 'A conversation on the DoC podcast', 'حوار في بودكاست DoC'),
+  clientVideo('alfawzy', 'smile-design-trade-off', 'Smile design: there is always a trade-off', 'تصميم الابتسامة: دايمًا في تنازل'),
+  clientVideo('alfawzy', 'dental-xray-in-clinic', 'Taking a dental X-ray in the clinic', 'تصوير أشعة الأسنان في العيادة'),
+  clientVideo('alfawzy', 'complete-exam-vs-scans', 'A complete examination, or scans you do not need?', 'كشف كامل ولا أشعة مش لازمة؟'),
+  clientVideo('alfawzy', 'airflow-cleaning', 'Cleaning and polishing with Airflow', 'تنظيف وتلميع الأسنان بجهاز Airflow'),
+];
+
+const ALFAWZY: Profile = {
+  id: 'al-fawzy-dental',
+  name: text('Al Fawzy Dental', 'آل فوزي للأسنان'),
+  field: text('Dental clinic', 'عيادة أسنان'),
+  about: text(
+    'Al Fawzy Dental, a dental clinic: smile design, dental X-rays and diagnosis, and Airflow cleaning. We run its pages: the designs, and videos in which its team explains each treatment.',
+    'آل فوزي للأسنان، عيادة أسنان: تصميم الابتسامة وأشعة الأسنان والتشخيص وتنظيف الأسنان بجهاز Airflow. إحنا بنشغّل صفحاتها: التصميمات، وفيديوهات بيشرح فيها فريق العيادة كل علاج.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/alfawzy/photo.webp',
+  designs: designsOf('alfawzy', 5),
+  videos: ALFAWZY_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
+/**
+ * Operation Smile Egypt: files in /public/work/operation-smile. It is a foundation, not one doctor: the videos have
+ * several speakers (Dr. Hadeer Negm, Dr. Mohamed Abdel Latif, …) so none is named here. Designs are 4:5; photo = logo.
+ */
+const OPERATION_SMILE_VIDEOS: readonly Video[] = [
+  clientVideo('operation-smile', 'hidden-cleft-palate', 'A cleft palate can hide inside a normal-looking mouth', 'شق سقف الحلق ممكن يكون مستخبّي جوّه فم شكله طبيعي'),
+  clientVideo('operation-smile', 'weekly-evaluation', 'How a child is assessed: the weekly Monday evaluation', 'إزاي بنقيّم الطفل: التقييم الأسبوعي كل يوم اتنين'),
+  clientVideo('operation-smile', 'operation-not-enough', 'The operation alone is not enough', 'العملية الجراحية لوحدها مش كفاية'),
+  clientVideo('operation-smile', 'before-the-operation', 'Before the operation: anaemia, nutrition and getting the child ready', 'قبل العملية: الأنيميا والتغذية وتجهيز الطفل'),
+  clientVideo('operation-smile', 'families-questions', 'Families’ common questions about the treatment journey', 'أسئلة شائعة من أسر الأطفال عن رحلة العلاج'),
+];
+
+const OPERATION_SMILE: Profile = {
+  id: 'operation-smile-egypt',
+  name: text('Operation Smile Egypt', 'عملية الابتسامة مصر'),
+  field: text('Cleft lip & palate care', 'علاج شق الحلق والشفة'),
+  about: text(
+    'Operation Smile Egypt, the foundation that cares for children born with a cleft lip or palate. We run its pages: the designs, and videos in which its doctors and team explain the journey, from the first evaluation to the operation.',
+    'عملية الابتسامة مصر، المؤسسة اللي بتهتم بالأطفال المصابين بشق الحلق والشفة. إحنا بنشغّل صفحاتها: التصميمات، وفيديوهات بيشرح فيها أطباء الفريق رحلة العلاج، من أول تقييم لحد العملية.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/operation-smile/photo.webp',
+  designs: designsOf('operation-smile', 5),
+  videos: OPERATION_SMILE_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
+/**
+ * Dr. Mahmoud Hassan: files in /public/work/mahmoud-hassan. His title is as his videos show it (consultant of oncosurgery; the
+ * Arabic lower third spells the surname حسان). Designs are 4:5 (d1 came at only 512 px); the photo is cropped to 4:5 from his square one.
+ */
+const MAHMOUD_VIDEOS: readonly Video[] = [
+  clientVideo('mahmoud-hassan', 'breast-tumour-clip', 'Breast tumours: a clip in the tumour, and a plan that fits together', 'أورام الثدي: كليبس في الورم وخطة علاج مترابطة'),
+  clientVideo('mahmoud-hassan', 'early-detection-screening', 'Early detection: mammogram, colonoscopy and cervical smear', 'الاكتشاف المبكر: الماموجرام ومنظار القولون ومسحة عنق الرحم'),
+  clientVideo('mahmoud-hassan', 'refusing-the-biopsy', 'Do not lose your chance: when a patient refuses the biopsy', 'ما تضيّعش فرصتك: لما المريض يرفض أخذ العينة'),
+  clientVideo('mahmoud-hassan', 'nuclear-scan-question', 'Why was I not asked for a nuclear scan?', 'ليه ما طلبتش مني مسح ذري؟'),
+  clientVideo('mahmoud-hassan', 'the-first-chance', 'The first chance: starting treatment right', 'الفرصة الأولى: إزاي المريض يبدأ العلاج صح'),
+];
+
+const MAHMOUD_HASSAN: Profile = {
+  id: 'dr-mahmoud-hassan',
+  name: text('Dr. Mahmoud Hassan', 'د. محمود حسان'),
+  field: text('Oncosurgery', 'جراحة الأورام'),
+  about: text(
+    'Dr. Mahmoud Hassan, consultant of oncosurgery: breast tumours, early detection, and how a treatment plan is built from the very first step. We run his pages: the designs, and videos in which he explains each case in plain words.',
+    'د. محمود حسان، استشاري جراحة الأورام: أورام الثدي، والاكتشاف المبكر، وإزاي بتتبني خطة العلاج من أول خطوة. إحنا بنشغّل صفحاته: التصميمات، وفيديوهات بيشرح فيها كل حالة بكلام بسيط.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/mahmoud-hassan/photo.webp',
+  designs: designsOf('mahmoud-hassan', 5),
+  videos: MAHMOUD_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
 /** Mass Building: files in /public/work/mass-building (its raw d2 was a copy of d1, so it has six designs). */
 const MASS_BUILDING_VIDEOS: readonly Video[] = [
   clientVideo('mass-building', 'window-size', "Three things to check before you sign off a window's size", '3 حاجات لازم تراجعها قبل ما تعتمد مقاس الشباك'),
@@ -586,9 +667,138 @@ const HAGGAG_PROFILE: Profile = {
   story: STORY,
 };
 
+/** Nahla Salah: files in /public/work/nahla-salah. Her title is as her lower third gives it; the photo is cut to 4:5 from her square one. */
+const NAHLA_VIDEOS: readonly Video[] = [
+  clientVideo('nahla-salah', 'behind-the-troublemaker', "The troublemaker in class isn't a nuisance", 'الطالب المشاغب مش مصدر إزعاج'),
+  clientVideo('nahla-salah', 'more-than-the-lesson', "Explaining the lesson isn't enough", 'شرح الدرس لوحده مش كفاية'),
+  clientVideo('nahla-salah', 'polite-or-afraid', 'A polite child, or a frightened one?', 'طفل مؤدب ولا طفل خايف؟'),
+  clientVideo('nahla-salah', 'build-not-break', 'Breaking a child’s personality instead of building it', 'بتكسر شخصيته بدل ما تبنيها'),
+  clientVideo('nahla-salah', 'after-the-school-year', "A bond that doesn't end with the school year", 'علاقة مش بتنتهي بانتهاء السنة الدراسية'),
+];
+
+const NAHLA_SALAH: Profile = {
+  id: 'nahla-salah',
+  name: text('Nahla Salah', 'نهلة صلاح'),
+  field: text('Maths teacher & educational trainer', 'معلمة رياضيات ومدربة تربوية'),
+  about: text(
+    'Nahla Salah, a maths teacher and educational trainer: what lies behind a child’s behaviour, and how teachers and parents can deal with it. We run her pages: designs that step into a child’s world, and videos in which she explains how to understand a child, not only teach one.',
+    'نهلة صلاح، معلمة رياضيات ومدربة تربوية: إيه اللي ورا سلوك الطفل، وإزاي المعلم وولي الأمر يتعاملوا معاه. إحنا بنشغّل صفحاتها: تصميمات بتدخل بيك عالم الطفل، وفيديوهات بتشرح فيها إزاي تفهم الطفل مش بس تعلّمه.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/nahla-salah/photo.webp',
+  designs: designsOf('nahla-salah', 5),
+  videos: NAHLA_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
+/** Visionary AI Solutions: files in /public/work/visionary-ai-solutions. The videos don't name their presenter, so neither do we. */
+const VISIONARY_VIDEOS: readonly Video[] = [
+  clientVideo('visionary-ai-solutions', 'formulas-and-problems', 'A whole subject of laws and hard equations', 'مادة كاملة قوانين ومعادلات صعبة'),
+  clientVideo('visionary-ai-solutions', 'you-or-the-explanation', 'Is the problem you, or the explanation?', 'المشكلة فيك ولا في الشرح؟'),
+  clientVideo('visionary-ai-solutions', 'acid-strength', 'A quick fact: the strength of an acid', 'معلومة ع الماشي: قوة الحمض'),
+  clientVideo('visionary-ai-solutions', 'kirchhoffs-law', "Kirchhoff's law: learnt by heart, or seen?", 'قانون كيرشوف: حافظه صم ولا شايفه؟'),
+  clientVideo('visionary-ai-solutions', 'wave-or-particle', 'Light: a wave or a particle?', 'الضوء: موجة ولا جسيم؟'),
+];
+
+const VISIONARY: Profile = {
+  id: 'visionary-ai-solutions',
+  name: text('Visionary AI Solutions', 'Visionary AI Solutions'),
+  field: text('Physics & chemistry learning', 'تعليم الفيزياء والكيمياء'),
+  about: text(
+    'Visionary AI Solutions teaches physics and chemistry to be understood, not learnt by heart. We run its pages: designs that ask the questions every student has, and videos that explain a law or an equation with animations, so it is seen rather than memorised.',
+    'Visionary AI Solutions بتعلّم الفيزياء والكيمياء بالفهم مش بالحفظ. إحنا بنشغّل صفحاتها: تصميمات بتسأل الأسئلة اللي في دماغ كل طالب، وفيديوهات بتشرح القانون أو المعادلة برسوم متحركة، علشان تشوفه بعينك مش تحفظه وبس.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/visionary-ai-solutions/photo.webp',
+  designs: designsOf('visionary-ai-solutions', 5),
+  videos: VISIONARY_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
+/**
+ * Dermiva: files in /public/work/dermiva. Its CEO is named as her lower third gives it. It sent no photo: the photo is
+ * the sign on its wall, from a frame of the hair-set video (upscaled 4x with Real-ESRGAN, like d6, which came at only
+ * 511 px). d3 is landscape, on a blurred 4:5 copy of itself.
+ */
+const DERMIVA_VIDEOS: readonly Video[] = [
+  clientVideo('dermiva', 'frizz-question', "A mother asks about her daughter's frizzy hair", 'أم بتشتكي من هيشان شعر بنتها'),
+  clientVideo('dermiva', 'five-hair-mistakes', 'Five mistakes that may be damaging your hair', '5 أخطاء ممكن تكون بتتلف شعرك'),
+  clientVideo('dermiva', 'treatment-visit', 'From the treatment to the after-care kit', 'من الـ Treatment لحد الـ After Care Kit'),
+  clientVideo('dermiva', 'curly-hair', 'A curly-hair treatment at Dermiva', 'Treatment للشعر الكيرلي في Dermiva'),
+  clientVideo('dermiva', 'hair-set', "What's in Dermiva's hair set?", 'إيه الـ Hair Set الموجودة في Dermiva؟'),
+];
+
+const DERMIVA: Profile = {
+  id: 'dermiva',
+  name: text('Dermiva', 'Dermiva'),
+  field: text('Hair care', 'العناية بالشعر'),
+  about: text(
+    'Dermiva, hair care "inspired by nature, proven by science": hair treatments, and its own range of products. We run its pages: designs about the scalp, the hair and the skin, and videos in which its CEO, Jihan Diab, explains frizz and the habits that damage hair, and that follow its treatments and its hair set.',
+    'Dermiva للعناية بالشعر، شعارها "Inspired by nature, proven by science": جلسات Treatment للشعر ومنتجات باسمها. إحنا بنشغّل صفحاتها: تصميمات عن فروة الراس والشعر والبشرة، وفيديوهات بتشرح فيها مديرتها التنفيذية جيهان دياب هيشان الشعر والعادات اللي بتتلفه، وفيديوهات بتتابع جلساتها والـ Hair Set بتاعتها.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/dermiva/photo.webp',
+  designs: designsOf('dermiva', 7),
+  videos: DERMIVA_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
+/** Green Box: files in /public/work/green-box. The videos don't name their presenters, so neither do we. */
+const GREEN_BOX_VIDEOS: readonly Video[] = [
+  clientVideo('green-box', 'fastest-isnt-enough', "The fastest delivery isn't what matters most", 'أسرع توصيل مش أهم حاجة'),
+  clientVideo('green-box', 'we-pick-it', 'We pick it like you would', 'بنختارها زي ما إنت بتختارها'),
+  clientVideo('green-box', 'not-just-vegetables', 'Not just any vegetables', 'مش مجرد خضار وخلاص'),
+  clientVideo('green-box', 'order-journey', "An order's journey: picked, checked, checked again", 'رحلة الأوردر: بنختار وبنراجع وبنراجع تاني'),
+  clientVideo('green-box', 'why-order-online', 'Why order vegetables online?', 'إيه اللي يخليني أطلب الخضار أونلاين؟'),
+];
+
+const GREEN_BOX: Profile = {
+  id: 'green-box',
+  name: text('Green Box', 'Green Box'),
+  field: text('Fresh produce delivery', 'توصيل الخضار والفاكهة'),
+  about: text(
+    'Green Box, "your daily dose of freshness": vegetables and fruit ordered online and delivered to the door. We run its pages: designs for its offers and its box of the week, and videos that show how each order is picked and checked before it leaves.',
+    'Green Box، "Your daily dose of freshness": خضار وفاكهة بتطلبها أونلاين وتوصلك لحد باب البيت. إحنا بنشغّل صفحاتها: تصميمات لعروضها وبوكس الأسبوع، وفيديوهات بتورّي إزاي كل أوردر بيتختار ويتراجع قبل ما يخرج.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/green-box/photo.webp',
+  designs: designsOf('green-box', 5),
+  videos: GREEN_BOX_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
+/** Seleto: files in /public/work/seleto. The videos don't name their presenter, so neither do we; the photo is the top of its 9:16 one. */
+const SELETO_VIDEOS: readonly Video[] = [
+  clientVideo('seleto', 'four-perfumes', 'Four perfumes you should own', '4 برفانات لازم يبقوا عندك'),
+  clientVideo('seleto', 'wrong-way', 'Wearing perfume the wrong way without noticing', 'بتستخدم البرفيوم بطريقة غلط من غير ما تاخد بالك'),
+  clientVideo('seleto', 'where-to-spray', 'Where you spray it makes all the difference', 'أماكن رش البرفيوم بتفرق جدًا'),
+  clientVideo('seleto', 'best-sellers', "Can't choose a perfume?", 'محتار تختار البرفيوم؟'),
+  clientVideo('seleto', 'christmas-bundles', 'A different Christmas', 'الكريسماس مختلف'),
+];
+
+const SELETO: Profile = {
+  id: 'seleto',
+  name: text('Seleto', 'Seleto'),
+  field: text('Perfumes', 'العطور'),
+  about: text(
+    'Seleto, a perfume shop: "Scents tell your story." We run its pages: designs on choosing a scent, for a first impression, for your age or as a gift, and videos that help you pick a perfume, wear it right and give it.',
+    'Seleto محل عطور شعاره "Scents tell your story". إحنا بنشغّل صفحاته: تصميمات عن اختيار العطر، لأول انطباع أو على حسب سنك أو كهدية، وفيديوهات بتساعدك تختار البرفيوم وتستخدمه صح وتهاديه.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/seleto/photo.webp',
+  designs: designsOf('seleto', 5),
+  videos: SELETO_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
 export const PROFILES: Record<Category, readonly Profile[]> = {
-  medical: [BIALY, HETTA, MOKADEM, AYMAN, SAMY, B_ACTIVE, GAMAL, SAMEH, JOINT, OSTEO, EL_NAHAR, BORHAMY, HAMDY, MENSHAWY, ABDELSATTAR, WHITE_DENTAL, LYMONA],
-  others: [MASS_BUILDING, STEPS, HAGGAG_PROFILE],
+  medical: [BIALY, HETTA, MOKADEM, AYMAN, SAMY, B_ACTIVE, GAMAL, SAMEH, JOINT, OSTEO, EL_NAHAR, BORHAMY, HAMDY, MENSHAWY, ABDELSATTAR, WHITE_DENTAL, LYMONA, ALFAWZY, OPERATION_SMILE, MAHMOUD_HASSAN],
+  others: [MASS_BUILDING, STEPS, HAGGAG_PROFILE, NAHLA_SALAH, VISIONARY, DERMIVA, GREEN_BOX, SELETO],
 };
 
 /**
@@ -630,16 +840,29 @@ export const VIDEOS: Record<Category, readonly Video[]> = {
     pick(ABDELSATTAR_VIDEOS, 'carpal-tunnel'),
     pick(WHITE_DENTAL_VIDEOS, 'veneers-smile-design'),
     pick(LYMONA_VIDEOS, 'early-detection'),
+    pick(ALFAWZY_VIDEOS, 'smile-design-trade-off'),
+    pick(OPERATION_SMILE_VIDEOS, 'hidden-cleft-palate'),
+    pick(MAHMOUD_VIDEOS, 'early-detection-screening'),
     LADYQUEEN_VIDEOS[2],
   ],
   // Two from each client, mixed so that no client has two in a row.
   others: [
     pick(MASS_BUILDING_VIDEOS, 'window-size'),
+    pick(NAHLA_VIDEOS, 'polite-or-afraid'),
     pick(STEPS_VIDEOS, 'front-gate-tour'),
+    pick(DERMIVA_VIDEOS, 'hair-set'),
     pick(HAGGAG_VIDEOS, 'designer-to-director'),
+    pick(GREEN_BOX_VIDEOS, 'we-pick-it'),
+    pick(VISIONARY_VIDEOS, 'you-or-the-explanation'),
+    pick(SELETO_VIDEOS, 'four-perfumes'),
     pick(MASS_BUILDING_VIDEOS, 'shower-enclosure'),
+    pick(NAHLA_VIDEOS, 'behind-the-troublemaker'),
     pick(STEPS_VIDEOS, 'learning-by-trying'),
+    pick(DERMIVA_VIDEOS, 'five-hair-mistakes'),
     pick(HAGGAG_VIDEOS, 'aida-99'),
+    pick(GREEN_BOX_VIDEOS, 'why-order-online'),
+    pick(VISIONARY_VIDEOS, 'kirchhoffs-law'),
+    pick(SELETO_VIDEOS, 'where-to-spray'),
   ],
 };
 
