@@ -56,6 +56,38 @@ function buildBase(g: InstancedBufferGeometry) {
   g.setIndex(new BufferAttribute(new Uint16Array(index), 1));
 }
 
+/**
+ * The icon for the next lane: `angles` holds every lane's angle round the view axis so far (the new one last),
+ * `kinds` the icons of the lanes before it. Each lane is a line out from the middle
+ * of the screen, so two copies of one icon on lanes a few degrees apart fly one behind the other and read as a
+ * single icon stuttering (the client saw it on WhatsApp, then on X and Messenger, when `i % icons` put them there).
+ * So: among the icons used least so far (every prefix of lanes, i.e. every tier, shows them all), the one whose
+ * nearest copy is furthest round the circle.
+ */
+function iconFor(angles: readonly number[], kinds: number[], count: number) {
+  const i = kinds.length;
+  const used = new Array<number>(count).fill(0);
+  for (let j = 0; j < i; j++) used[kinds[j]]++;
+  const fewest = Math.min(...used);
+  let best = -1;
+  let bestGap = -1;
+  for (let k = 0; k < count; k++) {
+    if (used[k] !== fewest) continue;
+    let gap = Math.PI;
+    for (let j = 0; j < i; j++) {
+      if (kinds[j] !== k) continue;
+      const a = Math.abs(angles[i] - angles[j]) % (Math.PI * 2);
+      gap = Math.min(gap, a > Math.PI ? Math.PI * 2 - a : a);
+    }
+    if (gap > bestGap + 1e-9) {
+      best = k;
+      bestGap = gap;
+    }
+  }
+  kinds.push(best);
+  return best;
+}
+
 /** Lanes around the view axis, streaming toward the camera; fewer through the hero text corner (lower left). */
 function buildGeometry(icons: readonly FlyingIcon[], max: number) {
   const g = new InstancedBufferGeometry();
@@ -68,11 +100,14 @@ function buildGeometry(icons: readonly FlyingIcon[], max: number) {
   const burst = new Float32Array(max * 4);
   const d = new Vector3();
 
+  const angles: number[] = [];
+  const kinds: number[] = [];
   for (let i = 0; i < max; i++) {
-    const k = i % icons.length;
     let angle = 0;
     do angle = rnd.next() * Math.PI * 2;
     while (angle > Math.PI * 1.05 && angle < Math.PI * 1.45 && rnd.next() > METEORS.heroQuadrantKeep);
+    angles.push(angle);
+    const k = iconFor(angles, kinds, icons.length);
     const radius = METEORS.radius[0] + (METEORS.radius[1] - METEORS.radius[0]) * Math.sqrt(rnd.next());
     const x = Math.cos(angle) * radius;
     const y = Math.sin(angle) * radius;

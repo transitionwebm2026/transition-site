@@ -1,28 +1,16 @@
 // Named imports only: a namespace import would bundle all ~3,000 simple-icons.
-import {
-  siBehance,
-  siFacebook,
-  siInstagram,
-  siMessenger,
-  siPinterest,
-  siReddit,
-  siSnapchat,
-  siTelegram,
-  siThreads,
-  siTiktok,
-  siWhatsapp,
-  siX,
-  siYoutube,
-} from 'simple-icons';
+import { siFacebook, siInstagram, siMessenger, siThreads, siTiktok, siX, siYoutube } from 'simple-icons';
 import { CanvasTexture, Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, RGBAFormat } from 'three';
 import { PALETTE } from './palette';
 import { createRandom } from './random';
 
 /**
  * The flying icons: the social platforms (filled brand glyphs, simple-icons) mixed with the agency's craft —
- * camera, video, target, sound, production, content (stroke icons drawn here on a 24×24 grid, with a bold line so
- * they stay whole at small sizes). Removed at the client's request: the megaphone and the play icon (read as cut),
- * the growth chart and the lightbulb (their fine lines shimmered in flight).
+ * the photo camera and the microphone (stroke icons drawn here on a 24×24 grid, with a bold line so they stay whole at
+ * small sizes). The client chose exactly these nine. Removed at the client's request: the megaphone, the play icon,
+ * the clapperboard and the target (they read as cut in flight), the growth chart and the lightbulb (their fine lines
+ * shimmered), the video camera and the hashtag, WhatsApp (it read as stuck), and the other platforms (Snapchat, Telegram,
+ * Pinterest, Behance, Reddit).
  * LinkedIn is missing on purpose: removed from simple-icons, waiting for the client's official SVG.
  */
 export type FlyingIcon = { id: string; label: string; path: string; hex: string; mode: 'fill' | 'stroke' };
@@ -38,21 +26,15 @@ const social = (id: string, icon: SimpleIcon, hex = `#${icon.hex}`): FlyingIcon 
 
 /** Most used first: a weak device draws fewer icons (METEORS.count), the first ones in the flying order. */
 export const SOCIAL_ICONS: readonly FlyingIcon[] = [
-  social('instagram', siInstagram),
   social('facebook', siFacebook),
+  social('instagram', siInstagram),
   // Black-logo brands get an accent so they don't all turn ivory (TikTok's red).
   social('tiktok', siTiktok, '#FF0050'),
-  social('youtube', siYoutube),
   social('x', siX),
-  social('snapchat', siSnapchat),
-  social('whatsapp', siWhatsapp),
+  social('youtube', siYoutube),
   social('threads', siThreads),
-  social('telegram', siTelegram),
   // Messenger's mark is a blue-to-violet gradient: the violet, so it doesn't read as a second Facebook.
   social('messenger', siMessenger, '#A334FA'),
-  social('pinterest', siPinterest),
-  social('behance', siBehance),
-  social('reddit', siReddit),
 ];
 
 const CRAFT_ICONS: readonly Omit<FlyingIcon, 'mode'>[] = [
@@ -63,34 +45,10 @@ const CRAFT_ICONS: readonly Omit<FlyingIcon, 'mode'>[] = [
     hex: PALETTE.ink,
   },
   {
-    id: 'video',
-    label: 'Video camera',
-    path: 'M3.5 7h10a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 2 15.5v-7A1.5 1.5 0 0 1 3.5 7Z M15 10.5l6-3.5v10l-6-3.5',
-    hex: PALETTE.amber,
-  },
-  {
-    id: 'target',
-    label: 'Target',
-    path: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18Z M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9Z M12 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2Z',
-    hex: PALETTE.rose,
-  },
-  {
     id: 'mic',
     label: 'Microphone',
     path: 'M12 2.5a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0v-6a3 3 0 0 0-3-3Z M5.5 11a6.5 6.5 0 0 0 13 0 M12 17.5v4 M8.5 21.5h7',
     hex: PALETTE.gold,
-  },
-  {
-    id: 'clapper',
-    label: 'Production',
-    path: 'M3 10h18v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5Z M3 10 2.4 7.2a1.2 1.2 0 0 1 .9-1.4L18.5 2.6a1.2 1.2 0 0 1 1.4.9L20.6 6.2 M7.2 5l2.6 3.6 M12.6 3.9l2.6 3.5',
-    hex: PALETTE.orange,
-  },
-  {
-    id: 'hashtag',
-    label: 'Social content',
-    path: 'M4.5 9h16 M3.5 15h16 M10 3.5 8 20.5 M16 3.5 14 20.5',
-    hex: PALETTE.rose,
   },
 ];
 

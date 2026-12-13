@@ -136,7 +136,7 @@ export const DUST = {
  * the view axis.
  */
 export const METEORS = {
-  /** Instances per tier (each icon in FLYING_ICONS once, then again from the first: 19 icons now). */
+  /** Instances per tier (FLYING_ICONS in turn, from the first again: 9 icons, most of them three times at tier 2). */
   count: { 1: 14, 2: 24, 3: 32 } as Record<Tier, number>,
   /** Lane distance from the view axis; lanes diverge so icons stream outward past the frame edges as they near. */
   radius: [3, 12] as const,
