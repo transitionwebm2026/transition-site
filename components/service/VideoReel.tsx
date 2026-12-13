@@ -22,16 +22,22 @@ const STEP_VH = 85;
 const SWIPE_MIN = 40;
 const SWIPE_SECONDS = 0.6;
 /**
- * Wheel: a pause this long (ms) ends a gesture; the travel (px) a gesture needs before it moves a video (a trackpad's
- * first small deltas, or a brush, do nothing); how long the move takes (s, client: light, no waiting).
- * A mouse notch (one event of NOTCH_PX or more) is a gesture of its own, without a pause, once NOTCH_MIN_MS have passed
- * since the last move: scrolling on moves on, a video per notch, and a fast spin is still not a jump of ten.
+ * Wheel (see the wheel effect in VideoReel): a pause this long (ms) ends a gesture; the travel (px) a gesture needs
+ * before it moves a video (a touchpad's first small deltas, or a brush, do nothing); how long the move takes (s,
+ * client: light, no waiting); the least time between two moves by mouse notches (a fast spin is not a jump of ten).
+ * Touchpad: a new swipe during the last one's momentum is a rise of the deltas: the newest IMPULSE_SPAN deltas average
+ * IMPULSE_RISE × the ones before and at least IMPULSE_MIN_PX, IMPULSE_AFTER_MS or more after the last move.
  */
 const WHEEL_GAP_MS = 160;
 const WHEEL_MIN = 30;
 const WHEEL_SECONDS = 0.42;
-const NOTCH_PX = 50;
 const NOTCH_MIN_MS = 180;
+/** A mouse notch arrives at least this long (ms) after the event before it; a touchpad's events come every 8–16 ms. */
+const NOTCH_APART_MS = 40;
+const IMPULSE_SPAN = 4;
+const IMPULSE_RISE = 1.8;
+const IMPULSE_MIN_PX = 12;
+const IMPULSE_AFTER_MS = 250;
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /**
@@ -183,10 +189,16 @@ export default function VideoReel({ videos, category, heading }: { videos: reado
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduced, videos]);
 
-  // Mouse wheel and trackpad, the same (client: one scroll brings the next video to the middle, not a free scroll that
-  // stops between two). Inside the reel the wheel no longer moves the page: one gesture moves exactly one video, and
-  // the page glides there. A gesture is a run of wheel events without a pause of WHEEL_GAP_MS; a fast spin or a
-  // trackpad's momentum is still one gesture. Past the last video the page scrolls as usual.
+  // Mouse wheel and touchpad (client: one scroll brings the next video to the middle, not a free scroll that stops
+  // between two). Inside the reel the wheel no longer moves the page: one gesture moves exactly one video, and the
+  // page glides there. Past the last video the page scrolls as usual.
+  // What a gesture is:
+  // - a mouse notch (wheelDelta a multiple of 120, or line mode): one of its own, once NOTCH_MIN_MS have passed since
+  //   the last move (so scrolling on moves on, a video per notch, without waiting);
+  // - a touchpad swipe: its whole run of events, momentum included, ends at a pause of WHEEL_GAP_MS. A Windows
+  //   touchpad sends big deltas (100+ px) many times a second: counted as notches, one swipe flew through several
+  //   videos. A new swipe while the last one's momentum still runs is told by its rise (`rising`): momentum only
+  //   ever decays.
   useEffect(() => {
     if (reduced || videos.length < 2) return;
     const last = videos.length - 1;
@@ -195,6 +207,14 @@ export default function VideoReel({ videos, category, heading }: { videos: reado
     /** Travel so far in this gesture, and whether it has moved a video already. */
     let acc = 0;
     let fired = false;
+    /** The latest sizes of the touchpad's deltas in this gesture, newest last. */
+    const recent: number[] = [];
+    const rising = () => {
+      if (recent.length < 2 * IMPULSE_SPAN) return false;
+      const avg = (from: number) => recent.slice(from, from + IMPULSE_SPAN).reduce((s, v) => s + v, 0) / IMPULSE_SPAN;
+      const newer = avg(recent.length - IMPULSE_SPAN);
+      return newer >= IMPULSE_MIN_PX && newer > avg(recent.length - 2 * IMPULSE_SPAN) * IMPULSE_RISE;
+    };
     /** The video the page is gliding to, and when that move began. */
     let target = 0;
     let movedAt = -1e9;
@@ -214,12 +234,22 @@ export default function VideoReel({ videos, category, heading }: { videos: reado
       // Not for pinch-zoom, sideways scrolls, or while the popup is open over the reel.
       if (!st || e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX) || document.querySelector('dialog[open]')) return;
       const now = performance.now();
-      const notch = Math.abs(e.deltaY) >= NOTCH_PX;
-      if (now - lastWheel > WHEEL_GAP_MS || (notch && now - movedAt >= NOTCH_MIN_MS)) {
+      const legacy = (e as WheelEvent & { wheelDeltaY?: number }).wheelDeltaY ?? 0;
+      // A touchpad streams an event every 8–16 ms; a notch apart from the one before is a mouse.
+      const notch = (e.deltaMode === 1 || (legacy !== 0 && legacy % 120 === 0)) && now - lastWheel >= NOTCH_APART_MS;
+      const fresh =
+        now - lastWheel > WHEEL_GAP_MS ||
+        (notch ? now - movedAt >= NOTCH_MIN_MS : fired && now - movedAt >= IMPULSE_AFTER_MS && rising());
+      if (fresh) {
         acc = 0;
         fired = false;
+        recent.length = 0;
       }
       lastWheel = now;
+      if (!notch) {
+        recent.push(Math.abs(e.deltaY));
+        if (recent.length > 2 * IMPULSE_SPAN) recent.shift();
+      }
       const dy = e.deltaY;
       const at = ((window.scrollY - st.start) / (st.end - st.start)) * last;
       const inReach = dy > 0 ? at > -0.02 && at < last - 0.02 : at > 0.02 && window.scrollY - st.end < window.innerHeight;
