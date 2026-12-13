@@ -433,7 +433,10 @@ const MENSHAWY: Profile = {
   story: STORY,
 };
 
-/** Dr. Ahmed Abdelsattar: files in /public/work/abdelsattar. Designs are 4:5 (d1, d3 and d5 came at a low resolution). */
+/**
+ * Dr. Ahmed Abdelsattar: files in /public/work/abdelsattar. The photo is the profile photo he sent, cut to 4:5. Designs
+ * are 4:5 (d1, d3 and d5 came at a low resolution).
+ */
 const ABDELSATTAR_VIDEOS: readonly Video[] = [
   clientVideo('abdelsattar', 'chatbot-hand-pain', 'Pain in your hand? Ask a doctor, not a chatbot', 'وجع في إيدك؟ اسأل دكتور مش شات بوت'),
   clientVideo('abdelsattar', 'carpal-tunnel', 'Carpal tunnel: what is happening inside the wrist', 'النفق الرسغي: إيه اللي بيحصل جوّه الرسغ؟'),
@@ -592,6 +595,122 @@ const MAHMOUD_HASSAN: Profile = {
   story: STORY,
 };
 
+/**
+ * Dr. Hadeer Nasreldin: files in /public/work/hadeer-nasreldin. Her title is as her videos show it (lecturer and
+ * consultant of paediatric and neonatal surgery, Cairo University, Abu El Reesh Hospital). The photo is the logo she
+ * sent. Designs are 4:5 and came at 512 px. Video titles come from the burned-in captions.
+ */
+const HADEER_VIDEOS: readonly Video[] = [
+  clientVideo('hadeer-nasreldin', 'scrotal-swelling', 'A swelling in the scrotum: when it cannot wait', 'تورّم في كيس الصفن: إمتى ما يستناش؟'),
+  clientVideo('hadeer-nasreldin', 'diaphragmatic-hernia', "Congenital diaphragmatic hernia: the stomach in the baby's chest", 'فتق الحجاب الحاجز الخلقي: المعدة في صدر الطفل'),
+  clientVideo('hadeer-nasreldin', 'breastfeeding-not-enough', 'Breastfeeding well does not rule out a surgical problem', 'الرضاعة الطبيعية الكويسة مش معناها إن مفيش مشكلة جراحية'),
+  clientVideo('hadeer-nasreldin', 'hypospadias', 'Hypospadias: when the urinary opening is lower down', 'الإحليل السفلي: لما فتحة البول تكون تحت'),
+  clientVideo('hadeer-nasreldin', 'chronic-constipation', 'Chronic constipation in children: when it is a birth defect', 'الإمساك المزمن عند الأطفال: إمتى يكون عيب خلقي؟'),
+];
+
+const HADEER: Profile = {
+  id: 'dr-hadeer-nasreldin',
+  name: text('Dr. Hadeer Nasreldin', 'د. هدير نصر الدين'),
+  field: text('Paediatric & neonatal surgery', 'جراحة الأطفال وحديثي الولادة'),
+  about: text(
+    'Dr. Hadeer Nasreldin, lecturer and consultant of paediatric and neonatal surgery at Cairo University (Abu El Reesh Hospital). We run her pages: the designs, and videos in which she explains to parents the surgical problems of babies and children, and when each one needs a surgeon.',
+    'د. هدير نصر الدين، مدرس واستشاري جراحة الأطفال وحديثي الولادة بجامعة القاهرة (مستشفى أبو الريش). إحنا بنشغّل صفحاتها: التصميمات، وفيديوهات بتشرح فيها للأهل المشاكل الجراحية عند الرضّع والأطفال، وإمتى كل واحدة محتاجة جرّاح.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/hadeer-nasreldin/photo.webp',
+  designs: designsOf('hadeer-nasreldin', 5),
+  videos: HADEER_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
+/**
+ * Dr. Manar El Shazly: files in /public/work/manar-elshazly. Her title is as her lower third gives it (specialist in
+ * obstetrics, gynaecology and infertility). The photo is the one she sent (a mirrored selfie), cut to 4:5.
+ * Video titles come from the burned-in captions.
+ */
+const MANAR_VIDEOS: readonly Video[] = [
+  clientVideo('manar-elshazly', 'weight-and-pregnancy', 'Do I have to lose weight to get pregnant?', 'لازم أخس عشان أحمل؟'),
+  clientVideo('manar-elshazly', 'blood-group-rh', "Your blood group, your husband's, and the pregnancy", 'فصيلة دمك وفصيلة جوزك والحمل'),
+  clientVideo('manar-elshazly', 'choosing-contraception', 'Which contraception suits me?', 'أنهي وسيلة منع حمل تناسبني؟'),
+  clientVideo('manar-elshazly', 'boy-or-girl', 'A boy or a girl: what decides it', 'ولد ولا بنت: إيه اللي بيحدد؟'),
+  clientVideo('manar-elshazly', 'helping-baby-turn', 'Helping the baby turn before birth', 'إزاي تساعدي البيبي إنه يلف قبل الولادة'),
+];
+
+const MANAR: Profile = {
+  id: 'dr-manar-elshazly',
+  name: text('Dr. Manar El Shazly', 'د. منار الشاذلي'),
+  field: text('Obstetrics, gynaecology & infertility', 'النسا والتوليد وتأخر الإنجاب'),
+  about: text(
+    'Dr. Manar El Shazly, specialist in obstetrics, gynaecology and infertility. We run her pages: designs about the questions women keep to themselves, and videos in which she answers them plainly, from trying to get pregnant to the last weeks before birth.',
+    'د. منار الشاذلي، أخصائي النسا والتوليد وتأخر الإنجاب. إحنا بنشغّل صفحاتها: تصميمات عن الأسئلة اللي الستات بيتكسفوا يسألوها، وفيديوهات بترد فيها عليها ببساطة، من محاولة الحمل لحد آخر أسابيع قبل الولادة.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/manar-elshazly/photo.webp',
+  designs: designsOf('manar-elshazly', 5),
+  videos: MANAR_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
+/**
+ * Dr. Nancy Dagher: files in /public/work/nancy-dagher. Her title is as her logo gives it (internal medicine &
+ * endocrinology consultant); the Arabic spelling of her name is a transliteration. The photo is the logo she sent.
+ * Designs are 4:5 and came at 512 px (d4 at 404). Video titles come from the burned-in captions.
+ */
+const NANCY_VIDEOS: readonly Video[] = [
+  clientVideo('nancy-dagher', 'low-tsh', 'A low TSH: is it hyperthyroidism?', 'TSH منخفض: يبقى فرط نشاط الغدة؟'),
+  clientVideo('nancy-dagher', 'cortisol-test', 'The cortisol test: one number is not the diagnosis', 'تحليل الكورتيزول: الرقم لوحده ما يحكمش'),
+  clientVideo('nancy-dagher', 'thyroid-supplements', 'Thyroid supplements: does everyone need selenium?', 'مكمّلات الغدة: هل كل الناس محتاجة سيلينيوم؟'),
+  clientVideo('nancy-dagher', 'glucose-monitoring', 'Continuous glucose monitoring and time in range', 'القياس المستمر للسكر والـ Time in Range'),
+  clientVideo('nancy-dagher', 'diabetes-beyond-the-number', 'Treating diabetes is no longer only about the number', 'علاج السكر مبقاش عشان الرقم بس'),
+];
+
+const NANCY: Profile = {
+  id: 'dr-nancy-dagher',
+  name: text('Dr. Nancy Dagher', 'د. نانسي داغر'),
+  field: text('Internal medicine & endocrinology', 'الباطنة والغدد الصماء'),
+  about: text(
+    'Dr. Nancy Dagher, consultant of internal medicine and endocrinology: the thyroid, diabetes and the hormones. We run her pages: the designs, and videos in which she explains what a test result really means, and how diabetes is treated today.',
+    'د. نانسي داغر، استشاري الباطنة والغدد الصماء: الغدة الدرقية والسكر والهرمونات. إحنا بنشغّل صفحاتها: التصميمات، وفيديوهات بتشرح فيها نتيجة التحليل معناها إيه بجد، وإزاي السكر بيتعالج النهارده.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/nancy-dagher/photo.webp',
+  designs: designsOf('nancy-dagher', 5),
+  videos: NANCY_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
+/**
+ * Dr. Engy Hussein: files in /public/work/engy-hussein. Her title is as her logo and coat give it (aesthetic
+ * dermatologist); LYV Clinic is the clinic in her photo and videos. The photo is cut to 4:5 from her square one.
+ * after-filler, large-pores and tech-neck came as H.264 720p and are only remuxed. Video titles come from the captions.
+ */
+const ENGY_VIDEOS: readonly Video[] = [
+  clientVideo('engy-hussein', 'after-filler', 'Five things to avoid after a filler', '5 حاجات لازم تبعدي عنها بعد الفيلر'),
+  clientVideo('engy-hussein', 'large-pores', 'Large pores that still show under foundation', 'المسام الواسعة اللي بتبان من تحت الـ Foundation'),
+  clientVideo('engy-hussein', 'who-should-not', 'Who should not have each treatment', 'مين ما ينفعش يعمل كل إجراء'),
+  clientVideo('engy-hussein', 'hair-treatments-rated', 'Hair treatments, rated', 'تقييم علاجات الشعر'),
+  clientVideo('engy-hussein', 'tech-neck', 'Tech neck: the lines the phone and the laptop leave', 'Tech Neck: الخطوط اللي بيسيبها الموبايل واللابتوب'),
+];
+
+const ENGY: Profile = {
+  id: 'dr-engy-hussein',
+  name: text('Dr. Engy Hussein', 'د. إنجي حسين'),
+  field: text('Aesthetic dermatology · LYV Clinic', 'جلدية وتجميل · LYV Clinic'),
+  about: text(
+    'Dr. Engy Hussein, aesthetic dermatologist at LYV Clinic: fillers, Botox, skin boosters, peels and hair treatments. We run her pages: before-and-after designs, and videos in which she says plainly what each treatment does, who it suits, and how to look after the result.',
+    'د. إنجي حسين، دكتورة جلدية وتجميل في LYV Clinic: فيلر وبوتوكس وحقن نضارة وتقشير وعلاجات شعر. إحنا بنشغّل صفحاتها: تصميمات قبل وبعد، وفيديوهات بتقول فيها بوضوح كل إجراء بيعمل إيه، ومناسب لمين، وإزاي تحافظي على النتيجة.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/engy-hussein/photo.webp',
+  designs: designsOf('engy-hussein', 5),
+  videos: ENGY_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
 /** Mass Building: files in /public/work/mass-building (its raw d2 was a copy of d1, so it has six designs). */
 const MASS_BUILDING_VIDEOS: readonly Video[] = [
   clientVideo('mass-building', 'window-size', "Three things to check before you sign off a window's size", '3 حاجات لازم تراجعها قبل ما تعتمد مقاس الشباك'),
@@ -718,9 +837,9 @@ const VISIONARY: Profile = {
 };
 
 /**
- * Dermiva: files in /public/work/dermiva. Its CEO is named as her lower third gives it. It sent no photo: the photo is
- * the sign on its wall, from a frame of the hair-set video (upscaled 4x with Real-ESRGAN, like d6, which came at only
- * 511 px). d3 is landscape, on a blurred 4:5 copy of itself.
+ * Dermiva: files in /public/work/dermiva. Its CEO is named as her lower third gives it. The photo is the profile photo
+ * it sent, cut to 4:5. d6 came at only 511 px and is upscaled 4x with Real-ESRGAN. d3 is landscape, on a blurred 4:5
+ * copy of itself.
  */
 const DERMIVA_VIDEOS: readonly Video[] = [
   clientVideo('dermiva', 'frizz-question', "A mother asks about her daughter's frizzy hair", 'أم بتشتكي من هيشان شعر بنتها'),
@@ -797,7 +916,7 @@ const SELETO: Profile = {
 };
 
 export const PROFILES: Record<Category, readonly Profile[]> = {
-  medical: [BIALY, HETTA, MOKADEM, AYMAN, SAMY, B_ACTIVE, GAMAL, SAMEH, JOINT, OSTEO, EL_NAHAR, BORHAMY, HAMDY, MENSHAWY, ABDELSATTAR, WHITE_DENTAL, LYMONA, ALFAWZY, OPERATION_SMILE, MAHMOUD_HASSAN],
+  medical: [BIALY, HETTA, MOKADEM, AYMAN, SAMY, B_ACTIVE, GAMAL, SAMEH, JOINT, OSTEO, EL_NAHAR, BORHAMY, HAMDY, MENSHAWY, ABDELSATTAR, WHITE_DENTAL, LYMONA, ALFAWZY, OPERATION_SMILE, MAHMOUD_HASSAN, HADEER, MANAR, NANCY, ENGY],
   others: [MASS_BUILDING, STEPS, HAGGAG_PROFILE, NAHLA_SALAH, VISIONARY, DERMIVA, GREEN_BOX, SELETO],
 };
 
@@ -843,6 +962,10 @@ export const VIDEOS: Record<Category, readonly Video[]> = {
     pick(ALFAWZY_VIDEOS, 'smile-design-trade-off'),
     pick(OPERATION_SMILE_VIDEOS, 'hidden-cleft-palate'),
     pick(MAHMOUD_VIDEOS, 'early-detection-screening'),
+    pick(HADEER_VIDEOS, 'diaphragmatic-hernia'),
+    pick(MANAR_VIDEOS, 'blood-group-rh'),
+    pick(NANCY_VIDEOS, 'low-tsh'),
+    pick(ENGY_VIDEOS, 'after-filler'),
     LADYQUEEN_VIDEOS[2],
   ],
   // Two from each client, mixed so that no client has two in a row.
