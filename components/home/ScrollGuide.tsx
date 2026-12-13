@@ -36,6 +36,15 @@ const Finger = () => (
   </svg>
 );
 
+/** The bouncing amber arrow; `up` turns it (the wrapper turns, the arrow itself bounces). */
+const Arrow = ({ up = false, size = 'size-4' }: { up?: boolean; size?: string }) => (
+  <span aria-hidden="true" className={up ? 'rotate-180' : ''}>
+    <svg viewBox="0 0 24 24" className={`scroll-arrow ${size} text-amber`}>
+      <path d="M12 4v15M6 13.5l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  </span>
+);
+
 /**
  * Tells the visitor what to do next, at every point of the journey:
  * - on the way (space → logo → dive): "Keep scrolling", whenever they stop for a moment; it is also a button;
@@ -102,18 +111,18 @@ export default function ScrollGuide() {
         onClick={() => scrollToProgress(nextStop(useStore.getState().progress))}
         tabIndex={showJourney ? 0 : -1}
         aria-hidden={!showJourney}
-        className={`guide-pill fixed bottom-[clamp(1.25rem,5vh,3rem)] max-md:bottom-[calc(clamp(1.25rem,5vh,3rem)+3.5rem)] left-1/2 z-30 -translate-x-1/2 transition duration-500 ${
+        className={`fixed bottom-[clamp(1.25rem,5vh,3rem)] max-md:bottom-[calc(clamp(1.25rem,5vh,3rem)+3.5rem)] left-1/2 z-30 flex -translate-x-1/2 flex-col items-center gap-1.5 transition duration-500 ${
           showJourney ? 'opacity-100' : 'pointer-events-none translate-y-2 opacity-0'
         }`}
       >
-        {touch ? <Finger /> : <Mouse />}
-        <span>{touch ? t.swipeUp : t.keepScrolling}</span>
-        {/* Pointing the way the gesture goes: down for the wheel, up for a finger. */}
-        <span aria-hidden="true" className={touch ? 'rotate-180' : ''}>
-          <svg viewBox="0 0 24 24" className="scroll-arrow size-4 text-amber">
-            <path d="M12 4v15M6 13.5l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+        <span className="guide-pill">
+          {touch ? <Finger /> : <Mouse />}
+          <span>{touch ? t.swipeUp : t.keepScrolling}</span>
+          {/* A finger swipes up: the arrow points up, beside the words. */}
+          {touch && <Arrow up />}
         </span>
+        {/* The wheel scrolls down: the arrow points down, under the pill (like every "scroll down" on the site). */}
+        {!touch && <Arrow size="size-5" />}
       </button>
 
       {/* In the ring: how it works, and the way out. */}

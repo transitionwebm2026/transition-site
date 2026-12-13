@@ -10,6 +10,7 @@ import { getLenis } from '@/lib/scroll';
 import { useStore } from '@/lib/store';
 import { useLocale } from '@/lib/useLocale';
 import type { Category, Video } from '@/lib/work';
+import ScrollCue from '../ui/ScrollCue';
 import ShareButton from '../ui/ShareButton';
 import VideoPoster, { useVideoPopup } from './VideoPoster';
 
@@ -20,6 +21,17 @@ const STEP_VH = 85;
 /** Touch: the finger travel (px) that counts as a swipe, and how long the move to the next video takes (s). */
 const SWIPE_MIN = 40;
 const SWIPE_SECONDS = 0.6;
+/**
+ * Wheel: a pause this long (ms) ends a gesture; the travel (px) a gesture needs before it moves a video (a trackpad's
+ * first small deltas, or a brush, do nothing); how long the move takes (s, client: light, no waiting).
+ * A mouse notch (one event of NOTCH_PX or more) is a gesture of its own, without a pause, once NOTCH_MIN_MS have passed
+ * since the last move: scrolling on moves on, a video per notch, and a fast spin is still not a jump of ten.
+ */
+const WHEEL_GAP_MS = 160;
+const WHEEL_MIN = 30;
+const WHEEL_SECONDS = 0.42;
+const NOTCH_PX = 50;
+const NOTCH_MIN_MS = 180;
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /**
@@ -51,7 +63,8 @@ function Screen(poster: React.ComponentProps<typeof VideoPoster>) {
 
 /**
  * The video library: the page scroll flies through the videos one by one, each arriving out of depth to the front
- * of the frame, where its play button opens it large. On touch screens one swipe moves exactly one video. Reduced
+ * of the frame, where its play button opens it large. One swipe, or one scroll of the wheel or trackpad, moves exactly
+ * one video, and it stops in the middle. Reduced
  * motion: a plain list.
  */
 export default function VideoReel({ videos, category, heading }: { videos: readonly Video[]; category: Category; heading: ReactNode }) {
@@ -170,6 +183,63 @@ export default function VideoReel({ videos, category, heading }: { videos: reado
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduced, videos]);
 
+  // Mouse wheel and trackpad, the same (client: one scroll brings the next video to the middle, not a free scroll that
+  // stops between two). Inside the reel the wheel no longer moves the page: one gesture moves exactly one video, and
+  // the page glides there. A gesture is a run of wheel events without a pause of WHEEL_GAP_MS; a fast spin or a
+  // trackpad's momentum is still one gesture. Past the last video the page scrolls as usual.
+  useEffect(() => {
+    if (reduced || videos.length < 2) return;
+    const last = videos.length - 1;
+    let busyUntil = 0;
+    let lastWheel = 0;
+    /** Travel so far in this gesture, and whether it has moved a video already. */
+    let acc = 0;
+    let fired = false;
+    /** The video the page is gliding to, and when that move began. */
+    let target = 0;
+    let movedAt = -1e9;
+
+    const go = (i: number) => {
+      target = i;
+      movedAt = performance.now();
+      busyUntil = movedAt + WHEEL_SECONDS * 1000;
+      const y = scrollOf(i);
+      const lenis = getLenis();
+      if (lenis) lenis.scrollTo(y, { duration: WHEEL_SECONDS, lock: true, force: true, easing: (p) => 1 - (1 - p) ** 3 });
+      else window.scrollTo({ top: y, behavior: 'smooth' });
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      const st = trigger.current;
+      // Not for pinch-zoom, sideways scrolls, or while the popup is open over the reel.
+      if (!st || e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX) || document.querySelector('dialog[open]')) return;
+      const now = performance.now();
+      const notch = Math.abs(e.deltaY) >= NOTCH_PX;
+      if (now - lastWheel > WHEEL_GAP_MS || (notch && now - movedAt >= NOTCH_MIN_MS)) {
+        acc = 0;
+        fired = false;
+      }
+      lastWheel = now;
+      const dy = e.deltaY;
+      const at = ((window.scrollY - st.start) / (st.end - st.start)) * last;
+      const inReach = dy > 0 ? at > -0.02 && at < last - 0.02 : at > 0.02 && window.scrollY - st.end < window.innerHeight;
+      if (!(now < busyUntil || fired || inReach)) return;
+      e.preventDefault();
+      e.stopPropagation(); // Lenis would scroll the page too.
+      acc += dy;
+      if (fired || Math.abs(acc) < WHEEL_MIN) return;
+      fired = true;
+      // A new gesture while the page still glides goes one further from where it is heading. Just below the reel,
+      // scrolling back goes to the last video rather than flying up through them.
+      const from = now < busyUntil ? target : at > last + 0.02 ? last + 1 : Math.round(at);
+      go(Math.min(last, Math.max(0, from + Math.sign(acc))));
+    };
+
+    window.addEventListener('wheel', onWheel, { capture: true, passive: false });
+    return () => window.removeEventListener('wheel', onWheel, { capture: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduced, videos]);
+
   if (reduced) {
     return (
       <div className="px-[clamp(1rem,5vw,5rem)] pt-28 pb-44">
@@ -209,7 +279,7 @@ export default function VideoReel({ videos, category, heading }: { videos: reado
           <p dir="ltr" className="font-mono text-[11px] tracking-[0.3em] text-muted max-md:hidden">
             <span className="text-amber">{pad(active + 1)}</span> / {pad(videos.length)}
           </p>
-          {active < videos.length - 1 && <p className="text-xs text-ink/60 max-md:hidden">{t.scrollForMore}</p>}
+          {active < videos.length - 1 && <ScrollCue label={t.scrollForMore} className="mt-2 max-md:hidden" />}
         </div>
       </div>
       {popup}

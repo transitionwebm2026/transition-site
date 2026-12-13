@@ -385,11 +385,12 @@ function Ticker({ fps }: { fps: number }) {
 }
 
 /**
- * Shortest time between two frames on GPUs rated below tier 3 (integrated graphics, phones). On a 120 Hz screen that
- * is every other refresh, an even 60 fps; at 60–90 Hz, every refresh.
- * Unpaced, an integrated GPU on a 120 Hz laptop drew as fast as it could, 40–60 fps, so frames stood for one, two or
- * three refreshes in turn. Even pacing matters most for the icons, the fastest things on screen, which looked like
- * they were cutting out. Fewer frames also leave the GPU less hot, so it holds its speed.
+ * Shortest time between two frames, on every GPU. On a 120 Hz screen that is every other refresh, an even 60 fps; at
+ * 60–90 Hz, every refresh.
+ * Unpaced, a GPU on a 120 Hz laptop drew as fast as it could: integrated graphics (Edge, Intel UHD) 40–60 fps, a
+ * GTX 1650 (Brave picked it) somewhere between 60 and 120, so frames stood for one, two or three refreshes in turn.
+ * Even pacing matters most for the icons, the fastest things on screen, which looked like they were stuttering or
+ * cutting out. Fewer frames also leave the GPU less hot, so it holds its speed.
  */
 const PACED_MIN_MS = 10.5;
 
@@ -397,18 +398,25 @@ const PACED_MIN_MS = 10.5;
  * Draws a frame (`advance`, in this refresh's callback) on each display refresh at least PACED_MIN_MS after the last
  * one. The canvas is on 'demand', so R3F's own loop stays idle. An invalidate() from here would draw a refresh later,
  * and every other one at 60 Hz, depending on which rAF callback ran first.
+ * The frame's time step is the time between the two refreshes (rAF timestamps, aligned to the display), not R3F's
+ * performance.now() reading: read inside the callback, that wandered by several ms from frame to frame (2–40 ms
+ * between two 8.3 ms refreshes in Brave), and every moving thing moved by that much more or less.
  */
 function Pacer() {
+  const clock = useThree((s) => s.clock);
   useEffect(() => {
-    let last = -1e9;
+    let last = -1;
     let id = requestAnimationFrame(function tick(t) {
       id = requestAnimationFrame(tick);
-      if (t - last < PACED_MIN_MS) return;
+      if (last >= 0 && t - last < PACED_MIN_MS) return;
+      const step = last < 0 ? 1000 / 60 : Math.min(t - last, 100);
       last = t;
+      // R3F takes the step from clock.getDelta() (now − oldTime): set oldTime so that it comes out as `step`.
+      if (clock.running) clock.oldTime = performance.now() - step;
       advance(t);
     });
     return () => cancelAnimationFrame(id);
-  }, []);
+  }, [clock]);
   return null;
 }
 
@@ -451,13 +459,9 @@ export default function Scene() {
   const flightDpr = sharp ? Math.max(tierDpr, Math.min(sharpDpr, window.devicePixelRatio || 1)) : tierDpr;
   const dpr = backdrop && backdrop <= BACKDROP_FPS.deep ? Math.min(tierDpr, 1) : flightDpr;
   const first = SHOTS[0];
-  // Latched when frames start, like the composer's anti-aliasing (Effects.tsx): a late detection changes nothing.
-  const rated = useStore((s) => s.detectedTier >= 3);
-  const strong = useRef(rated);
-  if (!live) strong.current = rated;
   // `?off=pace` (profiling): every refresh drawn, as fast as the GPU goes.
   const unpaced = useStore((s) => s.off.has('pace'));
-  const paced = live && !throttled && !strong.current && !unpaced;
+  const paced = live && !throttled && !unpaced;
 
   return (
     <Canvas

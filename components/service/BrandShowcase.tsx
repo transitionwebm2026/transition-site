@@ -9,6 +9,7 @@ import { useStore } from '@/lib/store';
 import { useLocale } from '@/lib/useLocale';
 import type { Brand } from '@/lib/work';
 import Img from '../ui/Img';
+import ScrollCue from '../ui/ScrollCue';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -178,7 +179,7 @@ function LayerStage({ brand, heading }: { brand: Brand; heading: ReactNode }) {
           <p dir="ltr" className="mt-1 font-mono text-[11px] tracking-[0.3em] text-muted uppercase">
             {String(complete ? count : step + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
           </p>
-          {!complete && <p className="mt-1 text-xs text-ink/60">{t.scrollToAssemble}</p>}
+          {!complete && <ScrollCue label={t.scrollToAssemble} className="mt-2" />}
         </div>
       </div>
     </div>
