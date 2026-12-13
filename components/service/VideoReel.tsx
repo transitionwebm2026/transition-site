@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import Link from 'next/link';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -9,9 +9,11 @@ import { itemPath } from '@/lib/routes';
 import { getLenis } from '@/lib/scroll';
 import { useStore } from '@/lib/store';
 import { useLocale } from '@/lib/useLocale';
+import { playVideo } from '@/lib/videoSound';
 import type { Category, Video } from '@/lib/work';
 import ScrollCue from '../ui/ScrollCue';
 import ShareButton from '../ui/ShareButton';
+import VideoPlayer from './VideoPlayer';
 import VideoPoster, { useVideoPopup } from './VideoPoster';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -59,19 +61,37 @@ function place(el: HTMLElement, d: number) {
   el.style.zIndex = String(100 - Math.round(d * 10));
 }
 
-function Screen(poster: React.ComponentProps<typeof VideoPoster>) {
+function Screen({ inline, ...poster }: React.ComponentProps<typeof VideoPoster> & { inline?: boolean }) {
   return (
     <div className={`reel-screen ${poster.active ? 'is-active' : ''}`}>
-      <VideoPoster {...poster} />
+      {inline ? (
+        <VideoPlayer video={poster.video} index={poster.index} active={poster.active} near={poster.still} />
+      ) : (
+        <VideoPoster {...poster} />
+      )}
     </div>
+  );
+}
+
+const PHONE = '(max-width: 767px)';
+/** Phones (the reel's phone layout, globals.css): the video in front plays right there instead of a play button. */
+function usePhone() {
+  return useSyncExternalStore(
+    (on) => {
+      const mq = window.matchMedia(PHONE);
+      mq.addEventListener('change', on);
+      return () => mq.removeEventListener('change', on);
+    },
+    () => window.matchMedia(PHONE).matches,
+    () => false,
   );
 }
 
 /**
  * The video library: the page scroll flies through the videos one by one, each arriving out of depth to the front
  * of the frame, where its play button opens it large. One swipe, or one scroll of the wheel or trackpad, moves exactly
- * one video, and it stops in the middle. Reduced
- * motion: a plain list.
+ * one video, and it stops in the middle. On phones the one in front plays where it is (pause and sound buttons on it),
+ * and each swipe starts the next. Reduced motion: a plain list.
  */
 export default function VideoReel({ videos, category, heading }: { videos: readonly Video[]; category: Category; heading: ReactNode }) {
   const { locale, t } = useLocale();
@@ -89,6 +109,9 @@ export default function VideoReel({ videos, category, heading }: { videos: reado
   const root = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const trigger = useRef<ScrollTrigger | null>(null);
+  const phone = usePhone();
+  const phoneRef = useRef(phone);
+  phoneRef.current = phone;
 
   /** Where the page sits when video `i` is in front. */
   const scrollOf = (i: number) => {
@@ -139,6 +162,15 @@ export default function VideoReel({ videos, category, heading }: { videos: reado
 
     const go = (i: number) => {
       busyUntil = performance.now() + SWIPE_SECONDS * 1000;
+      if (phoneRef.current) {
+        // Phones: the next video starts now, within the swipe (a touchend), so iPhones let it play with sound; the
+        // one it replaces stops.
+        root.current?.querySelectorAll<HTMLVideoElement>('[data-i] video').forEach((v) => {
+          if (v.closest<HTMLElement>('[data-i]')!.dataset.i === String(i)) {
+            if (v.paused) playVideo(v);
+          } else v.pause();
+        });
+      }
       const y = scrollOf(i);
       const lenis = getLenis();
       if (lenis) lenis.scrollTo(y, { duration: SWIPE_SECONDS, lock: true, force: true, easing: (p) => 1 - (1 - p) ** 3 });
@@ -297,7 +329,7 @@ export default function VideoReel({ videos, category, heading }: { videos: reado
         <div className="pointer-events-none relative min-h-0 flex-1 [perspective:1200px] [transform-style:preserve-3d]">
           {videos.map((v, i) => (
             <div key={i} data-i={i} className="reel-slot">
-              <Screen video={v} index={i} active={i === active} still={Math.abs(i - active) <= 1} onOpen={show} />
+              <Screen video={v} index={i} active={i === active} still={Math.abs(i - active) <= 1} onOpen={show} inline={phone} />
             </div>
           ))}
         </div>

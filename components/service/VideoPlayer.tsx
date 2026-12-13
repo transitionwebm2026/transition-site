@@ -45,7 +45,8 @@ export default function VideoPlayer({
       v.pause();
       return;
     }
-    playVideo(v);
+    // Already started by the swipe that brought it (the reel starts it within the gesture, so phones allow sound).
+    if (v.paused) playVideo(v);
     // Scrolled out of sight it stops (its sound would follow the visitor down the page), and picks up on the way back.
     let hidden = false;
     const seen = new IntersectionObserver(
