@@ -44,6 +44,12 @@ postprocessing 70 KB, @react-three/fiber 51 KB, GSAP (+ScrollTrigger, SplitText)
 - Post stack built directly on `postprocessing` instead of the R3F wrapper, which shipped an unused AO library (−25 KB gz).
 - Device tiering: detect-gpu (self-hosted benchmarks) + drei PerformanceMonitor; touch devices capped at tier 2.
 - NaN guards in shaders (one NaN pixel blacks out the whole frame through bloom).
+- 2026-12-13, 120 Hz laptop on Intel UHD (the flying icons flickered and stuttered): GPUs below tier 3 are paced to
+  one frame per refresh at least 10.5 ms apart (an even 60 fps at 120 Hz; `?off=pace` turns it off); FXAA merged into
+  the post pass; bloom at exactly half size (at 0.35 its first read skipped pixels, so thin icon strokes blinked in the
+  glow); the hero word blends only while its copies move; a tier step-down keeps every icon; no-op inclines no longer
+  count toward PerformanceMonitor's fallback (it dropped a smooth laptop to tier 1 after 10 s). Headless throughput,
+  live vs new, 4 alternating rounds at 1536×730@1.25: 9.7 → 7.35 ms a frame (median), with 4 more icons.
 
 ## Addendum — the Moon (scene 4), 2026-12-02
 

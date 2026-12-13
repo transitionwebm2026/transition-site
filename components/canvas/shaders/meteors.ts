@@ -181,7 +181,11 @@ void main() {
     float r2 = dot(c, c);
     col = mix(vColor, hot, 0.5) * (exp(-r2 * 3.5) * smoothstep(1.0, 0.55, sqrt(r2))) * (1.4 + vHeat * 0.8);
   }
-  gl_FragColor = vec4(col * vAlpha * uOpacity, 1.0);
+  col *= vAlpha * uOpacity;
+  // Nothing to add here (a head's corners lie outside its halo's round window, an icon fading in): skip the blend.
+  // Icons close to the lens cover much of the screen, and blending is most of what they cost.
+  if (max(col.r, max(col.g, col.b)) < 1e-4) discard;
+  gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }

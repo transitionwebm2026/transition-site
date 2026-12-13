@@ -11,7 +11,8 @@ import {
   Vector3,
   type Mesh,
 } from 'three';
-import { useStore, type Tier } from '@/lib/store';
+import { useStore } from '@/lib/store';
+import { useBuildTier } from '../utils/useBuildTier';
 import { FLYING_ICONS, buildIconAtlas, softenedBrandColor, type FlyingIcon } from '@/lib/icons';
 import { createRandom } from '@/lib/random';
 import { METEORS } from '@/lib/space';
@@ -117,7 +118,7 @@ function iconAt(d: FlightData, i: number, flight: number, camZ: number, out: Flo
 
 /** Icons flying out of the depth toward the camera — they all crumble into dust on the first scroll. One draw call. */
 export default function Meteors() {
-  const tier = useStore((s) => s.tier);
+  const { built } = useBuildTier();
   const mesh = useRef<Mesh>(null);
   const icons = FLYING_ICONS;
   const atlas = useMemo(() => buildIconAtlas(icons, METEORS.debris.count), [icons]);
@@ -134,10 +135,11 @@ export default function Meteors() {
   /** Per icon, last angular distance from the view axis (tan units) — for fly-by sound cues. */
   const lastAngle = useRef(new Float32Array(0));
 
-  // Tiering only changes how many instances are drawn — no rebuild.
+  // As many icons as the highest tier seen: a step down mid-flight must not make icons vanish (it read as the icons
+  // cutting out). Tiering only changes how many instances are drawn — no rebuild.
   useEffect(() => {
-    geometry.instanceCount = METEORS.count[(tier === 0 ? 1 : tier) as Tier];
-  }, [geometry, tier]);
+    geometry.instanceCount = METEORS.count[built];
+  }, [geometry, built]);
 
   useEffect(
     () => () => {

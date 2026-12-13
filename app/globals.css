@@ -87,6 +87,14 @@ p {
   inset: 0;
   opacity: 0;
   pointer-events: none;
+}
+
+/*
+ * The copies add up (plus-lighter) only while they show: the reveal, the pointer, a glitch. A blend keeps the hero as
+ * a render surface the compositor redraws on every frame; at rest, on a 120 Hz laptop with integrated graphics, that
+ * alone cost about a third of the frame rate.
+ */
+.exposure-letter.is-live .exposure-ghost {
   mix-blend-mode: screen;
   mix-blend-mode: plus-lighter;
 }

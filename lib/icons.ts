@@ -1,5 +1,19 @@
 // Named imports only: a namespace import would bundle all ~3,000 simple-icons.
-import { siFacebook, siInstagram, siSnapchat, siTiktok, siWhatsapp, siX, siYoutube } from 'simple-icons';
+import {
+  siBehance,
+  siFacebook,
+  siInstagram,
+  siMessenger,
+  siPinterest,
+  siReddit,
+  siSnapchat,
+  siTelegram,
+  siThreads,
+  siTiktok,
+  siWhatsapp,
+  siX,
+  siYoutube,
+} from 'simple-icons';
 import { CanvasTexture, Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, RGBAFormat } from 'three';
 import { PALETTE } from './palette';
 import { createRandom } from './random';
@@ -22,6 +36,7 @@ const social = (id: string, icon: SimpleIcon, hex = `#${icon.hex}`): FlyingIcon 
   mode: 'fill',
 });
 
+/** Most used first: a weak device draws fewer icons (METEORS.count), the first ones in the flying order. */
 export const SOCIAL_ICONS: readonly FlyingIcon[] = [
   social('instagram', siInstagram),
   social('facebook', siFacebook),
@@ -31,6 +46,13 @@ export const SOCIAL_ICONS: readonly FlyingIcon[] = [
   social('x', siX),
   social('snapchat', siSnapchat),
   social('whatsapp', siWhatsapp),
+  social('threads', siThreads),
+  social('telegram', siTelegram),
+  // Messenger's mark is a blue-to-violet gradient: the violet, so it doesn't read as a second Facebook.
+  social('messenger', siMessenger, '#A334FA'),
+  social('pinterest', siPinterest),
+  social('behance', siBehance),
+  social('reddit', siReddit),
 ];
 
 const CRAFT_ICONS: readonly Omit<FlyingIcon, 'mode'>[] = [
@@ -72,13 +94,15 @@ const CRAFT_ICONS: readonly Omit<FlyingIcon, 'mode'>[] = [
   },
 ];
 
-/** Social and craft icons interleaved, so every stretch of lanes gets both. */
+/** Social and craft icons interleaved, two social to one craft, so every stretch of lanes gets both. */
 export const FLYING_ICONS: readonly FlyingIcon[] = (() => {
   const craft = CRAFT_ICONS.map((c) => ({ ...c, mode: 'stroke' as const }));
   const out: FlyingIcon[] = [];
-  for (let i = 0; i < Math.max(craft.length, SOCIAL_ICONS.length); i++) {
-    if (craft[i]) out.push(craft[i]);
-    if (SOCIAL_ICONS[i]) out.push(SOCIAL_ICONS[i]);
+  let s = 0;
+  let c = 0;
+  while (s < SOCIAL_ICONS.length || c < craft.length) {
+    for (let k = 0; k < 2 && s < SOCIAL_ICONS.length; k++) out.push(SOCIAL_ICONS[s++]);
+    if (c < craft.length) out.push(craft[c++]);
   }
   return out;
 })();

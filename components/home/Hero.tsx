@@ -44,8 +44,7 @@ export default function Hero() {
         }
         // `?off=exposure` (profiling): the plain word, to measure what the effect costs.
         if (s.off.has('exposure')) word.current!.dataset.static = '';
-        else {
-          exposure = createExposure(word.current!, {
+        else {          exposure = createExposure(word.current!, {
             blurScale: s.isTouch || s.tier <= 1 ? 0.5 : 1,
             idle: !s.shotMode,
           });

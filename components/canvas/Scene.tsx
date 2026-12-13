@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useEffect, useRef, useState, type ReactElement } from 'react';
-import { Canvas, useThree } from '@react-three/fiber';
+import { Canvas, advance, useThree } from '@react-three/fiber';
 import {
   AgXToneMapping,
   HalfFloatType,
@@ -384,6 +384,34 @@ function Ticker({ fps }: { fps: number }) {
   return null;
 }
 
+/**
+ * Shortest time between two frames on GPUs rated below tier 3 (integrated graphics, phones). On a 120 Hz screen that
+ * is every other refresh, an even 60 fps; at 60–90 Hz, every refresh.
+ * Unpaced, an integrated GPU on a 120 Hz laptop drew as fast as it could, 40–60 fps, so frames stood for one, two or
+ * three refreshes in turn. Even pacing matters most for the icons, the fastest things on screen, which looked like
+ * they were cutting out. Fewer frames also leave the GPU less hot, so it holds its speed.
+ */
+const PACED_MIN_MS = 10.5;
+
+/**
+ * Draws a frame (`advance`, in this refresh's callback) on each display refresh at least PACED_MIN_MS after the last
+ * one. The canvas is on 'demand', so R3F's own loop stays idle. An invalidate() from here would draw a refresh later,
+ * and every other one at 60 Hz, depending on which rAF callback ran first.
+ */
+function Pacer() {
+  useEffect(() => {
+    let last = -1e9;
+    let id = requestAnimationFrame(function tick(t) {
+      id = requestAnimationFrame(tick);
+      if (t - last < PACED_MIN_MS) return;
+      last = t;
+      advance(t);
+    });
+    return () => cancelAnimationFrame(id);
+  }, []);
+  return null;
+}
+
 /** Pixel ratio of the services ring on touch screens, by quality tier. */
 const RING_DPR = { low: 1.5, high: 2 };
 /** The ring is drawn finer once the scroll has come to rest there: resizing the canvas mid-scroll is a visible hitch. */
@@ -423,11 +451,18 @@ export default function Scene() {
   const flightDpr = sharp ? Math.max(tierDpr, Math.min(sharpDpr, window.devicePixelRatio || 1)) : tierDpr;
   const dpr = backdrop && backdrop <= BACKDROP_FPS.deep ? Math.min(tierDpr, 1) : flightDpr;
   const first = SHOTS[0];
+  // Latched when frames start, like the composer's anti-aliasing (Effects.tsx): a late detection changes nothing.
+  const rated = useStore((s) => s.detectedTier >= 3);
+  const strong = useRef(rated);
+  if (!live) strong.current = rated;
+  // `?off=pace` (profiling): every refresh drawn, as fast as the GPU goes.
+  const unpaced = useStore((s) => s.off.has('pace'));
+  const paced = live && !throttled && !strong.current && !unpaced;
 
   return (
     <Canvas
       dpr={dpr}
-      frameloop={live ? (throttled ? 'demand' : 'always') : 'never'}
+      frameloop={live ? (throttled || paced ? 'demand' : 'always') : 'never'}
       gl={{ antialias: false, alpha: false, stencil: false, powerPreference: 'high-performance', toneMapping: AgXToneMapping }}
       camera={{ fov: first.fov, near: 0.1, far: 900, position: [first.pos[0], first.pos[1], first.pos[2]] }}
       eventSource={document.body}
@@ -444,6 +479,7 @@ export default function Scene() {
       <CameraRig />
       <Wake />
       {live && throttled && <Ticker fps={backdrop} />}
+      {paced && <Pacer />}
       <Stages />
       <Effects />
       <SoundDirector />

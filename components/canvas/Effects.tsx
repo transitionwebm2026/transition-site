@@ -19,13 +19,18 @@ import { HalfFloatType } from 'three';
 import { useStore } from '@/lib/store';
 import { post } from './precompilePasses';
 
-/** Bloom's buffer size, as a share of the drawing buffer. */
-const BLOOM_SCALE = { mid: 0.35, high: 0.5 } as const;
+/**
+ * Bloom's buffer size, as a share of the drawing buffer. Exactly half: its first step reads the frame with one
+ * bilinear tap per texel, which at half size averages each 2×2 block. At any smaller share it skips pixels, and the
+ * thin bright strokes of the flying icons blinked in and out of the glow from one frame to the next.
+ */
+const BLOOM_SCALE = 0.5;
 
 /**
- * Light post stack: bloom (HDR) → AgX tone mapping → film grain → vignette, then anti-aliasing in its own pass: SMAA
- * on strong GPUs (tier 3), FXAA below. SMAA's three full-screen passes cost about half of every frame on integrated
- * graphics and phones; FXAA is one cheap pass.
+ * Light post stack: bloom (HDR) → AgX tone mapping → film grain → vignette, and anti-aliasing: SMAA in its own pass
+ * on strong GPUs (tier 3), FXAA below, merged into the same pass (first, on the frame as rendered). SMAA's three
+ * full-screen passes cost about half of every frame on integrated graphics and phones; FXAA in a pass of its own still
+ * cost a full-screen write and read (a 120 Hz laptop on Intel UHD: 30 → 48 fps without it).
  * Built directly on `postprocessing` (the R3F wrapper's single bundle also ships an unused AO library, ~20 KB gz).
  * A device that starts at low tier has no composer; the renderer's own AgX tone mapping takes over.
  * A device that steps down mid-visit keeps its composer, on fewer pixels: dropping it would switch every program in
@@ -55,7 +60,7 @@ export default function Effects() {
   if (live && tier > 1) kept.current = true;
   const active = (tier > 1 || kept.current) && !off;
 
-  const stack = useMemo(() => {
+  const composer = useMemo(() => {
     if (!active) return null;
     const composer = new EffectComposer(gl, { frameBufferType: HalfFloatType, multisampling: 0 });
     composer.addPass(new RenderPass(scene, camera));
@@ -65,17 +70,17 @@ export default function Effects() {
       luminanceSmoothing: 0.25,
       intensity: 0.85,
       radius: 0.72,
-      resolutionScale: BLOOM_SCALE.mid,
+      resolutionScale: BLOOM_SCALE,
     });
     const toneMapping = new ToneMappingEffect({ mode: ToneMappingMode.AGX });
     const noise = new NoiseEffect({ premultiply: true, blendFunction: BlendFunction.SCREEN });
     noise.blendMode.opacity.value = 0.18;
     const vignette = new VignetteEffect({ offset: 0.28, darkness: 0.72 });
-    composer.addPass(new EffectPass(camera, bloom, toneMapping, noise, vignette));
-    if (antialias) composer.addPass(new EffectPass(camera, strong ? new SMAAEffect() : new FXAAEffect()));
-    return { composer, bloom };
+    const fxaa = antialias && !strong ? [new FXAAEffect()] : [];
+    composer.addPass(new EffectPass(camera, ...fxaa, bloom, toneMapping, noise, vignette));
+    if (antialias && strong) composer.addPass(new EffectPass(camera, new SMAAEffect()));
+    return composer;
   }, [gl, scene, camera, active, antialias, strong]);
-  const composer = stack?.composer ?? null;
 
   useEffect(() => {
     post.composer = composer;
@@ -84,11 +89,6 @@ export default function Effects() {
       composer?.dispose();
     };
   }, [composer]);
-
-  // Bloom's buffers by tier: only their size changes, not the programs.
-  useEffect(() => {
-    if (stack) stack.bloom.resolution.scale = tier >= 3 ? BLOOM_SCALE.high : BLOOM_SCALE.mid;
-  }, [stack, tier]);
 
   // Match the renderer's drawing buffer (CSS size × DPR) whenever either changes.
   useEffect(() => {

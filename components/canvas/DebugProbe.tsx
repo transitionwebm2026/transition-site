@@ -9,6 +9,12 @@ export default function DebugProbe() {
   const gl = useThree((s) => s.gl);
   const acc = useRef({ frames: 0, t: 0 });
 
+  const scene = useThree((s) => s.scene);
+  // QA scripts time the scene's own renders through it (a paced canvas skips refreshes).
+  useEffect(() => {
+    (window as unknown as { __scene?: unknown }).__scene = scene;
+    return () => void delete (window as unknown as { __scene?: unknown }).__scene;
+  }, [scene]);
   useEffect(() => {
     gl.info.autoReset = false;
     acc.current.t = performance.now();

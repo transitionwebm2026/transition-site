@@ -80,7 +80,7 @@ camera through four chapters, and every frame is rendered live in the browser.
 |---|---|
 | Framework | [Next.js 16](https://nextjs.org) (App Router), [React 19](https://react.dev), TypeScript (strict) |
 | 3D rendering | [Three.js](https://threejs.org), [React Three Fiber](https://r3f.docs.pmnd.rs), [drei](https://drei.docs.pmnd.rs), custom GLSL shaders |
-| Post-processing | [postprocessing](https://github.com/pmndrs/postprocessing): bloom, AgX tone mapping, film grain, vignette, SMAA |
+| Post-processing | [postprocessing](https://github.com/pmndrs/postprocessing): bloom, AgX tone mapping, film grain, vignette, SMAA (FXAA below tier 3) |
 | Motion and scroll | [GSAP](https://gsap.com) (ScrollTrigger, SplitText), [Lenis](https://lenis.darkroom.engineering) smooth scroll |
 | State | [Zustand](https://zustand.docs.pmnd.rs) |
 | Styling | [Tailwind CSS 4](https://tailwindcss.com), self-hosted variable fonts (Archivo, Manrope, JetBrains Mono) |
