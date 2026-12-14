@@ -14,7 +14,7 @@ const Icon = ({ children }: { children: React.ReactNode }) => (
 
 /**
  * One portrait video, filling its frame, with its own pause and sound buttons. It plays (with sound, see
- * lib/videoSound.ts) while `active` and on screen; `near` ones are loaded ahead. Only `still` ones (by default the near
+ * lib/videoSound.ts) while `active` and on screen; `near` ones are loaded ahead (their start), `buffer` ones whole. Only `still` ones (by default the near
  * ones) show their still: screens further away are hidden, and theirs can wait. `onEnded` (instead of looping) lets a
  * carousel move on to the next.
  */
@@ -24,6 +24,7 @@ export default function VideoPlayer({
   active,
   near = active,
   still = near,
+  buffer = active,
   onEnded,
 }: {
   video: Video;
@@ -31,6 +32,8 @@ export default function VideoPlayer({
   active: boolean;
   near?: boolean;
   still?: boolean;
+  /** Download the whole video ahead (the next one, so it starts at once); the others of `near` fetch only their start. */
+  buffer?: boolean;
   onEnded?: () => void;
 }) {
   const { locale, t } = useLocale();
@@ -113,7 +116,7 @@ export default function VideoPlayer({
           trackAudible(e.currentTarget);
         }}
         playsInline
-        preload="metadata"
+        preload={buffer ? 'auto' : 'metadata'}
         aria-label={video.title[locale]}
         className="size-full object-cover"
       />

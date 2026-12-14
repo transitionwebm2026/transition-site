@@ -61,11 +61,18 @@ function place(el: HTMLElement, d: number) {
   el.style.zIndex = String(100 - Math.round(d * 10));
 }
 
-function Screen({ inline, ...poster }: React.ComponentProps<typeof VideoPoster> & { inline?: boolean }) {
+function Screen({ inline, buffer, ahead, ...poster }: React.ComponentProps<typeof VideoPoster> & { inline?: boolean; buffer?: boolean; ahead?: boolean }) {
   return (
     <div className={`reel-screen ${poster.active ? 'is-active' : ''}`}>
       {inline ? (
-        <VideoPlayer video={poster.video} index={poster.index} active={poster.active} near={poster.still} />
+        <VideoPlayer
+          video={poster.video}
+          index={poster.index}
+          active={poster.active}
+          near={poster.still || ahead}
+          still={poster.still}
+          buffer={buffer}
+        />
       ) : (
         <VideoPoster {...poster} />
       )}
@@ -310,7 +317,17 @@ export default function VideoReel({ videos, category, heading }: { videos: reado
         <div className="pointer-events-none relative min-h-0 flex-1 [perspective:1200px] [transform-style:preserve-3d]">
           {videos.map((v, i) => (
             <div key={i} data-i={i} className="reel-slot">
-              <Screen video={v} index={i} active={i === active} still={Math.abs(i - active) <= 1} onOpen={show} inline />
+              <Screen
+                video={v}
+                index={i}
+                active={i === active}
+                still={Math.abs(i - active) <= 1}
+                // The one in front and the next download whole, so a scroll finds the next ready; two ahead, their start.
+                buffer={i === active || i === active + 1}
+                ahead={i - active === 2}
+                onOpen={show}
+                inline
+              />
             </div>
           ))}
         </div>
