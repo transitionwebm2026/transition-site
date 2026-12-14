@@ -103,11 +103,11 @@ const BIALY: Profile = {
 
 /** Prof. Waleed Hetta: files in /public/work/hetta. His title is as his videos show it. Designs are 4:5. */
 const HETTA_VIDEOS: readonly Video[] = [
-  clientVideo('hetta', 'thyroid-without-surgery', 'Why treat an enlarged thyroid with interventional radiology?', 'ليه نعالج تضخم الغدة الدرقية بالأشعة التداخلية؟'),
-  clientVideo('hetta', 'fibroids-by-catheter', 'Treating fibroids by catheter', 'علاج الورم الليفي بالقسطرة'),
-  clientVideo('hetta', 'hospital-stay', 'After the procedure: how long in hospital?', 'بعد العملية: هقعد في المستشفى قد إيه؟'),
+  clientVideo('hetta', 'interventional-procedure', 'Inside an interventional radiology procedure', 'جوّه إجراء أشعة تداخلية'),
+  clientVideo('hetta', 'in-the-cath-lab', 'Prof. Waleed Hetta, from inside the cath lab', 'أ.د. وليد حتة من جوّه غرفة القسطرة'),
+  clientVideo('hetta', 'podcast-fibroids', 'On the DoC podcast: fibroids and interventional radiology', 'في بودكاست DoC: الأورام الليفية والأشعة التداخلية'),
   clientVideo('hetta', 'uterine-fibroids', 'Uterine fibroids: what they are and their symptoms', 'الورم الليفي: إيه هو وأعراضه'),
-  clientVideo('hetta', 'neck-swelling', 'When an enlarged thyroid presses on the neck', 'لما تضخم الغدة الدرقية يضغط على الرقبة'),
+  clientVideo('hetta', 'fibroids-interventional', 'Treating uterine fibroids with interventional radiology', 'علاج أورام الرحم الليفية بالأشعة التداخلية'),
 ];
 
 const HETTA: Profile = {
@@ -115,8 +115,8 @@ const HETTA: Profile = {
   name: text('Prof. Waleed Hetta', 'أ.د. وليد حتة'),
   field: text('Interventional radiology', 'الأشعة التداخلية'),
   about: text(
-    "Professor of Interventional Radiology at Ain Shams University's Faculty of Medicine. He treats conditions such as an enlarged thyroid and uterine fibroids through a needle or a catheter, without surgery. We run his pages: the designs, and videos in which he explains each treatment.",
-    'أستاذ الأشعة التداخلية بكلية طب عين شمس. بيعالج حالات زي تضخم الغدة الدرقية والورم الليفي بإبرة أو قسطرة من غير جراحة. إحنا بنشغّل صفحاته: التصميمات، وفيديوهات بيشرح فيها كل علاج.',
+    "Professor of Interventional Radiology at Ain Shams University's Faculty of Medicine. He treats conditions such as uterine fibroids through a needle or a catheter, without surgery. We run his pages: the designs, and videos in which he explains each treatment.",
+    'أستاذ الأشعة التداخلية بكلية طب عين شمس. بيعالج حالات زي الورم الليفي بإبرة أو قسطرة من غير جراحة. إحنا بنشغّل صفحاته: التصميمات، وفيديوهات بيشرح فيها كل علاج.',
   ),
   platforms: ['instagram', 'facebook', 'tiktok'],
   photo: '/work/hetta/photo.webp',
@@ -128,11 +128,11 @@ const HETTA: Profile = {
 
 /** Al Mokadem Physical Therapy: files in /public/work/moqadem. Designs are 4:5. */
 const MOKADEM_VIDEOS: readonly Video[] = [
-  clientVideo('moqadem', 'pinched-nerve', 'Pain that spreads: a pinched nerve root', 'ألم ممتد؟ ضغط على الجذور العصبية'),
-  clientVideo('moqadem', 'ankle-sprain', 'After a sprain: 3 tests before you run again', 'بعد الالتواء: 3 اختبارات قبل ما ترجع تجري'),
+  clientVideo('moqadem', 'pain-and-tension', 'Pain has many causes, tension among them', 'الألم له أسباب كتير، والتوتر منها'),
+  clientVideo('moqadem', 'breathing-right', 'Breathing right: part of the treatment for back and neck pain', 'التنفس الصح: جزء من علاج ألم الضهر والرقبة'),
   clientVideo('moqadem', 'back-to-the-pitch', 'Before you go back on the pitch: 3 questions', 'قبل ما ترجع الملعب: جاوب على 3 أسئلة'),
-  clientVideo('moqadem', 'therapy-or-surgery', 'Can physical therapy replace surgery?', 'هل العلاج الطبيعي يغني عن الجراحة؟'),
-  clientVideo('moqadem', 'numbness', 'Numb hands or feet: does it need therapy?', 'تنميل اليد أو القدم: محتاج علاج طبيعي؟'),
+  clientVideo('moqadem', 'tennis-elbow', 'Tennis elbow: what drives it and how it is treated', 'تنس إلبو: إيه اللي بيسببه وإزاي بيتعالج'),
+  clientVideo('moqadem', 'hand-physio', 'Hands-on physiotherapy for the hand and wrist', 'علاج طبيعي بالإيد لليد والرسغ'),
 ];
 
 const MOKADEM: Profile = {
@@ -140,8 +140,8 @@ const MOKADEM: Profile = {
   name: text('Dr. Abdelhamid Al Mokadem', 'د. عبد الحميد المقدم'),
   field: text('Physical therapy', 'العلاج الطبيعي'),
   about: text(
-    "Al Mokadem Physical Therapy: joint and back pain, sports injuries, and nerve problems such as a pinched nerve or numbness. We run the center's pages: the designs, and videos in which the doctor answers the questions patients ask most.",
-    'المقدم للعلاج الطبيعي: آلام المفاصل والظهر، وإصابات الملاعب، ومشاكل الأعصاب زي ضغط العصب والتنميل. إحنا بنشغّل صفحات المركز: التصميمات، وفيديوهات الدكتور بيجاوب فيها على أكتر أسئلة المرضى.',
+    "Al Mokadem Physical Therapy: joint and back pain, sports injuries, tennis elbow, and hand and wrist problems. We run the center's pages: the designs, and videos in which the doctor answers the questions patients ask most.",
+    'المقدم للعلاج الطبيعي: آلام المفاصل والظهر، وإصابات الملاعب، وتنس إلبو، ومشاكل اليد والرسغ. إحنا بنشغّل صفحات المركز: التصميمات، وفيديوهات الدكتور بيجاوب فيها على أكتر أسئلة المرضى.',
   ),
   platforms: ['instagram', 'facebook', 'tiktok'],
   photo: '/work/moqadem/photo.webp',
@@ -915,9 +915,36 @@ const SELETO: Profile = {
   story: STORY,
 };
 
+/** SunTek paint protection film, installed by Ultra Protech: files in /public/work/suntek. Videos only: no designs yet. The photo is the end card of its videos. */
+const SUNTEK_VIDEOS: readonly Video[] = [
+  clientVideo('suntek', 'bmw-film', 'A BMW gets its protective film', 'عربية BMW بتاخد فيلم الحماية'),
+  clientVideo('suntek', 'white-mercedes-cla', 'A white Mercedes CLA, under clear film', 'مرسيدس CLA بيضا تحت فيلم شفاف'),
+  clientVideo('suntek', 'black-mercedes-gle', 'Polish first, then film: a black Mercedes GLE', 'تلميع الأول وبعدين الفيلم: مرسيدس GLE سودا'),
+  clientVideo('suntek', 'black-suv', 'Film on a black SUV, edge by edge', 'فيلم الحماية على SUV سودا، حرف حرف'),
+  clientVideo('suntek', 'dark-grey-car', 'Smoothing the film on a dark grey car', 'فرد الفيلم على عربية رمادي غامق'),
+  clientVideo('suntek', 'lynk-and-co', 'A Lynk & Co, protected', 'Lynk & Co بفيلم الحماية'),
+  clientVideo('suntek', 'dark-mercedes', 'A dark Mercedes, from the neon sign to the finish', 'مرسيدس غامقة من اللوجو النيون لحد اللمسة الأخيرة'),
+];
+
+const SUNTEK: Profile = {
+  id: 'suntek',
+  name: text('SunTek', 'SunTek'),
+  field: text('Paint protection film · Ultra Protech', 'أفلام حماية دهان العربيات · Ultra Protech'),
+  about: text(
+    'SunTek paint protection film, laid by Ultra Protech, a premium installer. We run its pages: videos from the workshop floor, where each car is polished, wrapped in clear film edge by edge and rolled out as new.',
+    'أفلام SunTek لحماية دهان العربيات، بيركّبها Ultra Protech، مركّب بريميوم. إحنا بنشغّل صفحاته: فيديوهات من أرضية الورشة، كل عربية بتتلمّع وتتغلّف بفيلم شفاف حرف حرف وتخرج كأنها جديدة.',
+  ),
+  platforms: ['instagram', 'facebook', 'tiktok'],
+  photo: '/work/suntek/photo.webp',
+  designs: [],
+  videos: SUNTEK_VIDEOS,
+  stats: STATS,
+  story: STORY,
+};
+
 export const PROFILES: Record<Category, readonly Profile[]> = {
   medical: [BIALY, HETTA, MOKADEM, AYMAN, SAMY, B_ACTIVE, GAMAL, SAMEH, JOINT, OSTEO, EL_NAHAR, BORHAMY, HAMDY, MENSHAWY, ABDELSATTAR, WHITE_DENTAL, LYMONA, ALFAWZY, OPERATION_SMILE, MAHMOUD_HASSAN, HADEER, MANAR, NANCY, ENGY],
-  others: [MASS_BUILDING, STEPS, HAGGAG_PROFILE, NAHLA_SALAH, VISIONARY, DERMIVA, GREEN_BOX, SELETO],
+  others: [MASS_BUILDING, STEPS, HAGGAG_PROFILE, NAHLA_SALAH, VISIONARY, DERMIVA, GREEN_BOX, SELETO, SUNTEK],
 };
 
 /**
@@ -938,54 +965,89 @@ const pick = (list: readonly Video[], id: string): Video => {
 };
 
 export const VIDEOS: Record<Category, readonly Video[]> = {
-  // One video from each medical client; Ladyqueen's open the list, sit in its middle and close it.
+  // 50 videos, two from nearly every medical client (one from Mahmoud Hassan, three from Ladyqueen). Ordered so that no
+  // two in a row share a doctor, a specialty or a look (a woman after a man, a dark set after a light one), and one doctor's
+  // videos are at least ten places apart.
   medical: [
-    LADYQUEEN_VIDEOS[0],
-    pick(BIALY_VIDEOS, 'custom-abutment'),
-    pick(HETTA_VIDEOS, 'thyroid-without-surgery'),
-    pick(MOKADEM_VIDEOS, 'therapy-or-surgery'),
-    pick(AYMAN_VIDEOS, 'tumors-podcast'),
-    pick(JOINT_VIDEOS, 'robotic-knee-replacement'),
-    LADYQUEEN_VIDEOS[1],
-    pick(SAMY_VIDEOS, 'meet-the-doctor'),
-    pick(B_ACTIVE_VIDEOS, 'leg-shaking'),
+    pick(LADYQUEEN_VIDEOS, 'pigmentation'),
+    pick(ABDELSATTAR_VIDEOS, 'chatbot-hand-pain'),
+    pick(BIALY_VIDEOS, 'kids-dentistry'),
+    pick(MOKADEM_VIDEOS, 'pain-and-tension'),
+    pick(OPERATION_SMILE_VIDEOS, 'hidden-cleft-palate'),
+    pick(AYMAN_VIDEOS, 'posture-pain'),
+    pick(JOINT_VIDEOS, 'knee-clicking'),
+    pick(B_ACTIVE_VIDEOS, 'let-them-try'),
+    pick(ALFAWZY_VIDEOS, 'podcast-conversation'),
     pick(GAMAL_VIDEOS, 'coronary-surgery-or-stents'),
-    pick(SAMEH_VIDEOS, 'headache-and-sight'),
-    pick(OSTEO_VIDEOS, 'sacroiliac-joint'),
-    pick(NAHAR_VIDEOS, 'after-gastric-sleeve'),
-    pick(BORHAMY_VIDEOS, 'eyelid-lift'),
+    pick(MANAR_VIDEOS, 'blood-group-rh'),
+    pick(HETTA_VIDEOS, 'fibroids-interventional'),
+    pick(LADYQUEEN_VIDEOS, 'under-eye'),
+    pick(ABDELSATTAR_VIDEOS, 'carpal-tunnel'),
+    pick(BIALY_VIDEOS, 'custom-abutment'),
+    pick(LYMONA_VIDEOS, 'early-detection'),
+    pick(ENGY_VIDEOS, 'who-should-not'),
+    pick(HAMDY_VIDEOS, 'disc-without-surgery'),
+    pick(MENSHAWY_VIDEOS, 'spinal-injury-bladder'),
+    pick(NAHAR_VIDEOS, 'weight-loss-injections'),
+    pick(HADEER_VIDEOS, 'diaphragmatic-hernia'),
+    pick(SAMEH_VIDEOS, 'sciatica'),
+    pick(WHITE_DENTAL_VIDEOS, 'veneers-smile-design'),
+    pick(MOKADEM_VIDEOS, 'tennis-elbow'),
+    pick(SAMY_VIDEOS, 'patient-story'),
+    pick(GAMAL_VIDEOS, 'keyhole-valve-repair'),
+    pick(NANCY_VIDEOS, 'low-tsh'),
+    pick(AYMAN_VIDEOS, 'tumors-podcast'),
+    pick(ALFAWZY_VIDEOS, 'smile-design-trade-off'),
+    pick(BORHAMY_VIDEOS, 'rhinoplasty-operation'),
     pick(HAMDY_VIDEOS, 'spinal-canal-stenosis'),
     pick(MENSHAWY_VIDEOS, 'varicocele'),
-    pick(ABDELSATTAR_VIDEOS, 'carpal-tunnel'),
-    pick(WHITE_DENTAL_VIDEOS, 'veneers-smile-design'),
-    pick(LYMONA_VIDEOS, 'early-detection'),
-    pick(ALFAWZY_VIDEOS, 'smile-design-trade-off'),
-    pick(OPERATION_SMILE_VIDEOS, 'hidden-cleft-palate'),
-    pick(MAHMOUD_VIDEOS, 'early-detection-screening'),
-    pick(HADEER_VIDEOS, 'diaphragmatic-hernia'),
-    pick(MANAR_VIDEOS, 'blood-group-rh'),
-    pick(NANCY_VIDEOS, 'low-tsh'),
+    pick(HETTA_VIDEOS, 'in-the-cath-lab'),
+    pick(HADEER_VIDEOS, 'breastfeeding-not-enough'),
+    pick(OSTEO_VIDEOS, 'sacroiliac-joint'),
     pick(ENGY_VIDEOS, 'after-filler'),
-    LADYQUEEN_VIDEOS[2],
+    pick(OPERATION_SMILE_VIDEOS, 'operation-not-enough'),
+    pick(SAMEH_VIDEOS, 'headache-and-sight'),
+    pick(NAHAR_VIDEOS, 'after-gastric-sleeve'),
+    pick(JOINT_VIDEOS, 'robotic-knee-replacement'),
+    pick(LYMONA_VIDEOS, 'breast-tumour-surgery-first'),
+    pick(BORHAMY_VIDEOS, 'eyelid-lift'),
+    pick(LADYQUEEN_VIDEOS, 'moisturiser'),
+    pick(SAMY_VIDEOS, 'meet-the-doctor'),
+    pick(WHITE_DENTAL_VIDEOS, 'smile-makeover-visit'),
+    pick(OSTEO_VIDEOS, 'iliacus-release'),
+    pick(MANAR_VIDEOS, 'boy-or-girl'),
+    pick(MAHMOUD_VIDEOS, 'early-detection-screening'),
+    pick(NANCY_VIDEOS, 'glucose-monitoring'),
+    pick(B_ACTIVE_VIDEOS, 'leg-shaking'),
   ],
-  // Two from each client, mixed so that no client has two in a row.
+  // 25 videos from the nine other clients (Suntek 4; Mass Building, STEPS, HAGGAG, Dermiva, Green Box 3; Nahla Salah,
+  // Visionary, Seleto 2), ordered the same way: no client twice in a row, and none looking like the one before.
   others: [
-    pick(MASS_BUILDING_VIDEOS, 'window-size'),
-    pick(NAHLA_VIDEOS, 'polite-or-afraid'),
-    pick(STEPS_VIDEOS, 'front-gate-tour'),
+    pick(SUNTEK_VIDEOS, 'bmw-film'),
+    pick(MASS_BUILDING_VIDEOS, 'shower-enclosure'),
+    pick(SELETO_VIDEOS, 'four-perfumes'),
     pick(DERMIVA_VIDEOS, 'hair-set'),
     pick(HAGGAG_VIDEOS, 'designer-to-director'),
-    pick(GREEN_BOX_VIDEOS, 'we-pick-it'),
-    pick(VISIONARY_VIDEOS, 'you-or-the-explanation'),
-    pick(SELETO_VIDEOS, 'four-perfumes'),
-    pick(MASS_BUILDING_VIDEOS, 'shower-enclosure'),
-    pick(NAHLA_VIDEOS, 'behind-the-troublemaker'),
-    pick(STEPS_VIDEOS, 'learning-by-trying'),
-    pick(DERMIVA_VIDEOS, 'five-hair-mistakes'),
-    pick(HAGGAG_VIDEOS, 'aida-99'),
-    pick(GREEN_BOX_VIDEOS, 'why-order-online'),
+    pick(STEPS_VIDEOS, 'front-gate-tour'),
     pick(VISIONARY_VIDEOS, 'kirchhoffs-law'),
+    pick(SUNTEK_VIDEOS, 'white-mercedes-cla'),
+    pick(GREEN_BOX_VIDEOS, 'we-pick-it'),
     pick(SELETO_VIDEOS, 'where-to-spray'),
+    pick(NAHLA_VIDEOS, 'polite-or-afraid'),
+    pick(HAGGAG_VIDEOS, 'beyond-the-opera'),
+    pick(DERMIVA_VIDEOS, 'curly-hair'),
+    pick(VISIONARY_VIDEOS, 'you-or-the-explanation'),
+    pick(SUNTEK_VIDEOS, 'lynk-and-co'),
+    pick(GREEN_BOX_VIDEOS, 'not-just-vegetables'),
+    pick(STEPS_VIDEOS, 'little-world'),
+    pick(MASS_BUILDING_VIDEOS, 'window-size'),
+    pick(NAHLA_VIDEOS, 'behind-the-troublemaker'),
+    pick(HAGGAG_VIDEOS, 'aida-99'),
+    pick(DERMIVA_VIDEOS, 'five-hair-mistakes'),
+    pick(SUNTEK_VIDEOS, 'dark-mercedes'),
+    pick(GREEN_BOX_VIDEOS, 'why-order-online'),
+    pick(STEPS_VIDEOS, 'learning-by-trying'),
+    pick(MASS_BUILDING_VIDEOS, 'aluminium-windows'),
   ],
 };
 
